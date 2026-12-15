@@ -7,7 +7,7 @@ import DatePicker from "react-datepicker";
 
 import { registerLocale, setDefaultLocale } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import es from "date-fns/locale/es";
+import { es } from "date-fns/locale";
 import { useDispatch, useSelector } from "react-redux";
 import { modificarProgramacion, registrarProgramacion } from "../../slices/programacionSlice";
 import { getEmpresas } from "../../slices/empresaSlice";

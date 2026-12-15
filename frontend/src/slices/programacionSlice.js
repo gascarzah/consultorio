@@ -75,8 +75,6 @@ export const getProgramacionesPaginado = createAsyncThunk(
       }
       return response.data;
     } catch (error) {
-      console.error('=== ERROR EN GET PROGRAMACIONES PAGINADO ===');
-      console.error('Error completo:', error);
       return rejectWithValue(error.response?.data || error.message);
     }
   }

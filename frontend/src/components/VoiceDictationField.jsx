@@ -1,11 +1,7 @@
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
 import { useEffect, useRef, useState } from "react";
-// Side-effect: en el proyecto 06 (main) este import habilitaba el motor de speech.
-import regeneratorRuntime from "regenerator-runtime";
 import { toast } from "react-toastify";
 import { useChromeSpeech } from "../hooks/useChromeSpeech";
-
-void regeneratorRuntime;
 
 /**
  * Textarea con dictado por voz (Chrome Web Speech).

@@ -1,74 +1,104 @@
+import { useState } from "react";
+import { toast } from "react-toastify";
+import dayjs from "dayjs";
+import { downloadConsultaInformeDocx } from "../utils/downloadConsultaInformeDocx";
 
-export const AtencionDetalleModal = ({ informe }) => {
-  if (!informe) {
-    return (
-      <div className="p-4">
-        <p>No hay información de consulta disponible.</p>
-      </div>
-    );
-  }
+/**
+ * Detalle de una atención del historial.
+ * Acepta campos sueltos o un objeto cita con motivo/diagnostico/informe.
+ */
+export const AtencionDetalleModal = ({
+  motivo,
+  diagnostico,
+  informe,
+  fecha,
+  paciente,
+  documento,
+  medico,
+  onClose,
+}) => {
+  const [downloading, setDownloading] = useState(false);
+
+  const motivoText = motivo || "";
+  const diagnosticoText = diagnostico || "";
+  const informeText = typeof informe === "string" ? informe : informe?.observaciones || "";
+
+  const handleDownload = async () => {
+    if (!informeText?.trim() && !motivoText?.trim() && !diagnosticoText?.trim()) {
+      toast.warn("No hay contenido para descargar");
+      return;
+    }
+    setDownloading(true);
+    try {
+      await downloadConsultaInformeDocx({
+        paciente: paciente || "Paciente",
+        documento: documento || "",
+        fecha: fecha ? dayjs(fecha).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD"),
+        medico: medico || "",
+        motivo: motivoText,
+        diagnostico: diagnosticoText,
+        informe: informeText,
+      });
+      toast.success("Informe Word descargado");
+    } catch (error) {
+      toast.error(error?.message || "No se pudo generar el Word");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-4">
-        Detalle de Consulta
-      </h2>
-      
-      <div className="space-y-4">
-        {informe.paciente && (
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Información del Paciente</h3>
-            <p><strong>Nombre:</strong> {informe.paciente.nombres} {informe.paciente.apellidoPaterno} {informe.paciente.apellidoMaterno}</p>
-            {informe.paciente.numeroDocumento && (
-              <p><strong>DNI:</strong> {informe.paciente.numeroDocumento}</p>
-            )}
-          </div>
+    <div className="md:flex gap-10 min-w-[320px] max-w-xl">
+      <div className="space-y-4 w-full">
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="text-2xl font-bold text-sky-700">Detalle de atención</h1>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-sm text-gray-500 hover:text-gray-800"
+            >
+              Cerrar
+            </button>
+          )}
+        </div>
+
+        {fecha && (
+          <p className="text-sm text-gray-600">
+            <strong>Fecha:</strong> {dayjs(fecha).format("DD/MM/YYYY")}
+          </p>
         )}
 
-        {informe.fecha && (
-          <div className="bg-blue-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Fecha de Consulta</h3>
-            <p>{new Date(informe.fecha).toLocaleDateString('es-ES', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}</p>
-          </div>
-        )}
+        <div>
+          <h2 className="text-sm font-semibold uppercase text-gray-500">Motivo</h2>
+          <p className="mt-1 whitespace-pre-wrap text-gray-800">
+            {motivoText || "Sin registro"}
+          </p>
+        </div>
 
-        {informe.diagnostico && (
-          <div className="bg-yellow-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Diagnóstico</h3>
-            <p className="whitespace-pre-wrap">{informe.diagnostico}</p>
-          </div>
-        )}
+        <div>
+          <h2 className="text-sm font-semibold uppercase text-gray-500">Diagnóstico</h2>
+          <p className="mt-1 whitespace-pre-wrap text-gray-800">
+            {diagnosticoText || "Sin registro"}
+          </p>
+        </div>
 
-        {informe.tratamiento && (
-          <div className="bg-green-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Tratamiento</h3>
-            <p className="whitespace-pre-wrap">{informe.tratamiento}</p>
-          </div>
-        )}
+        <div>
+          <h2 className="text-sm font-semibold uppercase text-gray-500">Informe</h2>
+          <p className="mt-1 whitespace-pre-wrap text-gray-800">
+            {informeText || "Sin registro"}
+          </p>
+        </div>
 
-        {informe.observaciones && (
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Observaciones</h3>
-            <p className="whitespace-pre-wrap">{informe.observaciones}</p>
-          </div>
-        )}
-
-        {informe.procedimientos && informe.procedimientos.length > 0 && (
-          <div className="bg-purple-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-gray-700 mb-2">Procedimientos Realizados</h3>
-            <ul className="list-disc list-inside space-y-1">
-              {informe.procedimientos.map((proc, index) => (
-                <li key={index}>{proc}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={downloading}
+          className="w-full px-4 py-2 rounded-md font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
+        >
+          {downloading ? "Generando Word..." : "Descargar Word"}
+        </button>
       </div>
     </div>
   );
 };
-

@@ -73,7 +73,7 @@ function NavigateFunctionComponent() {
   return null;
 }
 
-const allowPublicRegister = import.meta.env.VITE_ALLOW_PUBLIC_REGISTER !== "false";
+const allowPublicRegister = import.meta.env.VITE_ALLOW_PUBLIC_REGISTER === "true";
 
 function App() {
   return (
@@ -105,6 +105,9 @@ function App() {
               {allowPublicRegister && (
                 <Route path="registrar" element={<RegistrarUsuarioLazy />} />
               )}
+              <Route path="olvide-password" element={<OlvidePasswordLazy />} />
+              <Route path="olvide-password/:token" element={<NuevoPasswordLazy />} />
+              <Route path="confirmar/:id" element={<ConfirmarCuentaLazy />} />
             </Route>
 
             {/* Protected Routes */}

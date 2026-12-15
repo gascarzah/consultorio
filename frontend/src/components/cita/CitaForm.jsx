@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { Link, useNavigate } from "react-router-dom";
-import { ReactSearchAutocomplete } from "react-search-autocomplete";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
@@ -50,8 +49,8 @@ export const CitaForm = ({ cita }) => {
   const [listaHorarios, setListaHorarios] = useState([]);
   const [listaEmpleados, setListaEmpleados] = useState([]);
   
-  const [items, setItems] = useState([]);
   const [handleSelectHistoriaClinica, setHandleSelectHistoriaClinica] = useState([]);
+  const [clienteQuery, setClienteQuery] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   
@@ -271,32 +270,21 @@ export const CitaForm = ({ cita }) => {
     }
   };
 
-  const handleOnSearch = (string, results) => {
-    // onSearch will have as the first callback parameter
-    // the string searched and for the second the results.
-  };
-
-  const handleOnHover = (result) => {
-    // the item hovered
-  };
-
-  const handleOnSelect = (item) => {
-    // the item selected
-    setHandleSelectHistoriaClinica(item);
-  };
-
-  const handleOnFocus = () => {
-  };
-
-  const formatResult = (item) => {
-    return (
-      <>
-        {/* <span style={{ display: "block", textAlign: "left" }}>
-          id: {item.id}
-        </span> */}
-        <span style={{ display: "block", textAlign: "left" }}>{item.name}</span>
-      </>
-    );
+  const handleClienteQueryChange = (query, setFieldValue) => {
+    setClienteQuery(query);
+    const normalized = query.trim().toLowerCase();
+    const match =
+      listaHistoriaClinicas.find((item) => item.name === query) ||
+      listaHistoriaClinicas.find(
+        (item) => (item.name || "").trim().toLowerCase() === normalized
+      );
+    if (match) {
+      setHandleSelectHistoriaClinica(match);
+      setFieldValue("idHistoriaClinica", match.id || "");
+      return;
+    }
+    setHandleSelectHistoriaClinica([]);
+    setFieldValue("idHistoriaClinica", "");
   };
 
   return (
@@ -501,18 +489,22 @@ export const CitaForm = ({ cita }) => {
                   </div>
                 ) : (
                   <>
-                    <ReactSearchAutocomplete
-                      items={listaHistoriaClinicas}
-                      onSearch={handleOnSearch}
-                      onHover={handleOnHover}
-                      onSelect={(item) => {
-                        handleOnSelect(item);
-                        setFieldValue("idHistoriaClinica", item?.id || "");
-                      }}
-                      onFocus={handleOnFocus}
+                    <input
+                      type="search"
+                      list="historia-clinica-opciones"
+                      value={clienteQuery}
+                      onChange={(e) =>
+                        handleClienteQueryChange(e.target.value, setFieldValue)
+                      }
+                      placeholder="Buscar cliente..."
                       autoFocus
-                      formatResult={formatResult}
+                      className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                     />
+                    <datalist id="historia-clinica-opciones">
+                      {listaHistoriaClinicas?.map((item) => (
+                        <option key={item.id} value={item.name} />
+                      ))}
+                    </datalist>
                     <Field type="hidden" name="idHistoriaClinica" />
                   </>
                 )}

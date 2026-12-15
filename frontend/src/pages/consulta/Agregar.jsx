@@ -3,20 +3,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Formik, Field, Form } from "formik";
-import Modal from "react-modal";
+import { Dialog } from "primereact/dialog";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
-// En consultorio-frontend (main) este import “sin uso” habilitaba el motor de speech.
-import regeneratorRuntime from "regenerator-runtime";
 import { Pagination, AtencionDetalleModal, VoiceDictationField } from "../../components";
 import { getCita, getHistorialCitas, editarCita } from "../../slices/citaSlice";
 import { modificarHistoriaClinica } from "../../slices/historiaClinicaSlice";
 import { ITEMS_POR_PAGINA } from "../../utils";
 import { Odontograma } from "../../components/Odontograma/Odontograma";
-import { useChromeSpeech } from "../../hooks/useChromeSpeech";
-
-void regeneratorRuntime;
+import { downloadConsultaInformeDocx } from "../../utils/downloadConsultaInformeDocx";
 
 const buildHistoriaClinicaPayload = (hc, { motivo, diagnostico, informe }) => {
   if (!hc?.idHistoriaClinica) return null;
@@ -51,18 +47,6 @@ const buildHistoriaClinicaPayload = (hc, { motivo, diagnostico, informe }) => {
   };
 };
 
-const customStyles = {
-  content: {
-    top: "50%",
-    left: "50%",
-    right: "auto",
-    bottom: "auto",
-    marginRight: "-50%",
-    transform: "translate(-50%, -50%)",
-  },
-};
-
-Modal.setAppElement("#root");
 const nuevoClienteSchema = Yup.object().shape({
   nombres: Yup.string(),
   apellidoPaterno: Yup.string(),
@@ -95,9 +79,13 @@ const AgregarConsulta = () => {
 
   const [disabledPrev, setDisabledPrev] = useState(false);
   const [disabledNext, setDisabledNext] = useState(false);
-  const [informe, setInforme] = useState();
-  const [play, setPlay] = useState(false);
+  const [historialDetalle, setHistorialDetalle] = useState(null);
+  const [informeText, setInformeText] = useState("");
+  const [motivoDraft, setMotivoDraft] = useState("");
+  const [diagnosticoDraft, setDiagnosticoDraft] = useState("");
   const [syncHistoriaClinica, setSyncHistoriaClinica] = useState(true);
+  const [downloadingWord, setDownloadingWord] = useState(false);
+  const isEditing = Boolean(cita?.atendido);
 
   const [modal, setModal] = useState(false);
 
@@ -107,19 +95,6 @@ const AgregarConsulta = () => {
     informe: false,
     historial: false
   });
-
-  const {
-    transcript,
-    listening,
-    resetTranscript,
-    browserSupportsSpeechRecognition,
-    startListening,
-    stopListening,
-  } = useChromeSpeech("es-PE");
-
-  useEffect(() => {
-    setPlay(listening);
-  }, [listening]);
 
   const toggleSection = (section) => {
     setOpenSections(prev => ({
@@ -134,6 +109,14 @@ const AgregarConsulta = () => {
     if (Number.isNaN(id)) return;
     dispatch(getCita(id));
   }, [dispatch, idCita]);
+
+  useEffect(() => {
+    if (cita?.idCita) {
+      setInformeText(cita.informe || "");
+      setMotivoDraft(cita.motivo || "");
+      setDiagnosticoDraft(cita.diagnostico || "");
+    }
+  }, [cita?.idCita, cita?.informe, cita?.motivo, cita?.diagnostico]);
 
   useEffect(() => {
     if (!docNum) return;
@@ -154,36 +137,35 @@ const AgregarConsulta = () => {
     }
   }, [historiales, prev, next, currentPage]);
 
-  const handleStartRecord = () => {
+  const handleDownloadWord = async () => {
+    if (!informeText?.trim()) {
+      toast.warn("No hay informe para descargar. Escriba o dicte el texto primero.");
+      return;
+    }
+    setDownloadingWord(true);
     try {
-      resetTranscript();
-      startListening({
-        continuous: true,
-        language: "es-PE",
+      const hc = cita?.historiaClinica;
+      const paciente = [hc?.nombres, hc?.apellidoPaterno, hc?.apellidoMaterno]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+      await downloadConsultaInformeDocx({
+        paciente: paciente || "Paciente",
+        documento: hc?.numeroDocumento || docNum || "",
+        fecha: cita?.fechaAtencion || cita?.programacionDetalle?.fecha || dayjs().format("YYYY-MM-DD"),
+        medico: cita?.empleado
+          ? [cita.empleado.nombres, cita.empleado.apellidoPaterno].filter(Boolean).join(" ")
+          : "",
+        motivo: motivoDraft || cita?.motivo || "",
+        diagnostico: diagnosticoDraft || cita?.diagnostico || "",
+        informe: informeText,
       });
+      toast.success("Informe Word descargado");
     } catch (error) {
-      console.error("Error al iniciar la grabación:", error);
-      toast.error(error.message || VALIDATION_MESSAGES.ERROR.ERROR_INICIAR_GRABACION);
-    }
-  };
-
-  const handleStopRecord = () => {
-    try {
-      stopListening();
-    } catch (error) {
-      console.error("Error al detener la grabación:", error);
-      toast.error(VALIDATION_MESSAGES.ERROR.ERROR_DETENER_GRABACION);
-    }
-  };
-
-  const handleResetScript = () => {
-    try {
-      stopListening();
-      resetTranscript();
-      setPlay(false);
-    } catch (error) {
-      console.error("Error al reiniciar la grabación:", error);
-      toast.error(VALIDATION_MESSAGES.ERROR.ERROR_REINICIAR_GRABACION);
+      console.error(error);
+      toast.error(error?.message || "No se pudo generar el Word");
+    } finally {
+      setDownloadingWord(false);
     }
   };
 
@@ -194,8 +176,7 @@ const AgregarConsulta = () => {
       return;
     }
 
-    // Como en main 06: el informe dictado vive en `transcript`
-    const informeFinal = (transcript || "").trim() || null;
+    const informeFinal = (informeText || "").trim() || null;
 
     dispatch(
       editarCita({
@@ -227,7 +208,12 @@ const AgregarConsulta = () => {
             }
           }
         }
-        toast.success(resultado.message || VALIDATION_MESSAGES.SUCCESS.CONSULTA_REGISTRADA);
+        toast.success(
+          resultado.message
+            || (isEditing
+              ? VALIDATION_MESSAGES.SUCCESS.CONSULTA_ACTUALIZADA
+              : VALIDATION_MESSAGES.SUCCESS.CONSULTA_REGISTRADA)
+        );
         navigate("/dashboard/listar-consulta");
       })
       .catch((errores) => {
@@ -261,12 +247,13 @@ const AgregarConsulta = () => {
     );
   };
 
-  const handleChangeModal = (informe) => {
-    setModal(!modal);
-    setInforme(informe);
+  const handleChangeModal = (citaHistorial) => {
+    setHistorialDetalle(citaHistorial || null);
+    setModal(true);
   };
   function closeModal() {
     setModal(false);
+    setHistorialDetalle(null);
   }
   if (!idCita || !docNum) {
     return (
@@ -298,7 +285,9 @@ const AgregarConsulta = () => {
             onClick={() => toggleSection('consulta')}
             className="w-full bg-white p-4 flex justify-between items-center rounded-lg shadow-md hover:bg-gray-50 transition-colors"
           >
-            <span className="text-lg font-semibold text-gray-800">Datos de la consulta</span>
+            <span className="text-lg font-semibold text-gray-800">
+              {isEditing ? "Editar consulta" : "Datos de la consulta"}
+            </span>
             <svg
               className={`w-6 h-6 transform transition-transform ${openSections.consulta ? 'rotate-180' : ''}`}
               fill="none"
@@ -374,7 +363,10 @@ const AgregarConsulta = () => {
                       label="Motivo de la Consulta"
                       rows={4}
                       value={values.motivo || ""}
-                      onChange={(text) => setFieldValue("motivo", text)}
+                      onChange={(text) => {
+                        setFieldValue("motivo", text);
+                        setMotivoDraft(text);
+                      }}
                       placeholder="Dicte o escriba el motivo de la consulta"
                     />
                     {errors.motivo && touched.motivo && (
@@ -386,7 +378,10 @@ const AgregarConsulta = () => {
                       label="Diagnóstico"
                       rows={4}
                       value={values.diagnostico || ""}
-                      onChange={(text) => setFieldValue("diagnostico", text)}
+                      onChange={(text) => {
+                        setFieldValue("diagnostico", text);
+                        setDiagnosticoDraft(text);
+                      }}
                       placeholder="Dicte o escriba el diagnóstico"
                     />
                     {errors.diagnostico && touched.diagnostico && (
@@ -409,7 +404,7 @@ const AgregarConsulta = () => {
                     <div>
                       <input
                         type="submit"
-                        value="Registrar Consulta"
+                        value={isEditing ? "Guardar cambios" : "Registrar Consulta"}
                         className="w-full bg-sky-600 text-white py-3 px-4 rounded-md font-semibold hover:bg-sky-700 transition-colors cursor-pointer"
                       />
                     </div>
@@ -462,60 +457,23 @@ const AgregarConsulta = () => {
           </button>
           
           <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.informe ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
-            <div className="bg-white shadow-lg rounded-lg p-6">
-              {!browserSupportsSpeechRecognition ? (
-                <div className="mb-4 text-center p-4 bg-yellow-100 text-yellow-800 rounded-md">
-                  Tu navegador no soporta el reconocimiento de voz. Use Chrome.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex gap-2">
-                    {play ? (
-                      <button
-                        type="button"
-                        onClick={handleStopRecord}
-                        className="flex-1 px-4 py-2 rounded-md font-medium bg-red-500 text-white hover:bg-red-600 transition-colors"
-                      >
-                        Detener Dictado
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleStartRecord}
-                        className="flex-1 px-4 py-2 rounded-md font-medium bg-green-500 text-white hover:bg-green-600 transition-colors"
-                      >
-                        Iniciar Dictado
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleResetScript}
-                      className="px-4 py-2 rounded-md font-medium bg-gray-500 text-white hover:bg-gray-600 transition-colors"
-                    >
-                      Limpiar
-                    </button>
-                  </div>
-
-                  <div className="relative">
-                    <div className={`absolute -top-3 right-2 flex items-center gap-2 ${play ? "text-red-500" : "text-gray-400"}`}>
-                      {play && (
-                        <span className="flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-red-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-                        </span>
-                      )}
-                      <span className="text-sm">{play ? "Dictando..." : "Dictado detenido"}</span>
-                    </div>
-                    <textarea
-                      className="w-full p-4 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent bg-gray-50 mt-2"
-                      value={transcript}
-                      placeholder="Escriba o dicte el informe aquí..."
-                      rows={10}
-                      readOnly
-                    />
-                  </div>
-                </div>
-              )}
+            <div className="bg-white shadow-lg rounded-lg p-6 space-y-4">
+              <VoiceDictationField
+                id="informe-consulta"
+                label="Informe / Evolución"
+                rows={10}
+                value={informeText}
+                onChange={setInformeText}
+                placeholder="Escriba o dicte el informe aquí..."
+              />
+              <button
+                type="button"
+                onClick={handleDownloadWord}
+                disabled={downloadingWord || !informeText?.trim()}
+                className="w-full px-4 py-2 rounded-md font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {downloadingWord ? "Generando Word..." : "Descargar Word"}
+              </button>
             </div>
           </div>
         </div>
@@ -543,29 +501,52 @@ const AgregarConsulta = () => {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        Fecha de Atención
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        Fecha
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        Motivo
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        Informe
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        Ver
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {listaHistorial.length ? (
-                      listaHistorial.map((cita) => (
-                        <tr key={cita.idCita}>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <button
-                              type="button"
-                              className="w-full text-left px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 rounded transition-colors"
-                              onClick={() => handleChangeModal(cita.informe)}
-                            >
-                              {dayjs(cita.programacionDetalle.fecha).format("DD/MM/YYYY")}
-                            </button>
-                          </td>
-                        </tr>
-                      ))
+                      listaHistorial.map((item) => {
+                        const fecha = item?.programacionDetalle?.fecha;
+                        const motivoPreview = (item?.motivo || "").trim();
+                        const informePreview = (item?.informe || "").trim();
+                        return (
+                          <tr key={item.idCita} className="hover:bg-sky-50/40">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-800">
+                              {fecha ? dayjs(fecha).format("DD/MM/YYYY") : "—"}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate" title={motivoPreview}>
+                              {motivoPreview || "—"}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate" title={informePreview}>
+                              {informePreview || "—"}
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-right">
+                              <button
+                                type="button"
+                                className="px-3 py-1.5 text-sm text-sky-700 font-medium hover:bg-sky-100 rounded transition-colors"
+                                onClick={() => handleChangeModal(item)}
+                              >
+                                Ver detalle
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
                     ) : (
                       <tr>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td colSpan={4} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No hay consultas registradas
                         </td>
                       </tr>
@@ -594,16 +575,38 @@ const AgregarConsulta = () => {
           </div>
         </div>
 
-        {modal && (
-          <Modal
-            isOpen={modal}
-            style={customStyles}
-            onRequestClose={closeModal}
-            contentLabel="Detalle de Consulta"
-          >
-            <AtencionDetalleModal informe={informe} />
-          </Modal>
-        )}
+        <Dialog
+          header="Detalle de Consulta"
+          visible={modal}
+          onHide={closeModal}
+          style={{ width: "min(640px, 95vw)" }}
+          dismissableMask
+          draggable={false}
+        >
+          <AtencionDetalleModal
+            motivo={historialDetalle?.motivo}
+            diagnostico={historialDetalle?.diagnostico}
+            informe={historialDetalle?.informe}
+            fecha={historialDetalle?.programacionDetalle?.fecha}
+            paciente={[
+              historialDetalle?.historiaClinica?.nombres,
+              historialDetalle?.historiaClinica?.apellidoPaterno,
+              historialDetalle?.historiaClinica?.apellidoMaterno,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            documento={
+              historialDetalle?.historiaClinica?.numeroDocumento || docNum || ""
+            }
+            medico={[
+              historialDetalle?.empleado?.nombres,
+              historialDetalle?.empleado?.apellidoPaterno,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            onClose={closeModal}
+          />
+        </Dialog>
       </div>
     </>
   );

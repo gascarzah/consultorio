@@ -1,6 +1,6 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -103,6 +103,15 @@ const Login = () => {
                 className="bg-sky-700 mb-5 w-full rounded py-3 text-white font-bold
                 uppercase hover:cursor-pointer hover:bg-sky-800 transition-colors"
               />
+
+              <nav className="lg:flex lg:justify-between">
+                <Link
+                  to="/olvide-password"
+                  className="block text-center my-5 text-slate-500 uppercase text-sm"
+                >
+                  Olvidé mi password
+                </Link>
+              </nav>
             </Form>
         )}
       </Formik>

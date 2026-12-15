@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import Switch from "react-switch";
 import { registerLocale, setDefaultLocale } from "react-datepicker";
+import { Switch } from "../Switch";
 import "react-datepicker/dist/react-datepicker.css";
-import es from "date-fns/locale/es";
+import { es } from "date-fns/locale";
 import { useDispatch, useSelector } from "react-redux";
 
 import { getEmpleadosPorEmpresa, getOdontologosPorEmpresa } from "../../slices/empleadoSlice";
@@ -325,76 +325,52 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                 </label>
               </div>
 
-              <div className="flex justify-between py-4">
-                <label>
+              <div className="flex justify-between py-4 gap-2 flex-wrap">
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-lunes"
                     checked={checkedLunes}
                     onChange={handleChangeLunes}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Lunes
                 </label>
-                <label>
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-martes"
                     checked={checkedMartes}
                     onChange={handleChangeMartes}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Martes
                 </label>
-                <label>
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-miercoles"
                     checked={checkedMiercoles}
                     onChange={handleChangeMiercoles}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Miercoles
                 </label>
-                <label>
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-jueves"
                     checked={checkedJueves}
                     onChange={handleChangeJueves}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Jueves
                 </label>
-                <label>
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-viernes"
                     checked={checkedViernes}
                     onChange={handleChangeViernes}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Viernes
                 </label>
-                <label>
+                <label className="inline-flex items-center gap-2">
                   <Switch
+                    id="dia-sabado"
                     checked={checkedSabado}
                     onChange={handleChangeSabado}
-                    onColor="#86d3ff"
-                    onHandleColor="#2693e6"
-                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                    className="react-switch"
                   />
                   Sabado
                 </label>

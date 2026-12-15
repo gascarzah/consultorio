@@ -2,8 +2,8 @@ import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { Odontograma } from "../../components";
-import { toast } from "react-hot-toast";
+import { Odontograma, VoiceDictationField } from "../../components";
+import { toast } from "react-toastify";
 
 const OdontogramaPage = () => {
   const [patientData, setPatientData] = useState({
@@ -174,12 +174,16 @@ const OdontogramaPage = () => {
 
         {/* Notas Clínicas */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">Notas Clínicas</h2>
-          <textarea
+          <VoiceDictationField
+            id="odontograma-notas"
+            name="notes"
+            label="Notas Clínicas"
             value={odontogramaData.notes}
-            onChange={(e) => setOdontogramaData({...odontogramaData, notes: e.target.value})}
-            className="w-full h-32 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            placeholder="Ingrese notas clínicas, observaciones, plan de tratamiento..."
+            onChange={(text) =>
+              setOdontogramaData({ ...odontogramaData, notes: text })
+            }
+            rows={6}
+            placeholder="Dicte o escriba notas clínicas, observaciones, plan de tratamiento..."
           />
         </div>
 

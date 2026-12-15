@@ -1,7 +1,6 @@
 export * from './VoiceDictationField';
 export * from './AtencionDetalleModal';
 export * from './Header';
-// export * from './MyCalendar';
 export * from './Odontograma/Odontograma';
 export * from './Pagination';
 export * from './Sidebar';

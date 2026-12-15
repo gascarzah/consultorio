@@ -122,6 +122,7 @@ export const VALIDATION_MESSAGES = {
     USUARIO_REGISTRADO: "Usuario registrado exitosamente",
     HISTORIA_CARGADA: "Historia clínica cargada",
     CONSULTA_REGISTRADA: "Consulta registrada",
+    CONSULTA_ACTUALIZADA: "Consulta actualizada",
   },
 
   CONFIRMATION: {

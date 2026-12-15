@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import clienteAxios from '../config/axios';
-import jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 
 const initialState = {
@@ -89,7 +89,7 @@ export const checkAuth = createAsyncThunk(
         return rejectWithValue({ message: "No token found" });
       }
       
-      const decoded = jwt_decode(token);
+      const decoded = jwtDecode(token);
       const currentTime = Date.now() / 1000;
       
       if (decoded.exp < currentTime) {
@@ -127,7 +127,7 @@ const authSlice = createSlice({
       const token = payload.access_token;
       if (!token) return;
       localStorage.setItem("token", token);
-      const decoded = jwt_decode(token);
+      const decoded = jwtDecode(token);
       state.loading = false;
       state.logged = true;
       state.email = decoded.sub;
@@ -156,7 +156,7 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, { payload }) => {
         state.loading = false
         localStorage.setItem("token", payload.access_token)
-        const decoded = jwt_decode(payload.access_token)
+        const decoded = jwtDecode(payload.access_token)
         state.email = decoded.sub
         state.logged = true
         state.rol = null

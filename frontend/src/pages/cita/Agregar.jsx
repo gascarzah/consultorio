@@ -1,12 +1,9 @@
-import {CitaForm, MyCalendar} from  "../../components";
-// import MyCalendar from "../../components/MyCalendar";
+import { CitaForm } from "../../components";
 
 const AgregarCita = () => {
   return (
-    <div className="flex justify-center items-center  flex-col ">
-
+    <div className="flex justify-center items-center flex-col">
       <CitaForm />
-      {/* <MyCalendar/> */}
     </div>
   );
 };

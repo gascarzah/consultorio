@@ -2,7 +2,6 @@ import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { useState } from "react";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-// import Modal from "react-modal";
 import { Link, Outlet } from "react-router-dom";
 import { eliminarTipoEmpleado, getTipoEmpleadosPaginado } from "../../slices/tipoEmpleadoSlice";
 import { SweetDelete } from "../../utils";

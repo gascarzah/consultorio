@@ -1,6 +1,6 @@
 import axios from 'axios';
 import dayjs from "dayjs";
-import jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 const baseURL =
   import.meta.env.VITE_API_URL?.replace(/\/?$/, "/") ||
@@ -20,7 +20,7 @@ clienteAxios.interceptors.request.use(async (request) => {
   if (token) {
     request.headers.Authorization = `Bearer ${token}`;
 
-    const decodeAccessToken = jwt_decode(token);
+    const decodeAccessToken = jwtDecode(token);
 
     const accessTokenisExpired =
       dayjs.unix(decodeAccessToken.exp).diff(dayjs()) < 1;

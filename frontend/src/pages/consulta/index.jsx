@@ -223,17 +223,27 @@ const ListarConsulta = () => {
                 ></Column>
                 <Column 
                   header="Acciones" 
-                  body={(rowData) => (
+                  body={(rowData) => {
+                    const consultaPath = `/dashboard/agregar-consulta/${rowData?.idCita}/${encodeURIComponent(rowData?.historiaClinica?.numeroDocumento ?? "")}`;
+                    return (
                     <div className="flex gap-2">
-                      {!rowData?.atendido && (
+                      {!rowData?.atendido ? (
                         <Link
-                          to={`/dashboard/agregar-consulta/${rowData?.idCita}/${encodeURIComponent(rowData?.historiaClinica?.numeroDocumento ?? "")}`}
+                          to={consultaPath}
                           className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                           </svg>
                           Registrar Consulta
+                        </Link>
+                      ) : (
+                        <Link
+                          to={consultaPath}
+                          className="inline-flex items-center px-3 py-2 border border-amber-200 text-sm leading-4 font-medium rounded-md text-amber-800 bg-amber-50 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+                        >
+                          <i className="pi pi-pencil mr-2" />
+                          Editar Consulta
                         </Link>
                       )}
                       <button
@@ -245,7 +255,8 @@ const ListarConsulta = () => {
                         Borrar
                       </button>
                     </div>
-                  )}
+                    );
+                  }}
                 ></Column>
               </DataTable>
             </Card>
