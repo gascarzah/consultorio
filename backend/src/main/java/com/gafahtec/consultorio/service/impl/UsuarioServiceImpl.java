@@ -37,6 +37,7 @@ import com.gafahtec.consultorio.model.auth.Rol;
 import com.gafahtec.consultorio.model.auth.Token;
 import com.gafahtec.consultorio.model.auth.Usuario;
 import com.gafahtec.consultorio.service.IUsuarioService;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.util.Constants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,6 +58,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	private final IEmpresaRepository iEmpresaRepository;
 	private final IEmpleadoRepository iEmpleadoRepository;
 	private final IRolRepository iRolRepository;
+	private final CurrentUserService currentUserService;
 
 	public Usuario register(UsuarioRequest usuarioRequest) {
 
@@ -68,9 +70,12 @@ public class UsuarioServiceImpl implements IUsuarioService {
 				var empleado = iEmpleadoRepository.findById(usuarioRequest.getIdEmpleado())
 						.orElseThrow(() -> new EntityNotFoundException(
 								"Empleado no encontrado con ID: " + usuarioRequest.getIdEmpleado()));
-				if (usuarioRequest.getIdEmpresa() != null
-						&& (empleado.getEmpresa() == null
-								|| !usuarioRequest.getIdEmpresa().equals(empleado.getEmpresa().getIdEmpresa()))) {
+				Integer idEmpresaEmpleado = empleado.getEmpresa() != null
+						? empleado.getEmpresa().getIdEmpresa()
+						: null;
+				Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(
+						usuarioRequest.getIdEmpresa() != null ? usuarioRequest.getIdEmpresa() : idEmpresaEmpleado);
+				if (idEmpresaEmpleado == null || !idEmpresa.equals(idEmpresaEmpleado)) {
 					throw new IllegalArgumentException("La empresa seleccionada no corresponde al empleado");
 				}
 
@@ -92,10 +97,11 @@ public class UsuarioServiceImpl implements IUsuarioService {
 				return savedUser;
 			}
 
+			Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(usuarioRequest.getIdEmpresa());
 			var empresa = iEmpresaRepository
-					.findById(usuarioRequest.getIdEmpresa())
+					.findById(idEmpresa)
 					.orElseThrow(() -> new EntityNotFoundException(
-							"Empresa no encontrada con ID: " + usuarioRequest.getIdEmpresa()));
+							"Empresa no encontrada con ID: " + idEmpresa));
 
 			var empleado = Empleado.builder()
 					.activo(Constants.ACTIVO)
@@ -228,7 +234,10 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	@Override
 	public Page<Usuario> listarPageable(Pageable pageable) {
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		if (idEmpresa != null) {
 			return iUsuarioRepository.listarActivosPorEmpresa(idEmpresa, pageable);
 		}
@@ -237,7 +246,10 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	@Override
 	public Page<Usuario> buscarUsuarios(String search, Pageable pageable) {
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<Usuario> usuarios = (idEmpresa != null)
 				? iUsuarioRepository.buscarUsuariosPorEmpresa(search, idEmpresa, pageable)
 				: iUsuarioRepository.buscarUsuarios(search, pageable);
@@ -246,18 +258,24 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	@Override
 	public Usuario getUsuarioPorId(Integer id) {
-
-		return iUsuarioRepository.findByIdActivo(id)
+		var usuario = iUsuarioRepository.findByIdActivo(id)
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con ID: " + id));
+		if (usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(usuario.getEmpleado().getEmpresa().getIdEmpresa());
+		} else if (!currentUserService.isSuperUser() && currentUserService.mustReturnEmptyLists()) {
+			throw new UsernameNotFoundException("Usuario no encontrado con ID: " + id);
+		}
+		return usuario;
 	}
 
 	@Override
 	public Usuario modificarUsuario(UsuarioRequest usuarioRequest) {
 
+		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(usuarioRequest.getIdEmpresa());
 		var empresa = iEmpresaRepository
-				.findById(usuarioRequest.getIdEmpresa())
+				.findById(idEmpresa)
 				.orElseThrow(() -> new EntityNotFoundException(
-						"Empresa no encontrada con ID: " + usuarioRequest.getIdEmpresa()));
+						"Empresa no encontrada con ID: " + idEmpresa));
 
 		Set<Rol> hashRoles = new HashSet<>();
 		hashRoles.add(iRolRepository.findById(usuarioRequest.getIdRol()).get());
@@ -288,11 +306,20 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	@Override
 	public UsuarioResponse registrar(UsuarioRequest request) {
-		var rol = iRolRepository.findById(request.getIdRol());
+		var empleado = iEmpleadoRepository.findById(request.getIdEmpleado())
+				.orElseThrow(() -> new EntityNotFoundException(
+						"Empleado no encontrado con ID: " + request.getIdEmpleado()));
+		if (empleado.getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(empleado.getEmpresa().getIdEmpresa());
+		} else {
+			throw new IllegalArgumentException("El empleado no tiene empresa asociada");
+		}
+		var rol = iRolRepository.findById(request.getIdRol())
+				.orElseThrow(() -> new EntityNotFoundException(
+						"Rol no encontrado con ID: " + request.getIdRol()));
 		Set<Rol> hashRoles = new HashSet<>();
-		hashRoles.add(rol.get());
+		hashRoles.add(rol);
 
-		var empleado = iEmpleadoRepository.findById(request.getIdEmpleado()).get();
 		var usuario = Usuario.builder()
 				.email(request.getEmail())
 				.empleado(empleado)
@@ -350,29 +377,6 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	public UsuarioResponse findUsuarioByEmpleado(Integer id) {
 		var usuario = iUsuarioRepository.findUsuarioByEmpleado(id);
 		return entityToResponse(usuario);
-	}
-
-	private Integer getEmpresaRestringidaParaAdmin() {
-		var authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || authentication.getName() == null) {
-			return null;
-		}
-
-		var userOpt = iUsuarioRepository.findByEmail(authentication.getName());
-		if (userOpt.isEmpty() || userOpt.get().getRoles() == null) {
-			return null;
-		}
-
-		boolean isSuper = userOpt.get().getRoles().stream()
-				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
-		if (isSuper) {
-			return null;
-		}
-
-		if (userOpt.get().getEmpleado() == null || userOpt.get().getEmpleado().getEmpresa() == null) {
-			return null;
-		}
-		return userOpt.get().getEmpleado().getEmpresa().getIdEmpresa();
 	}
 
 }

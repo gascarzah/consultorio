@@ -7,6 +7,7 @@ import com.gafahtec.consultorio.model.auth.TipoEmpleado;
 import com.gafahtec.consultorio.repository.IEmpleadoRepository;
 import com.gafahtec.consultorio.repository.IEmpresaRepository;
 import com.gafahtec.consultorio.repository.ITipoEmpleadoRepository;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.service.IEmpleadoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
@@ -14,10 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,13 +29,16 @@ import java.util.Optional;
 public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	private IEmpleadoRepository iEmpleadoRepository;
-	private com.gafahtec.consultorio.repository.IUsuarioRepository iUsuarioRepository;
 	private IEmpresaRepository iEmpresaRepository;
 	private ITipoEmpleadoRepository iTipoEmpleadoRepository;
+	private CurrentUserService currentUserService;
 
 	@Override
 	public Page<EmpleadoResponse> listarPageable(Pageable pageable) {
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<Empleado> empleados = (idEmpresa != null)
 				? iEmpleadoRepository.listarActivosPorEmpresa(idEmpresa, pageable)
 				: iEmpleadoRepository.listarActivos(pageable);
@@ -44,7 +48,10 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public Page<EmpleadoResponse> buscarEmpleados(String search, Pageable pageable) {
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<Empleado> empleados = (idEmpresa != null)
 				? iEmpleadoRepository.buscarEmpleadosPorEmpresa(search, idEmpresa, pageable)
 				: iEmpleadoRepository.buscarEmpleados(search, pageable);
@@ -53,13 +60,24 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public List<EmpleadoResponse> listarPorRol(Integer idRol) {
-
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		return iEmpleadoRepository.findByRol(idRol)
-				.stream().map(this::entityToResponse).toList();
+				.stream()
+				.filter(e -> !Boolean.FALSE.equals(e.getActivo()))
+				.filter(e -> idEmpresa == null
+						|| (e.getEmpresa() != null && idEmpresa.equals(e.getEmpresa().getIdEmpresa())))
+				.map(this::entityToResponse).toList();
 	}
 
 	@Override
 	public List<EmpleadoResponse> listarEmpleadosPorEmpresa(Integer idEmpresa) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		currentUserService.assertCanAccessEmpresa(idEmpresa);
 		var empresa = iEmpresaRepository
 				.findById(idEmpresa)
 				.orElseThrow(() -> new EntityNotFoundException("Empresa no encontrada con ID: " + idEmpresa));
@@ -71,6 +89,10 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public List<EmpleadoResponse> listarOdontologosPorEmpresa(Integer idEmpresa) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		currentUserService.assertCanAccessEmpresa(idEmpresa);
 		iEmpresaRepository.findById(idEmpresa)
 				.orElseThrow(() -> new EntityNotFoundException("Empresa no encontrada con ID: " + idEmpresa));
 
@@ -82,11 +104,11 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public EmpleadoResponse registrar(EmpleadoRequest request) {
-
+		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
 		var empresa = iEmpresaRepository
-				.findById(request.getIdEmpresa())
+				.findById(idEmpresa)
 				.orElseThrow(
-						() -> new EntityNotFoundException("Empresa no encontrada con ID: " + request.getIdEmpresa()));
+						() -> new EntityNotFoundException("Empresa no encontrada con ID: " + idEmpresa));
 
 		TipoEmpleado tipoEmpleado = iTipoEmpleadoRepository.getReferenceById(request.getIdTipoEmpleado());
 
@@ -98,6 +120,7 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 				.nombres(request.getNombres())
 				.direccion(request.getDireccion())
 				.tipoEmpleado(tipoEmpleado)
+				.activo(Boolean.TRUE)
 				.build();
 		var obj = iEmpleadoRepository.save(empleado);
 
@@ -109,11 +132,14 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 		var empleadoExistente = iEmpleadoRepository.findById(request.getIdEmpleado())
 				.orElseThrow(
 						() -> new EntityNotFoundException("Empleado no encontrado con ID: " + request.getIdEmpleado()));
-
+		if (empleadoExistente.getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(empleadoExistente.getEmpresa().getIdEmpresa());
+		}
+		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
 		var empresa = iEmpresaRepository
-				.findById(request.getIdEmpresa())
+				.findById(idEmpresa)
 				.orElseThrow(
-						() -> new EntityNotFoundException("Empresa no encontrada con ID: " + request.getIdEmpresa()));
+						() -> new EntityNotFoundException("Empresa no encontrada con ID: " + idEmpresa));
 		TipoEmpleado tipoEmpleado = iTipoEmpleadoRepository.getReferenceById(request.getIdTipoEmpleado());
 		empleadoExistente.setEmpresa(empresa);
 		empleadoExistente.setNumeroDocumento(request.getNumeroDocumento());
@@ -129,6 +155,14 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public List<EmpleadoResponse> listar() {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (idEmpresa != null) {
+			return iEmpleadoRepository.listarActivosPorEmpresa(idEmpresa, Pageable.unpaged())
+					.getContent().stream().map(this::entityToResponse).toList();
+		}
 		return iEmpleadoRepository.findByActivoTrue()
 				.stream()
 				.map(this::entityToResponse)
@@ -137,10 +171,13 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 	@Override
 	public EmpleadoResponse listarPorId(Integer id) {
-
 		Optional<Empleado> empleadoOpt = iEmpleadoRepository.findByIdActivo(id);
 		if (empleadoOpt.isPresent()) {
-			return entityToResponse(empleadoOpt.get());
+			var empleado = empleadoOpt.get();
+			if (empleado.getEmpresa() != null) {
+				currentUserService.assertCanAccessEmpresa(empleado.getEmpresa().getIdEmpresa());
+			}
+			return entityToResponse(empleado);
 		} else {
 			throw new EntityNotFoundException("Empleado no encontrado con id: " + id);
 		}
@@ -150,6 +187,9 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 	public void eliminar(Integer id) {
 		var empleado = iEmpleadoRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Empleado no encontrado con id: " + id));
+		if (empleado.getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(empleado.getEmpresa().getIdEmpresa());
+		}
 		empleado.setActivo(Boolean.FALSE);
 		iEmpleadoRepository.save(empleado);
 	}
@@ -169,28 +209,5 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 			response.setTipoEmpleadoNombre(entity.getTipoEmpleado().getNombre());
 		}
 		return response;
-	}
-
-	private Integer getEmpresaRestringidaParaAdmin() {
-		var authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || authentication.getName() == null) {
-			return null;
-		}
-
-		var userOpt = iUsuarioRepository.findByEmail(authentication.getName());
-		if (userOpt.isEmpty() || userOpt.get().getRoles() == null) {
-			return null;
-		}
-
-		boolean isSuper = userOpt.get().getRoles().stream()
-				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
-		if (isSuper) {
-			return null;
-		}
-
-		if (userOpt.get().getEmpleado() == null || userOpt.get().getEmpleado().getEmpresa() == null) {
-			return null;
-		}
-		return userOpt.get().getEmpleado().getEmpresa().getIdEmpresa();
 	}
 }

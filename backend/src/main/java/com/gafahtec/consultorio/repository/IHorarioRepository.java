@@ -16,6 +16,7 @@ public interface IHorarioRepository extends IGenericRepository<Horario,Integer>{
 
     List<Horario> findByIdEmpresaAndActivoTrue(Integer idEmpresa);
     Page<Horario> findByActivoTrue(Pageable pageable);
+    Page<Horario> findByActivoTrueAndIdEmpresa(Integer idEmpresa, Pageable pageable);
 
     @Query("""
     SELECT h
@@ -27,6 +28,18 @@ public interface IHorarioRepository extends IGenericRepository<Horario,Integer>{
     )
     """)
     Page<Horario> buscarHorarios(@Param("search") String search, Pageable pageable);
+
+    @Query("""
+    SELECT h
+    FROM Horario h
+    WHERE h.activo = true
+    AND h.idEmpresa = :idEmpresa
+    AND (
+        CAST(h.idHorario AS string) LIKE CONCAT('%', :search, '%')
+        OR LOWER(COALESCE(h.descripcion, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+    )
+    """)
+    Page<Horario> buscarHorariosPorEmpresa(@Param("search") String search, @Param("idEmpresa") Integer idEmpresa, Pageable pageable);
 
     @Query("""
     SELECT h 

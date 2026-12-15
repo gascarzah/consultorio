@@ -27,7 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("/historiasClinicas")
 @AllArgsConstructor
-@PreAuthorize("@authz.canAccessApp()")
+@PreAuthorize("@authz.canAccessMenu('listar-historia-clinica', 'listar-cita', 'listar-consulta')")
 @Tag(name = "HistoriaClinica", description = "Operaciones sobre historias clínicas")
 public class HistoriaClinicaController {
 

@@ -36,7 +36,7 @@ import lombok.extern.log4j.Log4j2;
 @RequestMapping("/programaciones")
 @AllArgsConstructor
 @Log4j2
-@PreAuthorize("@authz.canAccessApp()")
+@PreAuthorize("@authz.canAccessMenu('listar-programacion', 'listar-programacion-detalle', 'listar-cita')")
 @Tag(name = "Programacion", description = "Operaciones sobre programaciones")
 public class ProgramacionController {
 

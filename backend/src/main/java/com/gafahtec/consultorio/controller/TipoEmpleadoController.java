@@ -23,7 +23,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/tipo-empleados")
 @AllArgsConstructor
-@PreAuthorize("@authz.isSuperOrAdmin()")
 @Tag(name = "Tipo Empleado", description = "Operaciones sobre tipos de empleado")
 public class TipoEmpleadoController {
 
@@ -36,6 +35,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping
+    @PreAuthorize("@authz.canAccessMenu('listar-tipo-empleado', 'listar-empleado')")
     public ResponseEntity<List<TipoEmpleadoResponse>> listar() throws ResourceNotFoundException {
         var lista = iTipoEmpleadoService.listar();
         if (lista.isEmpty()) {
@@ -51,6 +51,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/pageable")
+    @PreAuthorize("@authz.canAccessMenu('listar-tipo-empleado', 'listar-empleado')")
     public ResponseEntity<Page<TipoEmpleadoResponse>> listarPageable(
             @PageableDefault(sort = "nombre") Pageable pageable,
             @RequestParam(defaultValue = "0") int page,
@@ -78,6 +79,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/{id}")
+    @PreAuthorize("@authz.canAccessMenu('listar-tipo-empleado', 'listar-empleado')")
     public ResponseEntity<TipoEmpleadoResponse> listarPorId(@PathVariable("id") Integer id)
             throws ResourceNotFoundException {
         var obj = iTipoEmpleadoService.listarPorId(id);
@@ -96,6 +98,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
+    @PreAuthorize("@authz.isSuperOrAdmin()")
     public ResponseEntity<TipoEmpleadoResponse> registrar(@Valid @RequestBody TipoEmpleadoRequest tipoEmpleadoRequest)
             throws ResourceNotFoundException {
         var obj = iTipoEmpleadoService.registrar(tipoEmpleadoRequest);
@@ -110,6 +113,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PutMapping
+    @PreAuthorize("@authz.isSuperOrAdmin()")
     public ResponseEntity<TipoEmpleadoResponse> modificar(@Valid @RequestBody TipoEmpleadoRequest tipoEmpleadoRequest)
             throws ResourceNotFoundException {
 
@@ -124,6 +128,7 @@ public class TipoEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @DeleteMapping("/{id}")
+    @PreAuthorize("@authz.isSuperOrAdmin()")
     public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) throws Exception {
         var obj = iTipoEmpleadoService.listarPorId(id);
 

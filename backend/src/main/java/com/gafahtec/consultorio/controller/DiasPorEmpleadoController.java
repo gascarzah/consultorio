@@ -9,8 +9,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/dias-por-empleado")
 @RequiredArgsConstructor
+@PreAuthorize("@authz.canAccessMenu('listar-programacion-detalle', 'listar-programacion')")
 @Tag(name = "DiasPorEmpleado", description = "Operaciones sobre los días asignados a empleados")
 public class DiasPorEmpleadoController {
 
@@ -33,7 +36,7 @@ public class DiasPorEmpleadoController {
     @PostMapping
     public ResponseEntity<DiasPorEmpleado> registrarDias(@RequestBody DiasPorEmpleadoRequest request) {
         Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Empleado no encontrado"));
 
         DiasPorEmpleado nuevoRegistro = DiasPorEmpleado.builder()
                 .empleado(empleado)

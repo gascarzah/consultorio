@@ -34,7 +34,30 @@ public interface IProgramacionDetalleRepository extends IGenericRepository<Progr
 
   @Query("Select p from ProgramacionDetalle p  where  p.activo = true ")
   Page<ProgramacionDetalle> listarProgramacionDetalleActivoPageable(Pageable pageable);
-  //////////////////////////
+
+  @Query("""
+      SELECT p FROM ProgramacionDetalle p
+      WHERE p.activo = true
+      AND p.empleado.empresa.idEmpresa = :idEmpresa
+      """)
+  Page<ProgramacionDetalle> listarActivosPorEmpresa(@Param("idEmpresa") Integer idEmpresa, Pageable pageable);
+
+  @Query("""
+      SELECT pd FROM ProgramacionDetalle pd
+      JOIN pd.empleado e
+      WHERE pd.activo = true
+      AND e.empresa.idEmpresa = :idEmpresa
+      AND (
+      	(e.nombres IS NOT NULL AND LOWER(e.nombres) LIKE LOWER(CONCAT('%', :search, '%'))) OR
+      	(e.apellidoPaterno IS NOT NULL AND LOWER(e.apellidoPaterno) LIKE LOWER(CONCAT('%', :search, '%'))) OR
+      	(e.apellidoMaterno IS NOT NULL AND LOWER(e.apellidoMaterno) LIKE LOWER(CONCAT('%', :search, '%'))) OR
+      	(e.numeroDocumento IS NOT NULL AND LOWER(e.numeroDocumento) LIKE LOWER(CONCAT('%', :search, '%')))
+      )
+      """)
+  Page<ProgramacionDetalle> buscarProgramacionesDetallePorEmpresa(
+      @Param("search") String search,
+      @Param("idEmpresa") Integer idEmpresa,
+      Pageable pageable);
 
   @Query("SELECT pp FROM ProgramacionDetalle pp WHERE pp.activo = true")
   // @Query("SELECT pp FROM ProgramacionDetalle pp WHERE pp.empleado.idEmpleado =

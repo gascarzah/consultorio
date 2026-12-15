@@ -47,7 +47,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("@authz.isSuperOrAdmin()")
     public ResponseEntity<Usuario> register(
             @RequestBody UsuarioRequest request) {
 

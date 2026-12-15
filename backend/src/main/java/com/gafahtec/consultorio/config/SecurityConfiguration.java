@@ -44,7 +44,6 @@ public class SecurityConfiguration {
           auth.requestMatchers("/actuator/health", "/actuator/info").permitAll();
 
           if (isDevProfile()) {
-            auth.requestMatchers(HttpMethod.POST, "/usuarios").permitAll();
             auth.requestMatchers(SWAGGER_PATHS).permitAll();
           }
 

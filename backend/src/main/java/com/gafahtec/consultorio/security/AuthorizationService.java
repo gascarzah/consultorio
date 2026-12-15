@@ -1,8 +1,14 @@
 package com.gafahtec.consultorio.security;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Component;
 
+import com.gafahtec.consultorio.model.auth.Rol;
 import com.gafahtec.consultorio.model.auth.Usuario;
+import com.gafahtec.consultorio.repository.IRolMenuRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -11,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthorizationService {
 
 	private final CurrentUserService currentUserService;
+	private final IRolMenuRepository rolMenuRepository;
 
 	public boolean isSuper() {
 		return currentUserService.hasAuthority("SUPER");
@@ -29,6 +36,29 @@ public class AuthorizationService {
 		return currentUserService.getCurrentUsuario()
 				.map(Usuario::getRoles)
 				.map(roles -> roles != null && !roles.isEmpty())
+				.orElse(false);
+	}
+
+	/**
+	 * Acceso si SUPER o si alguno de los roles del usuario tiene alguno de los paths de menú.
+	 * Los paths deben coincidir con {@code menu.path} (ej. {@code listar-cita}).
+	 */
+	public boolean canAccessMenu(String... menuPaths) {
+		if (menuPaths == null || menuPaths.length == 0) {
+			return false;
+		}
+		if (isSuper()) {
+			return true;
+		}
+		return currentUserService.getCurrentUsuario()
+				.map(Usuario::getRoles)
+				.filter(roles -> roles != null && !roles.isEmpty())
+				.map(roles -> {
+					Set<Integer> roleIds = roles.stream()
+							.map(Rol::getIdRol)
+							.collect(Collectors.toSet());
+					return rolMenuRepository.existsByRoleIdsAndMenuPaths(roleIds, Arrays.asList(menuPaths));
+				})
 				.orElse(false);
 	}
 

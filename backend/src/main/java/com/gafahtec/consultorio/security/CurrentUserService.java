@@ -2,6 +2,7 @@ package com.gafahtec.consultorio.security;
 
 import java.util.Optional;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -33,30 +34,37 @@ public class CurrentUserService {
 				.orElse(false);
 	}
 
+	public boolean isSuperUser() {
+		return hasAuthority("SUPER");
+	}
+
 	/**
 	 * Empresa a la que queda restringido el usuario.
 	 * {@code null} = SUPER (sin restricción) o usuario sin empresa asociada.
-	 * Cualquier rol distinto de SUPER (ADMIN, Médico, etc.) se limita a su empresa.
 	 */
 	public Integer getEmpresaRestringidaParaAdmin() {
-		var userOpt = getCurrentUsuario();
-		if (userOpt.isEmpty() || userOpt.get().getRoles() == null) {
+		if (isSuperUser()) {
 			return null;
 		}
-
-		boolean isSuper = userOpt.get().getRoles().stream()
-				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
-		if (isSuper) {
-			return null;
-		}
-
-		if (userOpt.get().getEmpleado() == null
-				|| userOpt.get().getEmpleado().getEmpresa() == null) {
-			return null;
-		}
-		return userOpt.get().getEmpleado().getEmpresa().getIdEmpresa();
+		return getCurrentUsuario()
+				.map(Usuario::getEmpleado)
+				.filter(e -> e != null && e.getEmpresa() != null)
+				.map(e -> e.getEmpresa().getIdEmpresa())
+				.orElse(null);
 	}
 
+	/**
+	 * True si el usuario no es SUPER y no tiene empresa: no debe ver datos de ninguna clínica.
+	 */
+	public boolean mustReturnEmptyLists() {
+		return !isSuperUser() && getEmpresaRestringidaParaAdmin() == null;
+	}
+
+	/**
+	 * Para escrituras: fuerza la empresa del usuario no-SUPER.
+	 * SUPER debe enviar idEmpresa.
+	 * Sin SecurityContext (p.ej. seed en arranque): acepta el idEmpresa solicitado.
+	 */
 	public Integer resolveEmpresaIdForWrite(Integer requestedEmpresaId) {
 		Integer restricted = getEmpresaRestringidaParaAdmin();
 		if (restricted != null) {
@@ -65,15 +73,36 @@ public class CurrentUserService {
 			}
 			return restricted;
 		}
+		if (!hasAuthenticatedPrincipal()) {
+			if (requestedEmpresaId == null) {
+				throw new IllegalArgumentException("idEmpresa es obligatorio");
+			}
+			return requestedEmpresaId;
+		}
+		if (!isSuperUser()) {
+			throw new AccessDeniedException("Usuario sin empresa asociada");
+		}
 		if (requestedEmpresaId == null) {
 			throw new IllegalArgumentException("idEmpresa es obligatorio");
 		}
 		return requestedEmpresaId;
 	}
 
+	private boolean hasAuthenticatedPrincipal() {
+		var authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null || !authentication.isAuthenticated()) {
+			return false;
+		}
+		String name = authentication.getName();
+		return name != null && !name.isBlank() && !"anonymousUser".equalsIgnoreCase(name);
+	}
+
 	public void assertCanAccessEmpresa(Integer idEmpresa) {
 		if (idEmpresa == null) {
 			return;
+		}
+		if (mustReturnEmptyLists()) {
+			throw new AccessDeniedException("Usuario sin empresa asociada");
 		}
 		Integer restricted = getEmpresaRestringidaParaAdmin();
 		if (restricted != null && !restricted.equals(idEmpresa)) {

@@ -35,7 +35,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/horarios")
 @AllArgsConstructor
 @Log4j2
-@PreAuthorize("@authz.canAccessApp()")
+@PreAuthorize("@authz.canAccessMenu('listar-horario', 'listar-cita', 'listar-consulta')")
 @Tag(name = "Horario", description = "Operaciones sobre horarios")
 public class HorarioController {
 

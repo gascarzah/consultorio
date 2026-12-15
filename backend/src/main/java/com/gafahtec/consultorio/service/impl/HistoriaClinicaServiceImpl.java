@@ -56,6 +56,9 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 
 	@Override
 	public List<HistoriaClinicaResponse> listar() {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return List.of();
+		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		if (idEmpresa != null) {
 			return iHistoriaClinicaRepository.findByActivoTrueAndEmpresaIdEmpresa(idEmpresa).stream()
@@ -82,6 +85,9 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 
 	@Override
 	public Page<HistoriaClinicaResponse> listarPageable(Pageable pageable) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<HistoriaClinica> page = (idEmpresa != null)
 				? iHistoriaClinicaRepository.findByActivoTrueAndEmpresaIdEmpresa(idEmpresa, pageable)
@@ -91,6 +97,9 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 
 	@Override
 	public Page<HistoriaClinicaResponse> buscarHistoriasClinicas(String search, Pageable pageable) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<HistoriaClinica> historias = (idEmpresa != null)
 				? iHistoriaClinicaRepository.buscarHistoriasClinicasPorEmpresa(search, idEmpresa, pageable)

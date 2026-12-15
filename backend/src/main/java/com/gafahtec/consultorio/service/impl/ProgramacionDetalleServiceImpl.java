@@ -35,6 +35,7 @@ import com.gafahtec.consultorio.model.auth.Empleado;
 import com.gafahtec.consultorio.model.consultorio.Programacion;
 import com.gafahtec.consultorio.model.consultorio.ProgramacionDetalle;
 import com.gafahtec.consultorio.service.IProgramacionDetalleService;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.util.Constants;
 
 import jakarta.validation.Valid;
@@ -53,10 +54,16 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 	private ICitaRepository iCitaRepository;
 	private IFeriadoRepository iFeriadoRepository;
 	private IDiasPorEmpleadoRepository iDiasPorEmpleadoRepository;
+	private CurrentUserService currentUserService;
 
 	@Override
 	public List<ProgramacionDetalleResponse> registrar(ProgramacionDetalleRequest request) {
-		var programacion = iProgramacionRepository.findById(request.getIdProgramacion()).orElseThrow(null);
+		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
+		var programacion = iProgramacionRepository.findById(request.getIdProgramacion())
+				.orElseThrow(() -> new EntityNotFoundException("Programación no encontrada"));
+		if (programacion.getIdEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
+		}
 
 		LocalDate startLocalDate = programacion.getFechaInicial().toInstant().atZone(ZoneId.systemDefault())
 				.toLocalDate();
@@ -65,6 +72,9 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 
 		var empleado = iEmpleadoRepository.findById(request.getIdEmpleado())
 				.orElseThrow(() -> new EntityNotFoundException("Empleado no encontrado"));
+		if (empleado.getEmpresa() == null || !idEmpresa.equals(empleado.getEmpresa().getIdEmpresa())) {
+			throw new IllegalArgumentException("El empleado no pertenece a la empresa indicada");
+		}
 
 		for (String dia : request.getChecked()) {
 			if (StringUtils.hasText(dia)) {
@@ -90,19 +100,41 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 
 	@Override
 	public Page<ProgramacionDetalleResponse> listarPageable(Pageable pageable) {
-		return iProgramacionDetalleRepository.listarProgramacionDetalleActivoPageable(pageable)
-				.map(this::addTotalentityToResponse);
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Page<ProgramacionDetalle> page = (idEmpresa != null)
+				? iProgramacionDetalleRepository.listarActivosPorEmpresa(idEmpresa, pageable)
+				: iProgramacionDetalleRepository.listarProgramacionDetalleActivoPageable(pageable);
+		return page.map(this::addTotalentityToResponse);
 	}
 
 	@Override
 	public Page<ProgramacionDetalleResponse> buscarProgramacionesDetalle(String search, Pageable pageable) {
-		Page<ProgramacionDetalle> programaciones = iProgramacionDetalleRepository.buscarProgramacionesDetalle(search,
-				pageable);
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Page<ProgramacionDetalle> programaciones = (idEmpresa != null)
+				? iProgramacionDetalleRepository.buscarProgramacionesDetallePorEmpresa(search, idEmpresa, pageable)
+				: iProgramacionDetalleRepository.buscarProgramacionesDetalle(search, pageable);
 		return programaciones.map(this::addTotalentityToResponse);
 	}
 
 	@Override
 	public ProgramacionDetalleHelperResponse listarPorIdProgramacion(Integer idProgramacion) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return ProgramacionDetalleHelperResponse.builder()
+					.programacionDetalles(List.of())
+					.listaDias(List.of(false, false, false, false, false, false, false))
+					.build();
+		}
+		var programacion = iProgramacionRepository.findById(idProgramacion).orElse(null);
+		if (programacion != null) {
+			currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
+		}
+
 		var listaProgramacionDetalle = iProgramacionDetalleRepository
 				.findByProgramacion(Programacion.builder().idProgramacion(idProgramacion).build());
 
@@ -113,6 +145,8 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 			var detalleOpt = iProgramacionDetalleRepository.findById(idProgramacion);
 			if (detalleOpt.isPresent() && detalleOpt.get().getProgramacion() != null) {
 				Integer idProgramacionAsociada = detalleOpt.get().getProgramacion().getIdProgramacion();
+				currentUserService.assertCanAccessEmpresa(
+						detalleOpt.get().getProgramacion().getIdEmpresa());
 				listaProgramacionDetalle = iProgramacionDetalleRepository
 						.findByProgramacion(Programacion.builder().idProgramacion(idProgramacionAsociada).build());
 			}
@@ -198,6 +232,9 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 	public void eliminar(Integer id) {
 		var programacionDetalle = iProgramacionDetalleRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Programación detalle no encontrada con ID: " + id));
+		if (programacionDetalle.getProgramacion() != null) {
+			currentUserService.assertCanAccessEmpresa(programacionDetalle.getProgramacion().getIdEmpresa());
+		}
 		programacionDetalle.setActivo(Boolean.FALSE);
 		iProgramacionDetalleRepository.save(programacionDetalle);
 	}

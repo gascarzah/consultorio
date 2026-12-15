@@ -22,7 +22,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/empleados")
-@PreAuthorize("@authz.canAccessApp()")
+@PreAuthorize("@authz.canAccessMenu('listar-empleado', 'listar-programacion-detalle', 'listar-usuario', 'listar-programacion')")
 @AllArgsConstructor
 @Log4j2
 @Tag(name = "Empleado", description = "Operaciones sobre empleados")

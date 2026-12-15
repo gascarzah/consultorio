@@ -85,6 +85,22 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
   @Query("Select c from Cita c join c.historiaClinica cl where  cl.numeroDocumento = :numeroDocumento and c.atendido = true and cl.activo = true")
   Page<Cita> listaHistorialCitaCliente(String numeroDocumento, Pageable pageable);
 
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.historiaClinica cl
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE cl.numeroDocumento = :numeroDocumento
+        AND c.atendido = true
+        AND cl.activo = true
+        AND (pd.activo IS NULL OR pd.activo = true)
+        AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa, cl.empresa.idEmpresa) = :idEmpresa
+      """)
+  Page<Cita> listaHistorialCitaClientePorEmpresa(
+      @Param("numeroDocumento") String numeroDocumento,
+      @Param("idEmpresa") Integer idEmpresa,
+      Pageable pageable);
+
   @Query("Select count(c) from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and pd.activo = true")
   Integer getTotalCitas(@Param("idProgramacionDetalle") Integer idProgramacionDetalle);
 

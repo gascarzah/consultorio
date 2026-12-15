@@ -8,8 +8,10 @@ import com.gafahtec.consultorio.model.consultorio.HistoriaClinica;
 import com.gafahtec.consultorio.model.consultorio.Horario;
 import com.gafahtec.consultorio.model.consultorio.ProgramacionDetalle;
 import com.gafahtec.consultorio.repository.ICitaRepository;
+import com.gafahtec.consultorio.repository.IHistoriaClinicaRepository;
 import com.gafahtec.consultorio.repository.IHorarioRepository;
-import com.gafahtec.consultorio.repository.IUsuarioRepository;
+import com.gafahtec.consultorio.repository.IProgramacionDetalleRepository;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.service.ICitaService;
 import com.gafahtec.consultorio.util.Constants;
 import lombok.AllArgsConstructor;
@@ -18,7 +20,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,31 +34,35 @@ import java.util.stream.Collectors;
 public class CitaServiceImpl implements ICitaService {
 
 	private ICitaRepository iCitaRepository;
-	private IUsuarioRepository iUsuarioRepository;
-
 	private IHorarioRepository iHorarioRepository;
+	private IProgramacionDetalleRepository iProgramacionDetalleRepository;
+	private IHistoriaClinicaRepository iHistoriaClinicaRepository;
+	private CurrentUserService currentUserService;
 
 	@Override
 	public Page<CitaResponse> listarPageable(Pageable pageable) throws ResourceNotFoundException {
-		// Crear un Pageable con ordenamiento por fecha de ProgramacionDetalle
 		Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
 				Sort.by("programacionDetalle.fecha").descending());
 
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(sortedPageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<Cita> citas = (idEmpresa != null)
 				? iCitaRepository.listarActivasPorEmpresa(idEmpresa, sortedPageable)
 				: iCitaRepository.listarActivas(sortedPageable);
-		return citas
-				.map(this::entityToResponse);
+		return citas.map(this::entityToResponse);
 	}
 
 	@Override
 	public Page<CitaResponse> buscarCitas(String search, Pageable pageable) throws ResourceNotFoundException {
-		// Crear un Pageable con ordenamiento por fecha de ProgramacionDetalle
 		Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
 				Sort.by("programacionDetalle.fecha").descending());
 
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(sortedPageable);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Page<Cita> citas = (idEmpresa != null)
 				? iCitaRepository.buscarCitasPorEmpresa(search, idEmpresa, sortedPageable)
 				: iCitaRepository.buscarCitas(search, sortedPageable);
@@ -65,13 +70,22 @@ public class CitaServiceImpl implements ICitaService {
 	}
 
 	public void registrarHorarios(List<ProgramacionDetalle> list) {
-
-		List<Horario> horarios = iHorarioRepository.findAll();
+		if (list == null || list.isEmpty()) {
+			return;
+		}
+		Integer idEmpresa = list.stream()
+				.map(ProgramacionDetalle::getProgramacion)
+				.filter(Objects::nonNull)
+				.map(p -> p.getIdEmpresa())
+				.filter(Objects::nonNull)
+				.findFirst()
+				.orElse(null);
+		List<Horario> horarios = (idEmpresa != null)
+				? iHorarioRepository.findByIdEmpresaAndActivoTrue(idEmpresa)
+				: iHorarioRepository.findAll();
 
 		for (ProgramacionDetalle programacionDetalle : list) {
-
 			for (Horario horario : horarios) {
-
 				iCitaRepository.save(Cita.builder()
 						.programacionDetalle(programacionDetalle)
 						.horario(horario)
@@ -83,20 +97,24 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public List<CitaResponse> listarCitas(Integer idProgramacionDetalle) {
-
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
 		return iCitaRepository.findByProgramacionDetalleOrderByCita(idProgramacionDetalle)
 				.stream().map(this::entityToResponse).toList();
 	}
 
 	@Override
 	public Integer eliminar(Integer idCita, Integer idHorario, Integer idProgramacionDetalle) {
-
+		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
+		loadAndAuthorizeCita(idCita);
 		return iCitaRepository.eliminar(idCita, idHorario, idProgramacionDetalle);
 	}
 
 	@Override
 	public Integer updateAtencion(Integer idCita) {
-
+		loadAndAuthorizeCita(idCita);
 		return iCitaRepository.updateAtencion(idCita);
 	}
 
@@ -114,45 +132,43 @@ public class CitaServiceImpl implements ICitaService {
 				.stream().map(this::entityToResponse).toList();
 	}
 
-	/**
-	 * SUPER: usa {@code idEmpresaSolicitada}. Cualquier otro usuario con empleado: empresa de ese empleado
-	 * (ignora intentos de pasar otra empresa). Sin usuario autenticado: {@code idEmpresaSolicitada}.
-	 */
 	private Integer resolverIdEmpresaListaCitados(Integer idEmpresaSolicitada) {
-		var authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || authentication.getName() == null) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return null;
+		}
+		if (currentUserService.isSuperUser()) {
 			return idEmpresaSolicitada;
 		}
-		var userOpt = iUsuarioRepository.findByEmail(authentication.getName());
-		if (userOpt.isEmpty()) {
-			return idEmpresaSolicitada;
-		}
-		var usuario = userOpt.get();
-		if (usuario.getRoles() != null && usuario.getRoles().stream()
-				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()))) {
-			return idEmpresaSolicitada;
-		}
-		if (usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null) {
-			return usuario.getEmpleado().getEmpresa().getIdEmpresa();
+		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (restringida != null) {
+			return restringida;
 		}
 		return idEmpresaSolicitada;
 	}
 
 	@Override
 	public Page<CitaResponse> listaHistorialCitaCliente(String numeroDocumento, Pageable paging) {
-
-		return iCitaRepository.listaHistorialCitaCliente(numeroDocumento, paging)
-				.map(this::entityToResponse);
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(paging);
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Page<Cita> page = (idEmpresa != null)
+				? iCitaRepository.listaHistorialCitaClientePorEmpresa(numeroDocumento, idEmpresa, paging)
+				: iCitaRepository.listaHistorialCitaCliente(numeroDocumento, paging);
+		return page.map(this::entityToResponse);
 	}
 
 	@Override
 	public List<Cita> listarNoAtendidos(Integer idProgramacionDetalle, Boolean atendido) {
-
+		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
 		return iCitaRepository.getNoAtendidos(idProgramacionDetalle, atendido);
 	}
 
 	@Override
 	public CitaResponse registrar(CitaRequest request) {
+		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
+		assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
+		assertCanAccessHorario(request.getIdHorario());
 		var obj = iCitaRepository.save(Cita.builder()
 				.horario(Horario.builder().idHorario(request.getIdHorario()).build())
 				.programacionDetalle(ProgramacionDetalle.builder()
@@ -165,7 +181,14 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public CitaResponse modificar(CitaRequest request) {
-
+		loadAndAuthorizeCita(request.getIdCita());
+		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
+		if (request.getIdHistoriaClinica() != null) {
+			assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
+		}
+		if (request.getIdHorario() != null) {
+			assertCanAccessHorario(request.getIdHorario());
+		}
 		var obj = iCitaRepository.save(Cita.builder()
 				.idCita(request.getIdCita())
 				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(request.getIdHistoriaClinica()).build())
@@ -182,31 +205,28 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public List<CitaResponse> listar() {
-
-		return iCitaRepository.listarActivas(Pageable.unpaged()).getContent()
-				.stream().map(this::entityToResponse).toList();
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Page<Cita> citas = (idEmpresa != null)
+				? iCitaRepository.listarActivasPorEmpresa(idEmpresa, Pageable.unpaged())
+				: iCitaRepository.listarActivas(Pageable.unpaged());
+		return citas.getContent().stream().map(this::entityToResponse).toList();
 	}
 
 	@Override
 	public CitaResponse listarPorId(Integer id) {
-		Integer idEmpresa = getEmpresaRestringidaParaAdmin();
-		var cita = (idEmpresa != null)
-				? iCitaRepository.findByIdActivaPorEmpresa(id, idEmpresa)
-				: iCitaRepository.findByIdActiva(id);
-		return entityToResponse(cita
-				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada")));
-
+		return entityToResponse(loadAndAuthorizeCita(id));
 	}
 
 	@Override
 	public void eliminar(Integer id) {
-		var cita = iCitaRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
+		var cita = loadAndAuthorizeCita(id);
 		iCitaRepository.delete(cita);
 	}
 
 	public Cita modificarToEntity(Cita request) {
-
 		return iCitaRepository.save(request);
 	}
 
@@ -261,11 +281,54 @@ public class CitaServiceImpl implements ICitaService {
 	public Map<String, List<CitadosResponse>> agruparCitas(List<DoctorDisponibleResponse> atenciones) {
 		return atenciones.stream()
 				.collect(Collectors.groupingBy(
-						DoctorDisponibleResponse::getMedico, // Clave: Nombre del médico
+						DoctorDisponibleResponse::getMedico,
 						Collectors.flatMapping(
-								d -> d.getCitados().stream(), // Aplanar la lista de citados
-								Collectors.toList() // Recolectar en una lista única
-						)));
+								d -> d.getCitados().stream(),
+								Collectors.toList())));
+	}
+
+	private Cita loadAndAuthorizeCita(Integer idCita) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			throw new ResourceNotFoundException("Cita no encontrada");
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		var cita = (idEmpresa != null)
+				? iCitaRepository.findByIdActivaPorEmpresa(idCita, idEmpresa)
+				: iCitaRepository.findByIdActiva(idCita);
+		return cita.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
+	}
+
+	private void assertCanAccessProgramacionDetalle(Integer idProgramacionDetalle) {
+		if (idProgramacionDetalle == null) {
+			throw new IllegalArgumentException("idProgramacionDetalle es obligatorio");
+		}
+		var detalle = iProgramacionDetalleRepository.findById(idProgramacionDetalle)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"Programación detalle no encontrada: " + idProgramacionDetalle));
+		if (detalle.getProgramacion() != null) {
+			currentUserService.assertCanAccessEmpresa(detalle.getProgramacion().getIdEmpresa());
+		}
+	}
+
+	private void assertCanAccessHistoriaClinica(Integer idHistoriaClinica) {
+		if (idHistoriaClinica == null) {
+			return;
+		}
+		var historia = iHistoriaClinicaRepository.findById(idHistoriaClinica)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"Historia clínica no encontrada: " + idHistoriaClinica));
+		if (historia.getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(historia.getEmpresa().getIdEmpresa());
+		}
+	}
+
+	private void assertCanAccessHorario(Integer idHorario) {
+		if (idHorario == null) {
+			return;
+		}
+		var horario = iHorarioRepository.findById(idHorario)
+				.orElseThrow(() -> new ResourceNotFoundException("Horario no encontrado: " + idHorario));
+		currentUserService.assertCanAccessEmpresa(horario.getIdEmpresa());
 	}
 
 	private CitaResponse entityToResponse(Cita entity) {
@@ -293,7 +356,6 @@ public class CitaServiceImpl implements ICitaService {
 			var empleado = new EmpleadoResponse();
 			BeanUtils.copyProperties(entity.getProgramacionDetalle().getEmpleado(), empleado);
 
-			// Solo crear TipoEmpleadoResponse si tipoEmpleado no es null
 			if (entity.getProgramacionDetalle().getEmpleado().getTipoEmpleado() != null) {
 				var tipoEmpleado = new TipoEmpleadoResponse();
 				BeanUtils.copyProperties(entity.getProgramacionDetalle().getEmpleado().getTipoEmpleado(), tipoEmpleado);
@@ -304,29 +366,6 @@ public class CitaServiceImpl implements ICitaService {
 		}
 		response.setProgramacionDetalle(programacionDetalleResponse);
 		return response;
-	}
-
-	private Integer getEmpresaRestringidaParaAdmin() {
-		var authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || authentication.getName() == null) {
-			return null;
-		}
-
-		var userOpt = iUsuarioRepository.findByEmail(authentication.getName());
-		if (userOpt.isEmpty() || userOpt.get().getRoles() == null) {
-			return null;
-		}
-
-		boolean isSuper = userOpt.get().getRoles().stream()
-				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
-		if (isSuper) {
-			return null;
-		}
-
-		if (userOpt.get().getEmpleado() == null || userOpt.get().getEmpleado().getEmpresa() == null) {
-			return null;
-		}
-		return userOpt.get().getEmpleado().getEmpresa().getIdEmpresa();
 	}
 
 }

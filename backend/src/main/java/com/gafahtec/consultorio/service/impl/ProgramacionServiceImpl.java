@@ -13,6 +13,7 @@ import com.gafahtec.consultorio.dto.request.ProgramacionRequest;
 import com.gafahtec.consultorio.dto.response.ProgramacionResponse;
 import com.gafahtec.consultorio.model.consultorio.Programacion;
 import com.gafahtec.consultorio.repository.IProgramacionRepository;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.service.IProgramacionService;
 import com.gafahtec.consultorio.util.Constants;
 import com.gafahtec.consultorio.util.Utils;
@@ -28,6 +29,7 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
 
     private IProgramacionRepository iProgramacionRepository;
+    private CurrentUserService currentUserService;
 
 
     @Override
@@ -38,17 +40,32 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
     @Override
     public Page<ProgramacionResponse> listarPageable(Pageable pageable) {
+        if (currentUserService.mustReturnEmptyLists()) {
+            return Page.empty(pageable);
+        }
+        Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+        if (idEmpresa != null) {
+            return iProgramacionRepository.listarProgramacionPageable(idEmpresa, pageable).map(this::entityToResponse);
+        }
         return iProgramacionRepository.findByActivoTrue(pageable).map(this::entityToResponse);
     }
 
 
     @Override
     public Page<ProgramacionResponse> listarProgramacionPageable(Integer idEmpresa, Pageable pageable) {
+        if (currentUserService.mustReturnEmptyLists()) {
+            return Page.empty(pageable);
+        }
+        currentUserService.assertCanAccessEmpresa(idEmpresa);
         return iProgramacionRepository.listarProgramacionPageable(idEmpresa, pageable).map(this::entityToResponse);
     }
 
     @Override
     public Page<ProgramacionResponse> buscarProgramaciones(Integer idEmpresa, String search, Pageable pageable) {
+        if (currentUserService.mustReturnEmptyLists()) {
+            return Page.empty(pageable);
+        }
+        currentUserService.assertCanAccessEmpresa(idEmpresa);
         return iProgramacionRepository.buscarProgramaciones(idEmpresa, search, pageable).map(this::entityToResponse);
     }
 
@@ -72,21 +89,28 @@ public class ProgramacionServiceImpl implements IProgramacionService {
     }
 
     private ProgramacionResponse buscarPorRango(ProgramacionRequest request) {
+        Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
         String rango = rangoDe(request);
         List<Programacion> listaProgramacion = iProgramacionRepository.findByRango(rango);
         if (CollectionUtils.isEmpty(listaProgramacion)) {
             return null;
         }
-        return entityToResponse(listaProgramacion.get(0));
+        return listaProgramacion.stream()
+                .filter(p -> idEmpresa.equals(p.getIdEmpresa()))
+                .findFirst()
+                .map(this::entityToResponse)
+                .orElse(null);
     }
 
     private ProgramacionResponse crear(ProgramacionRequest request) {
+        Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
         String strFechaInicial = Utils.getFecha2String(request.getFechaInicial());
         String strFechaFinal = Utils.getFecha2String(request.getFechaFinal());
         String rango = strFechaInicial + " - " + strFechaFinal;
 
         var programacion = new Programacion();
         BeanUtils.copyProperties(request, programacion);
+        programacion.setIdEmpresa(idEmpresa);
         programacion.setRango(rango);
         programacion.setActivo(Constants.ACTIVO);
         programacion.setStrFechaFinal(strFechaFinal);
@@ -103,8 +127,15 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
     @Override
     public ProgramacionResponse modificar(ProgramacionRequest request) {
+        var existente = iProgramacionRepository.findById(request.getIdProgramacion())
+                .filter(Programacion::getActivo)
+                .orElseThrow(() -> new IllegalArgumentException("Programación no encontrada: " + request.getIdProgramacion()));
+        currentUserService.assertCanAccessEmpresa(existente.getIdEmpresa());
+        Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(
+                request.getIdEmpresa() != null ? request.getIdEmpresa() : existente.getIdEmpresa());
         var programacion = new Programacion();
         BeanUtils.copyProperties(request, programacion);
+        programacion.setIdEmpresa(idEmpresa);
         var obj = modificarEntity(programacion);
         return entityToResponse(obj);
     }
@@ -117,6 +148,16 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
     @Override
     public List<ProgramacionResponse> listar() {
+        if (currentUserService.mustReturnEmptyLists()) {
+            return Collections.emptyList();
+        }
+        Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+        if (idEmpresa != null) {
+            return iProgramacionRepository.findByActivoAndIdEmpresaOrderByFechaInicial(Constants.ACTIVO, idEmpresa)
+                    .stream()
+                    .map(this::entityToResponse)
+                    .toList();
+        }
         return iProgramacionRepository.findByActivo(Constants.ACTIVO)
                 .stream()
                 .map(this::entityToResponse)
@@ -126,9 +167,11 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
     @Override
     public ProgramacionResponse listarPorId(Integer id) {
-        return entityToResponse(iProgramacionRepository.findById(id)
+        var programacion = iProgramacionRepository.findById(id)
                 .filter(Programacion::getActivo)
-                .orElseThrow(() -> new IllegalArgumentException("Programación no encontrada: " + id)));
+                .orElseThrow(() -> new IllegalArgumentException("Programación no encontrada: " + id));
+        currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
+        return entityToResponse(programacion);
     }
 
 
@@ -136,6 +179,7 @@ public class ProgramacionServiceImpl implements IProgramacionService {
     public void eliminar(Integer id) {
         var programacion = iProgramacionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Programación no encontrada: " + id));
+        currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
         programacion.setActivo(Constants.INACTIVO);
         iProgramacionRepository.save(programacion);
 
@@ -157,8 +201,16 @@ public class ProgramacionServiceImpl implements IProgramacionService {
 
     @Override
     public List<ProgramacionResponse> programacionActivo(Integer idEmpresa) {
-        List<Programacion> programacionActiva = idEmpresa != null
-                ? iProgramacionRepository.findByActivoAndIdEmpresaOrderByFechaInicial(Constants.ACTIVO, idEmpresa)
+        if (currentUserService.mustReturnEmptyLists()) {
+            return Collections.emptyList();
+        }
+        Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+        Integer empresaFiltro = restringida != null ? restringida : idEmpresa;
+        if (empresaFiltro != null) {
+            currentUserService.assertCanAccessEmpresa(empresaFiltro);
+        }
+        List<Programacion> programacionActiva = empresaFiltro != null
+                ? iProgramacionRepository.findByActivoAndIdEmpresaOrderByFechaInicial(Constants.ACTIVO, empresaFiltro)
                 : programacionEntityActivo();
         if (!programacionActiva.isEmpty()) {
             Programacion programacion = programacionActiva.iterator().next();

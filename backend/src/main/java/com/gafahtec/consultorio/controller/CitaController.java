@@ -31,7 +31,7 @@ import java.util.Set;
 @RequestMapping("/citas")
 @AllArgsConstructor
 @Log4j2
-@PreAuthorize("@authz.canAccessApp()")
+@PreAuthorize("@authz.canAccessMenu('listar-cita', 'listar-consulta')")
 @Tag(name = "Cita", description = "Operaciones sobre citas médicas")
 public class CitaController {
 
