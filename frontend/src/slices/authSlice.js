@@ -3,7 +3,7 @@ import clienteAxios from '../config/axios';
 import { jwtDecode } from "jwt-decode";
 
 
-const initialState = {
+const clearedAuthState = () => ({
   loading: false,
   user: {},
   error: null,
@@ -12,7 +12,15 @@ const initialState = {
   logged: false,
   email: null,
   rol: null,
+});
 
+const hasStoredToken =
+  typeof localStorage !== "undefined" && Boolean(localStorage.getItem("token"));
+
+// Solo en el arranque: si hay token, mostramos spinner hasta checkAuth.
+const initialState = {
+  ...clearedAuthState(),
+  loading: hasStoredToken,
 };
 
 
@@ -88,22 +96,27 @@ export const checkAuth = createAsyncThunk(
       if (!token) {
         return rejectWithValue({ message: "No token found" });
       }
-      
+
       const decoded = jwtDecode(token);
       const currentTime = Date.now() / 1000;
-      
+
       if (decoded.exp < currentTime) {
         localStorage.removeItem("token");
         return rejectWithValue({ message: "Token expired" });
       }
-      
+
+      // Validar también en backend (token revocado / sesión invalidada).
+      await clienteAxios.get("/usuarios/me", { timeout: 5000 });
+
       return {
         access_token: token,
         decoded
       };
     } catch (error) {
       localStorage.removeItem("token");
-      return rejectWithValue({ message: "Invalid token" });
+      return rejectWithValue({
+        message: error.response?.data?.message || error.message || "Invalid token",
+      });
     }
   }
 );
@@ -112,12 +125,10 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: { 
-    headerResetState: () => {
-      return initialState;
-    },
-    logout: (state) => {
+    headerResetState: () => clearedAuthState(),
+    logout: () => {
       localStorage.removeItem("token");
-      return initialState;
+      return clearedAuthState();
     },
     setRol: (state, action) => {
       state.rol = action.payload;
@@ -147,10 +158,8 @@ const authSlice = createSlice({
         state.email = payload.decoded.sub;
         state.rol = null;
       })
-      .addCase(checkAuth.rejected, (state) => {
-        return initialState;
-      })
-      .addCase(login.pending, (state, action) => {
+      .addCase(checkAuth.rejected, () => clearedAuthState())
+      .addCase(login.pending, (state) => {
         state.loading = true
       })
       .addCase(login.fulfilled, (state, { payload }) => {
@@ -164,11 +173,13 @@ const authSlice = createSlice({
       .addCase(loadAuthProfile.fulfilled, (state) => {
         state.loading = false
       })
-      .addCase(loadAuthProfile.rejected, (state) => {
-        state.loading = false
+      .addCase(loadAuthProfile.rejected, () => {
+        localStorage.removeItem("token");
+        return clearedAuthState();
       })
       .addCase(login.rejected, (state, { payload }) => {
         state.loading = false;
+        state.logged = false;
         if (typeof payload === 'object' && payload !== null) {
           state.code = payload.status;
           state.message = payload.message || 'Error al iniciar sesión';

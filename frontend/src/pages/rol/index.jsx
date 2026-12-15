@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Outlet } from "react-router-dom";
 
-import {Pagination} from "../../components";
+import { Pagination } from "../../components/Pagination";
 import { eliminarRol, getRolesPaginado } from "../../slices/rolSlice";
 import { SweetDelete } from "../../utils";
 import { DataTable } from 'primereact/datatable';

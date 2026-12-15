@@ -5,7 +5,7 @@ import { Link, Outlet } from "react-router-dom";
 import { eliminarEmpresa, getEmpresasPaginado } from "../../slices/empresaSlice";
 import { SweetDelete } from "../../utils";
 
-import {Pagination} from "../../components";
+import { Pagination } from "../../components/Pagination";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';

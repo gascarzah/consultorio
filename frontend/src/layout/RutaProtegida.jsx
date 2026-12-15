@@ -7,7 +7,7 @@ import { getUsuario } from '../slices/usuarioSlice';
 import { getPageTitle } from '../utils/pageTitles';
 
 const RutaProtegida = () => {
-  const { logged, email, rol } = useSelector((state) => state.auth);
+  const { logged, email, rol, loading } = useSelector((state) => state.auth);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -52,8 +52,17 @@ const RutaProtegida = () => {
     };
   }, []);
 
+  // Esperar checkAuth inicial para no mostrar dashboard con sesión inválida.
+  if (loading && !logged) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-sky-500" />
+      </div>
+    );
+  }
+
   if (!logged) {
-    return <Navigate to="/" />;
+    return <Navigate to="/" replace />;
   }
 
   return (

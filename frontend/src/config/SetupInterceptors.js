@@ -3,18 +3,21 @@ import { logout } from "../slices/authSlice";
 import store from "../store";
 import axiosClient from "./axios";
 
-const SetupInterceptors = async (navigate) => {
+let interceptorsReady = false;
+
+const SetupInterceptors = (navigate) => {
+  if (interceptorsReady) {
+    return;
+  }
+  interceptorsReady = true;
+
   axiosClient.interceptors.response.use(
-    (res) => {
-      return res;
-    },
+    (res) => res,
     (err) => {
-      if (err.response) {
-        if (err.response.status === 401) {
-          store.dispatch(logout());
-          store.dispatch(resetState());
-          navigate("/");
-        }
+      if (err.response?.status === 401) {
+        store.dispatch(logout());
+        store.dispatch(resetState());
+        navigate("/", { replace: true });
       }
       return Promise.reject(err);
     }

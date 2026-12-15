@@ -1,5 +1,3 @@
-import HTMLtoDOCX from "html-to-docx";
-
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -53,6 +51,8 @@ export async function downloadConsultaInformeDocx({
 </body>
 </html>`;
 
+  // Carga diferida: html-to-docx rompe el arranque de Vite si se importa en el bundle inicial.
+  const HTMLtoDOCX = (await import("html-to-docx")).default;
   const blob = await HTMLtoDOCX(html, null, {
     table: { row: { cantSplit: true } },
     footer: true,
