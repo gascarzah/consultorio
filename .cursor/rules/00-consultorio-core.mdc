@@ -1,0 +1,18 @@
+---
+description: Normas generales del monorepo Consultorio (v2)
+alwaysApply: true
+---
+
+# Consultorio monorepo — core
+
+- Responde en español.
+- Repo canónico: este monorepo (`frontend/` + `backend/`). No trates `consultorio-frontend` como destino salvo portar código.
+- Stack: React 18 + Vite + JSX + PrimeReact 10 + Tailwind 3 + Spring Boot 3.4 + Java 21 + PostgreSQL/Flyway.
+- No commits ni push sin pedido explícito del usuario.
+- Cambios mínimos y enfocados. No reescribas el front ni migres a TypeScript masivo.
+- No metas Whisper, OnlyOffice/Collabora ni saques PrimeReact salvo pedido explícito.
+- Prioridad de producto: dictado usable → Word del informe → consulta/historial → odontograma/auth → deps.
+- Antes de tocar deps: no romper login, listar consulta ni `bootRun`.
+- Ignora `backend/bin/`; no versionar `.class`.
+---
+
