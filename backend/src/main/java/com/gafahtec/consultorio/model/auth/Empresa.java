@@ -46,6 +46,11 @@ public class Empresa {
     @Column(nullable = false)
     @Builder.Default
     private Boolean activo = true;
+
+    /** Empresa interna (p. ej. gafah / usuario SUPER): no se lista junto a las clínicas. */
+    @Column(name = "es_sistema", nullable = false)
+    @Builder.Default
+    private Boolean esSistema = false;
     
     @JsonIgnore
     @Builder.Default

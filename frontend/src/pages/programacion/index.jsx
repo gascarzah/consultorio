@@ -65,6 +65,7 @@ const ListarProgramacion = () => {
         recargarProgramaciones();
       } catch (error) {
         toast.error(error?.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_ELIMINAR);
+        return false;
       }
     });
   };

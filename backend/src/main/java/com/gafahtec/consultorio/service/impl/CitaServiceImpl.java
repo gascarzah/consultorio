@@ -234,13 +234,13 @@ public class CitaServiceImpl implements ICitaService {
 	public List<Cita> listarPorFecha(String fecha) {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDate date = LocalDate.parse(fecha.trim(), formatter);
-		return iCitaRepository.listarPacientesHoy(date);
+		return citasDelDiaSegunEmpresa(date);
 	}
 
 	public List<DoctorDisponibleResponse> listarCitados(String fecha) {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDate date = LocalDate.parse(fecha.trim(), formatter);
-		List<Cita> citas = iCitaRepository.listarPacientesHoy(date);
+		List<Cita> citas = citasDelDiaSegunEmpresa(date);
 
 		List<DoctorDisponibleResponse> atenciones = citas
 				.stream().map(c -> {
@@ -276,6 +276,17 @@ public class CitaServiceImpl implements ICitaService {
 						.medico(entry.getKey())
 						.build())
 				.toList();
+	}
+
+	/** Citas de un día limitadas a la empresa del usuario (SUPER ve todas; sin empresa, ninguna). */
+	private List<Cita> citasDelDiaSegunEmpresa(LocalDate date) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		return (idEmpresa != null)
+				? iCitaRepository.listarPacientesHoyPorEmpresa(date, idEmpresa)
+				: iCitaRepository.listarPacientesHoy(date);
 	}
 
 	public Map<String, List<CitadosResponse>> agruparCitas(List<DoctorDisponibleResponse> atenciones) {

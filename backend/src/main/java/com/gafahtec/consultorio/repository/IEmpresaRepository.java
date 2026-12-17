@@ -19,11 +19,13 @@ public interface IEmpresaRepository extends IGenericRepository<Empresa, Integer>
 			WHERE e.nombre IS NOT NULL
 			AND e.nombre != ''
 			AND e.activo = true
+			AND e.esSistema = false
 			AND LOWER(e.nombre) LIKE LOWER(CONCAT('%', :search, '%'))
 			""")
 	Page<Empresa> buscarEmpresas(@Param("search") String search, Pageable pageable);
 
-	Page<Empresa> findByActivoTrue(Pageable pageable);
-	List<Empresa> findByActivoTrue();
+	/** Listados de clínicas: excluye empresas internas (es_sistema). */
+	Page<Empresa> findByActivoTrueAndEsSistemaFalse(Pageable pageable);
+	List<Empresa> findByActivoTrueAndEsSistemaFalse();
 
 }

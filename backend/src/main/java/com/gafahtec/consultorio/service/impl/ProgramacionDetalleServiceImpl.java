@@ -265,7 +265,13 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 	public List<ProgramacionDetalleResponse> listarDiasProgramados(String numeroDocumento, Integer idEmpresa)
 			throws ParseException {
 
-		return iProgramacionDetalleRepository.findByEmpleadoAndEstado(numeroDocumento, idEmpresa, true).stream()
+		if (currentUserService.mustReturnEmptyLists()) {
+			return List.of();
+		}
+		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+		Integer idEmpresaEfectiva = restringida != null ? restringida : idEmpresa;
+
+		return iProgramacionDetalleRepository.findByEmpleadoAndEstado(numeroDocumento, idEmpresaEfectiva, true).stream()
 				.map(this::entityToResponse).toList();
 	}
 

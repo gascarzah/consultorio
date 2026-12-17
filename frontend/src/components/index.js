@@ -11,3 +11,5 @@ export * from './horario/HorarioForm';
 export * from './programacion-detalle/ProgramacionDetalleForm';
 export * from './programacion/ProgramacionForm';
 export * from './dashboard/MyCalendar';
+export * from './dashboard/AgendaTimeline';
+export * from './dashboard/RelojDigital';

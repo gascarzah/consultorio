@@ -58,7 +58,11 @@ public class SuperGafahAdminSeedInitializer {
           .filter(e -> empresaNombre.equalsIgnoreCase(e.getNombre()))
           .findFirst()
           .orElseGet(() -> empresaRepository.save(
-              Empresa.builder().nombre(empresaNombre).activo(true).build()));
+              Empresa.builder().nombre(empresaNombre).activo(true).esSistema(true).build()));
+      if (!Boolean.TRUE.equals(empresa.getEsSistema())) {
+        empresa.setEsSistema(true);
+        empresaRepository.save(empresa);
+      }
 
       String encodedPassword = passwordEncoder.encode(plainPassword);
       Set<Rol> roles = new HashSet<>();

@@ -1,10 +1,7 @@
-import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { Odontograma, VoiceDictationField } from "../../components";
-import { toast } from "react-toastify";
-
 const OdontogramaPage = () => {
   const [patientData, setPatientData] = useState({
     name: "",
@@ -22,16 +19,6 @@ const OdontogramaPage = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [showPatientForm, setShowPatientForm] = useState(false);
-
-  const handleSaveOdontograma = () => {
-    // Aquí se implementaría la lógica para guardar el odontograma
-    toast.success(VALIDATION_MESSAGES.SUCCESS.ODONTOGRAMA_GUARDADO);
-  };
-
-  const handleExportPDF = () => {
-    // Aquí se implementaría la lógica para exportar a PDF
-    toast.success(VALIDATION_MESSAGES.SUCCESS.EXPORTANDO_PDF);
-  };
 
   const handlePrint = () => {
     window.print();
@@ -190,20 +177,6 @@ const OdontogramaPage = () => {
         {/* Acciones */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex flex-wrap gap-4 justify-center">
-            <button
-              type="button"
-              onClick={handleSaveOdontograma}
-              className="bg-green-500 text-white px-6 py-3 rounded-md hover:bg-green-600 transition-colors font-medium"
-            >
-              Guardar Odontograma
-            </button>
-            <button
-              type="button"
-              onClick={handleExportPDF}
-              className="bg-red-500 text-white px-6 py-3 rounded-md hover:bg-red-600 transition-colors font-medium"
-            >
-              Exportar PDF
-            </button>
             <button
               type="button"
               onClick={handlePrint}

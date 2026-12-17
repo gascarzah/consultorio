@@ -1,4 +1,4 @@
-FROM gradle:8.10.2-jdk21 AS build
+FROM gradle:8.12.1-jdk21 AS build
 WORKDIR /app
 
 COPY . .

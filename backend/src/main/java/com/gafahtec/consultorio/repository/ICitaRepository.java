@@ -129,6 +129,17 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
 
   @Query("""
       SELECT c FROM Cita c
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE pd.fecha = :date
+        AND (pd.activo IS NULL OR pd.activo = true)
+        AND (e.activo IS NULL OR e.activo = true)
+        AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
+      """)
+  List<Cita> listarPacientesHoyPorEmpresa(@Param("date") LocalDate date, @Param("idEmpresa") Integer idEmpresa);
+
+  @Query("""
+      SELECT c FROM Cita c
       JOIN c.historiaClinica h
       JOIN c.programacionDetalle pd
       WHERE (

@@ -1,0 +1,7 @@
+{
+  "setup-worktree-windows": [
+    "cd frontend && npm ci",
+    "if exist \"%ROOT_WORKTREE_PATH%\\frontend\\.env\" copy /Y \"%ROOT_WORKTREE_PATH%\\frontend\\.env\" frontend\\.env",
+    "if exist \"%ROOT_WORKTREE_PATH%\\backend\\.env\" copy /Y \"%ROOT_WORKTREE_PATH%\\backend\\.env\" backend\\.env"
+  ]
+}

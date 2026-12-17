@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, memo, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { PageContainer } from '../components/PageContainer';
-import { MyCalendar } from "../components";
+import { AgendaTimeline, MyCalendar, RelojDigital } from "../components";
 import { citasHoy } from "../slices/dashboardSlice";
 import { toast } from "react-toastify";
 
@@ -18,11 +18,20 @@ const DashboardCard = memo(({ title, value, icon, color }) => (
   </div>
 ));
 
+function fechaLocalISO(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 const Dashboard = () => {
   const [listadoCitasHoy, setListadoCitasHoy] = useState([]);
+  const [fechaAgenda, setFechaAgenda] = useState(() => fechaLocalISO());
   const dispatch = useDispatch();
 
   const getCitasHoy = useCallback((today) => {
+    setFechaAgenda(today);
     dispatch(citasHoy(today))
       .unwrap()
       .then((resultado) => {
@@ -35,8 +44,7 @@ const Dashboard = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    const today = new Date().toISOString().split("T")[0];
-    getCitasHoy(today);
+    getCitasHoy(fechaLocalISO());
   }, [getCitasHoy]);
 
   const totalCitasDia = useMemo(() =>
@@ -109,8 +117,7 @@ const Dashboard = () => {
           type="button"
           className="btn-primary"
           onClick={() => {
-            const today = new Date().toISOString().split("T")[0];
-            getCitasHoy(today);
+            getCitasHoy(fechaLocalISO());
           }}
         >
           <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -190,7 +197,8 @@ const Dashboard = () => {
               <div className="card-header">
                 <h3 className="text-lg font-medium text-sky-900">Calendario</h3>
               </div>
-              <div className="card-body">
+              <div className="card-body space-y-4">
+                <RelojDigital />
                 <MyCalendar setFechaSelected={() => {}} getCitasHoy={getCitasHoy} />
               </div>
             </div>
@@ -200,65 +208,10 @@ const Dashboard = () => {
           <div className="lg:col-span-8">
             <div className="card">
               <div className="card-header">
-                <h3 className="text-lg font-medium text-sky-900">Citas del Día</h3>
+                <h3 className="text-lg font-medium text-sky-900">Línea de tiempo</h3>
               </div>
               <div className="card-body">
-                {/* Listado de citas del día */}
-                {listadoCitasHoy.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Médico
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Horario
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Paciente
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Acciones
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {listadoCitasHoy.flatMap(cita => 
-                          cita.citados.map((patient, index) => (
-                            <tr key={`${cita.medico}-${index}`} className="hover:bg-gray-50">
-                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                {cita.medico}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {patient.horario}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {patient.paciente}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <Link
-                                  to={`/dashboard/agregar-consulta/${patient.idCita}/${encodeURIComponent(patient.numeroDocumento ?? "")}`}
-                                  className="text-sky-600 hover:text-sky-900"
-                                >
-                                  Registrar consulta
-                                </Link>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <h3 className="mt-2 text-sm font-medium text-gray-900">No hay citas programadas</h3>
-                    <p className="mt-1 text-sm text-gray-500">No se encontraron citas para hoy.</p>
-                  </div>
-                )}
+                <AgendaTimeline listado={listadoCitasHoy} fecha={fechaAgenda} />
               </div>
             </div>
           </div>

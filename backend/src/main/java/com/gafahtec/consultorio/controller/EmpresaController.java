@@ -79,6 +79,7 @@ public class EmpresaController {
 			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
 	})
 	@PostMapping
+	@PreAuthorize("@authz.isSuper()")
 	public ResponseEntity<EmpresaResponse> registrar(@Valid @RequestBody EmpresaRequest empresaRequest)
 			throws Exception {
 		var obj = iEmpresaService.registrar(empresaRequest);
@@ -105,6 +106,7 @@ public class EmpresaController {
 			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
 	})
 	@DeleteMapping("/{id}")
+	@PreAuthorize("@authz.isSuper()")
 	public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) throws Exception {
 		var obj = iEmpresaService.listarPorId(id);
 

@@ -22,10 +22,16 @@ export const SweetDelete = (id, processDelete) => {
     confirmButtonColor: "#0ea5e9",
     cancelButtonColor: "#d33",
     confirmButtonText: "Si"
-  }).then((result) => {
-      if (result.isConfirmed) {
-        processDelete(id)
-        SweetCrud(SWEET_ELIMINO, SWEET_SUCESS)
+  }).then(async (result) => {
+      if (!result.isConfirmed) return;
+      try {
+        // processDelete puede devolver false para indicar que no se pudo eliminar
+        const resultado = await processDelete(id);
+        if (resultado !== false) {
+          SweetCrud(SWEET_ELIMINO, SWEET_SUCESS)
+        }
+      } catch (error) {
+        SweetCrud("No se pudo eliminar", error?.message || "Error al eliminar")
       }
   });
 }

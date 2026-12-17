@@ -27,13 +27,16 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
 			""")
 	Usuario findUsuarioByEmpleado(@Param("idEmpleado") Integer idEmpleado);
 
+    /** Listado global (SUPER): excluye usuarios de empresas internas (es_sistema). */
     @Query(value = """
             SELECT DISTINCT u FROM Usuario u
             JOIN u.empleado e
+            LEFT JOIN e.empresa emp
             LEFT JOIN u.roles r
             WHERE u.email IS NOT NULL
             AND u.email != ''
             AND (e.activo IS NULL OR e.activo = true)
+            AND COALESCE(emp.esSistema, false) = false
             AND (
               (u.email IS NOT NULL AND LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))) OR
               (e.nombres IS NOT NULL AND LOWER(e.nombres) LIKE LOWER(CONCAT('%', :search, '%'))) OR
@@ -45,10 +48,12 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
             countQuery = """
             SELECT COUNT(DISTINCT u.idUsuario) FROM Usuario u
             JOIN u.empleado e
+            LEFT JOIN e.empresa emp
             LEFT JOIN u.roles r
             WHERE u.email IS NOT NULL
             AND u.email != ''
             AND (e.activo IS NULL OR e.activo = true)
+            AND COALESCE(emp.esSistema, false) = false
             AND (
               (u.email IS NOT NULL AND LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))) OR
               (e.nombres IS NOT NULL AND LOWER(e.nombres) LIKE LOWER(CONCAT('%', :search, '%'))) OR
@@ -93,10 +98,20 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
             """)
     Page<Usuario> buscarUsuariosPorEmpresa(@Param("search") String search, @Param("idEmpresa") Integer idEmpresa, Pageable pageable);
 
-	@Query("""
+	/** Listado global (SUPER): excluye usuarios de empresas internas (es_sistema). */
+	@Query(value = """
 			SELECT u FROM Usuario u
 			JOIN u.empleado e
+			LEFT JOIN e.empresa emp
 			WHERE (e.activo IS NULL OR e.activo = true)
+			AND COALESCE(emp.esSistema, false) = false
+			""",
+			countQuery = """
+			SELECT COUNT(u) FROM Usuario u
+			JOIN u.empleado e
+			LEFT JOIN e.empresa emp
+			WHERE (e.activo IS NULL OR e.activo = true)
+			AND COALESCE(emp.esSistema, false) = false
 			""")
 	Page<Usuario> listarActivos(Pageable pageable);
 

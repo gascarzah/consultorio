@@ -1,9 +1,9 @@
 package com.gafahtec.consultorio.service.impl;
 
 import java.util.List;
-
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +12,7 @@ import com.gafahtec.consultorio.dto.request.EmpresaRequest;
 import com.gafahtec.consultorio.dto.response.EmpresaResponse;
 import com.gafahtec.consultorio.model.auth.Empresa;
 import com.gafahtec.consultorio.repository.IEmpresaRepository;
+import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.service.IEmpresaService;
 
 import lombok.AllArgsConstructor;
@@ -23,17 +24,47 @@ import jakarta.persistence.EntityNotFoundException;
 public class EmpresaServiceImpl implements IEmpresaService {
 
 	private IEmpresaRepository iEmpresaRepository;
+	private CurrentUserService currentUserService;
 
 	@Override
 	public Page<EmpresaResponse> listarPageable(Pageable pageable) {
-		return iEmpresaRepository.findByActivoTrue(pageable)
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (restringida != null) {
+			return paginaDeEmpresaPropia(restringida, null, pageable);
+		}
+		return iEmpresaRepository.findByActivoTrueAndEsSistemaFalse(pageable)
 				.map(this::entityToResponse);
 	}
 
 	@Override
 	public Page<EmpresaResponse> buscarEmpresas(String search, Pageable pageable) {
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Page.empty(pageable);
+		}
+		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (restringida != null) {
+			return paginaDeEmpresaPropia(restringida, search, pageable);
+		}
 		Page<Empresa> empresas = iEmpresaRepository.buscarEmpresas(search, pageable);
 		return empresas.map(this::entityToResponse);
+	}
+
+	/** ADMIN de clínica: solo ve su propia empresa (si coincide con la búsqueda). */
+	private Page<EmpresaResponse> paginaDeEmpresaPropia(Integer idEmpresa, String search, Pageable pageable) {
+		List<EmpresaResponse> propia = iEmpresaRepository.findById(idEmpresa)
+				.filter(e -> Boolean.TRUE.equals(e.getActivo()))
+				.filter(e -> search == null || search.isBlank()
+						|| (e.getNombre() != null
+								&& e.getNombre().toLowerCase().contains(search.trim().toLowerCase())))
+				.map(this::entityToResponse)
+				.stream().toList();
+		if (pageable.isUnpaged() || pageable.getPageNumber() == 0) {
+			return new PageImpl<>(propia, pageable, propia.size());
+		}
+		return new PageImpl<>(List.of(), pageable, propia.size());
 	}
 
 	private EmpresaResponse entityToResponse(Empresa entity) {
@@ -53,6 +84,7 @@ public class EmpresaServiceImpl implements IEmpresaService {
 
 	@Override
 	public EmpresaResponse modificar(EmpresaRequest request) {
+		currentUserService.assertCanAccessEmpresa(request.getIdEmpresa());
 		var entity = iEmpresaRepository.findById(request.getIdEmpresa())
 				.orElseThrow(() -> new EntityNotFoundException("Empresa no encontrada con ID: " + request.getIdEmpresa()));
 		entity.setNombre(request.getNombre());
@@ -62,12 +94,20 @@ public class EmpresaServiceImpl implements IEmpresaService {
 
 	@Override
 	public List<EmpresaResponse> listar() {
-		return iEmpresaRepository.findByActivoTrue()
+		if (currentUserService.mustReturnEmptyLists()) {
+			return List.of();
+		}
+		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (restringida != null) {
+			return paginaDeEmpresaPropia(restringida, null, Pageable.unpaged()).getContent();
+		}
+		return iEmpresaRepository.findByActivoTrueAndEsSistemaFalse()
 				.stream().map(this::entityToResponse).toList();
 	}
 
 	@Override
 	public EmpresaResponse listarPorId(Integer id) {
+		currentUserService.assertCanAccessEmpresa(id);
 		var empresa = iEmpresaRepository.findById(id)
 				.filter(Empresa::getActivo)
 				.orElseThrow(() -> new EntityNotFoundException("Empresa no encontrada con ID: " + id));

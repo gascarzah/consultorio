@@ -22,9 +22,13 @@ public interface IEmpleadoRepository extends IGenericRepository<Empleado, Intege
 	@Query("SELECT emp FROM Empleado  emp  ")
 	List<Empleado> findByRol(@Param("idRol") Integer idRol);
 
+	/** Listado global (SUPER): excluye empleados de empresas internas (es_sistema). */
 	@Query("""
 			SELECT e FROM Empleado e
-			WHERE COALESCE(e.activo, true) = true AND (
+			LEFT JOIN e.empresa emp
+			WHERE COALESCE(e.activo, true) = true
+			AND COALESCE(emp.esSistema, false) = false
+			AND (
 				(e.nombres IS NOT NULL AND LOWER(e.nombres) LIKE LOWER(CONCAT('%', :search, '%'))) OR
 				(e.apellidoPaterno IS NOT NULL AND LOWER(e.apellidoPaterno) LIKE LOWER(CONCAT('%', :search, '%'))) OR
 				(e.apellidoMaterno IS NOT NULL AND LOWER(e.apellidoMaterno) LIKE LOWER(CONCAT('%', :search, '%'))) OR
@@ -82,11 +86,29 @@ public interface IEmpleadoRepository extends IGenericRepository<Empleado, Intege
 			""")
 	List<Empleado> findOdontologosByEmpresa(@Param("idEmpresa") Integer idEmpresa);
 
-	@Query("SELECT e FROM Empleado e WHERE COALESCE(e.activo, true) = true")
+	/** Listado global (SUPER): excluye empleados de empresas internas (es_sistema). */
+	@Query(value = """
+			SELECT e FROM Empleado e
+			LEFT JOIN e.empresa emp
+			WHERE COALESCE(e.activo, true) = true
+			AND COALESCE(emp.esSistema, false) = false
+			""",
+			countQuery = """
+			SELECT COUNT(e) FROM Empleado e
+			LEFT JOIN e.empresa emp
+			WHERE COALESCE(e.activo, true) = true
+			AND COALESCE(emp.esSistema, false) = false
+			""")
 	Page<Empleado> listarActivos(Pageable pageable);
 
 	@Query("SELECT e FROM Empleado e WHERE COALESCE(e.activo, true) = true AND e.empresa.idEmpresa = :idEmpresa")
 	Page<Empleado> listarActivosPorEmpresa(@Param("idEmpresa") Integer idEmpresa, Pageable pageable);
+	@Query("""
+			SELECT e FROM Empleado e
+			LEFT JOIN e.empresa emp
+			WHERE COALESCE(e.activo, true) = true
+			AND COALESCE(emp.esSistema, false) = false
+			""")
 	List<Empleado> findByActivoTrue();
 
 	@Query("SELECT e FROM Empleado e WHERE e.idEmpleado = :id AND COALESCE(e.activo, true) = true")

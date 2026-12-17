@@ -1,0 +1,25 @@
+---
+description: Front v2 — Prime + Tailwind, consulta clínica
+globs: "**/*"
+alwaysApply: false
+---
+
+# Frontend v2
+
+## UI
+- Listados CRUD (`**/pages/**/index.jsx`): PrimeReact (DataTable, Column, Button, Card, Tag, InputText).
+- Layout, login, consulta clínica, odontograma: Tailwind (+ Formik/Yup donde ya exista).
+- No mezclar Prime Button y clases Tailwind peleando el mismo control.
+- CSS: tema Prime antes de Tailwind (`index.css`). Overrides con `.p-*` si hace falta.
+
+## Clínica (prioridad)
+- Dictado: debe **sumar** al texto existente, quedar editable, no tumbar la UI si no hay Web Speech.
+- Evitar `value={listening ? transcript : texto}` que pisa el informe.
+- Word: añadir export (html-to-docx o backend) en `pages/consulta/Agregar.jsx` (paciente, fecha, médico, motivo, diagnóstico, informe).
+- No añadir `@xenova/transformers`. Unificar toasts (una sola lib).
+
+## Deps (si actualizas)
+- OK ahora: patches (axios, vite 8.x, primereact 10.x).
+- Luego con cuidado: RTK 2, jwt-decode 4, Yup 1.
+- No ahora: React 19, Prime 11, Router 7, Tailwind 4 juntos.
+---
