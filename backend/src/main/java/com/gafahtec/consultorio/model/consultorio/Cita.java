@@ -36,6 +36,7 @@ public class Cita {
 
     private Boolean atendido;
 
+    @Column(length = 8000)
     private String informe;
 
     /** Motivo y diagnóstico capturados al registrar la consulta (además del informe / dictado). */

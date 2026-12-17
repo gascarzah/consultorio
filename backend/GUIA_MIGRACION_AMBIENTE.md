@@ -12,9 +12,9 @@ Documento de referencia para desplegar el backend (y consumo desde frontend) en 
 | **PostgreSQL** | Donde vive el esquema y los datos; debe existir instancia y base (o bases) en el destino. |
 | **Frontend (Vite)** | Solo URL del API y timeout; no migra base de datos. |
 | **Migraciones Flyway** | Fuente única del esquema y de datos de referencia versionados (`src/main/resources/db/migration/`). |
-| **`scripts_sql/`** | Documentación / creación manual multi-BD según arquitectura objetivo; ver `scripts_sql/README.md` y `DISTRIBUCION_BASE_DATOS.md`. |
+| **`scripts_sql/monolith/`** | Crea rol y base PostgreSQL en un servidor nuevo. El esquema lo aplica Flyway. |
 
-Este monolito usa **una** URL JDBC (`DB_URL`). Si en el destino adoptas **varias bases** (microservicios), hay que alinear datasource(s) y migraciones con esa arquitectura; la lógica de “no duplicar” es la misma por cada base.
+Este monolito usa **una** URL JDBC (`DB_URL`).
 
 ---
 
@@ -116,9 +116,8 @@ Los SQL bajo `scripts_sql/` sirven para crear bases y esquemas por servicio seg�
 ## 6. Documentación relacionada en el repositorio
 
 - `scripts_sql/monolith/` — Scripts SQL y `init_db.sh` / `init_db.ps1` para crear rol y base `consultorio_db` en un servidor nuevo (Flyway aplica el esquema al arrancar).
-- `DISTRIBUCION_BASE_DATOS.md` — Diseño por microservicio y BDs.
-- `scripts_sql/README.md` — Creación manual de bases y esquemas.
-- `EJEMPLO_IMPLEMENTACION.md` — Notas de implementación y Flyway.
+- `scripts_sql/README.md` — Cómo usar esos scripts.
+- `../PRODUCCION_IMPLEMENTACION.md` — Despliegue con Docker y checklist.
 
 ---
 

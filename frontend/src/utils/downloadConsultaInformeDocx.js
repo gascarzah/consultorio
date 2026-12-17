@@ -1,14 +1,24 @@
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+function textParagraphs(Paragraph, TextRun, text) {
+  const value = String(text ?? "").trim();
+  if (!value) {
+    return [new Paragraph("—")];
+  }
+  return value.split(/\r\n|\r|\n/).map(
+    (line) =>
+      new Paragraph({
+        children: [new TextRun(line.length ? line : " ")],
+      })
+  );
 }
 
-function multilineToHtml(text) {
-  return escapeHtml(text).replace(/\r\n|\r|\n/g, "<br/>");
+function fieldParagraph(Paragraph, TextRun, label, value) {
+  return new Paragraph({
+    spacing: { after: 80 },
+    children: [
+      new TextRun({ text: `${label}: `, bold: true }),
+      new TextRun(String(value || "—")),
+    ],
+  });
 }
 
 /**
@@ -31,34 +41,45 @@ export async function downloadConsultaInformeDocx({
       .replace(/\s+/g, "-")
       .slice(0, 40)}-${fecha || "sin-fecha"}.docx`;
 
-  const html = `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8" /></head>
-<body>
-  <h1>Informe de consulta</h1>
-  <p><strong>Paciente:</strong> ${escapeHtml(paciente)}</p>
-  <p><strong>Documento:</strong> ${escapeHtml(documento)}</p>
-  <p><strong>Fecha:</strong> ${escapeHtml(fecha)}</p>
-  <p><strong>Médico:</strong> ${escapeHtml(medico || "—")}</p>
-  <hr />
-  <h2>Motivo</h2>
-  <p>${multilineToHtml(motivo) || "—"}</p>
-  <h2>Diagnóstico</h2>
-  <p>${multilineToHtml(diagnostico) || "—"}</p>
-  <h2>Informe / Evolución</h2>
-  <p>${multilineToHtml(informe) || "—"}</p>
-</body>
-</html>`;
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx");
 
-  // Carga diferida: html-to-docx rompe el arranque de Vite si se importa en el bundle inicial.
-  const HTMLtoDOCX = (await import("html-to-docx")).default;
-  const blob = await HTMLtoDOCX(html, null, {
-    table: { row: { cantSplit: true } },
-    footer: true,
-    pageNumber: true,
+  const doc = new Document({
+    sections: [
+      {
+        children: [
+          new Paragraph({
+            text: "Informe de consulta",
+            heading: HeadingLevel.HEADING_1,
+            spacing: { after: 200 },
+          }),
+          fieldParagraph(Paragraph, TextRun, "Paciente", paciente),
+          fieldParagraph(Paragraph, TextRun, "Documento", documento),
+          fieldParagraph(Paragraph, TextRun, "Fecha", fecha),
+          fieldParagraph(Paragraph, TextRun, "Médico", medico || "—"),
+          new Paragraph({
+            text: "Motivo",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 280, after: 80 },
+          }),
+          ...textParagraphs(Paragraph, TextRun, motivo),
+          new Paragraph({
+            text: "Diagnóstico",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 280, after: 80 },
+          }),
+          ...textParagraphs(Paragraph, TextRun, diagnostico),
+          new Paragraph({
+            text: "Informe / Evolución",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 280, after: 80 },
+          }),
+          ...textParagraphs(Paragraph, TextRun, informe),
+        ],
+      },
+    ],
   });
 
+  const blob = await Packer.toBlob(doc);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

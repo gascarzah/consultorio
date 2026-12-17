@@ -12,6 +12,7 @@ alwaysApply: true
 - Cambios mínimos y enfocados. No reescribas el front ni migres a TypeScript masivo.
 - No metas Whisper, OnlyOffice/Collabora ni saques PrimeReact salvo pedido explícito.
 - Prioridad de producto: dictado usable → Word del informe → consulta/historial → odontograma/auth → deps.
+- Pendiente: agenda de citas con FullCalendar (día/semana en dashboard y citas). El catálogo Horarios sigue en tabla.
 - Antes de tocar deps: no romper login, listar consulta ni `bootRun`.
 - Ignora `backend/bin/`; no versionar `.class`.
 ---
