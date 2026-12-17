@@ -136,14 +136,13 @@ export const CitaForm = ({ cita }) => {
     dispatch(getHistoriaClinicas())
       .unwrap()
       .then((resultado) => {
-        const manyItems = resultado.map((historiaClinica, i) => ({
+        const manyItems = resultado.map((historiaClinica) => ({
           id: historiaClinica.idHistoriaClinica,
-          name:
-          historiaClinica.apellidoPaterno +
-            " " +
-            historiaClinica.apellidoMaterno +
-            ", " +
-            historiaClinica.nombres,
+          documento: historiaClinica.numeroDocumento || "",
+          name: [historiaClinica.apellidoPaterno, historiaClinica.apellidoMaterno]
+            .filter(Boolean)
+            .join(" ")
+            .concat(historiaClinica.nombres ? `, ${historiaClinica.nombres}` : ""),
         }));
 
         setListaHistoriaClinicas(manyItems);
@@ -268,6 +267,27 @@ export const CitaForm = ({ cita }) => {
     } else {
       setListaCitas([]);
     }
+  };
+
+  const fold = (value) =>
+    String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  const sugerenciasCliente = clienteQuery.trim()
+    ? listaHistoriaClinicas
+        .filter((item) => {
+          const q = fold(clienteQuery.trim());
+          return fold(item.name).includes(q) || fold(item.documento).includes(q);
+        })
+        .slice(0, 8)
+    : [];
+
+  const elegirCliente = (item, setFieldValue) => {
+    setClienteQuery(item.name);
+    setHandleSelectHistoriaClinica(item);
+    setFieldValue("idHistoriaClinica", item.id || "");
   };
 
   const handleClienteQueryChange = (query, setFieldValue) => {
@@ -489,22 +509,37 @@ export const CitaForm = ({ cita }) => {
                   </div>
                 ) : (
                   <>
-                    <input
-                      type="search"
-                      list="historia-clinica-opciones"
-                      value={clienteQuery}
-                      onChange={(e) =>
-                        handleClienteQueryChange(e.target.value, setFieldValue)
-                      }
-                      placeholder="Buscar cliente..."
-                      autoFocus
-                      className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                    />
-                    <datalist id="historia-clinica-opciones">
-                      {listaHistoriaClinicas?.map((item) => (
-                        <option key={item.id} value={item.name} />
-                      ))}
-                    </datalist>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={clienteQuery}
+                        onChange={(e) =>
+                          handleClienteQueryChange(e.target.value, setFieldValue)
+                        }
+                        placeholder="Buscar por apellido, nombre o documento..."
+                        autoComplete="off"
+                        className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+                      />
+                      {sugerenciasCliente.length > 0 &&
+                        fold(clienteQuery) !== fold(handleSelectHistoriaClinica?.name) && (
+                        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                          {sugerenciasCliente.map((item) => (
+                            <li key={item.id}>
+                              <button
+                                type="button"
+                                className="w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-sky-50"
+                                onClick={() => elegirCliente(item, setFieldValue)}
+                              >
+                                {item.name}
+                                {item.documento ? (
+                                  <span className="ml-2 text-gray-500">{item.documento}</span>
+                                ) : null}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                     <Field type="hidden" name="idHistoriaClinica" />
                   </>
                 )}

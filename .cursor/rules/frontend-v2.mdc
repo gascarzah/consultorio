@@ -1,0 +1,30 @@
+---
+description: Front v2 — Prime + Tailwind, consulta clínica
+globs: frontend/**
+alwaysApply: false
+---
+
+# Frontend v2
+
+## UI
+- Listados CRUD (`**/pages/**/index.jsx`): PrimeReact (DataTable, Column, Button, Card, Tag, InputText).
+- Layout, login, consulta clínica, odontograma: Tailwind (+ Formik/Yup donde ya exista).
+- No mezclar Prime Button y clases Tailwind peleando el mismo control.
+- CSS: tema Prime antes de Tailwind (`index.css`). Overrides con `.p-*` si hace falta.
+
+## Pendiente
+- Agenda de citas con FullCalendar libre (`@fullcalendar/react`, daygrid, timegrid, interaction). Vista día/semana en español, ranuras de 30 min de 08:00 a 19:00 y hueco 13:00–14:00. Sustituye el mes de `react-calendar` del dashboard como vista de trabajo; la tabla de Citas queda para buscar y borrar. El CRUD de Horarios no se reemplaza: define los bloques. Clic en hueco → agregar cita; clic en evento → consulta. Filtro por médico. Sin columnas paralelas por médico (eso es FullCalendar Premium).
+
+## Clínica (prioridad)
+- Dictado: debe **sumar** al texto existente, quedar editable, no tumbar la UI si no hay Web Speech.
+- Evitar `value={listening ? transcript : texto}` que pisa el informe.
+- Referencia de comportamiento: `VoiceTextArea` en `../consultorio-frontend` (solo leer/portar).
+- Word: añadir export (html-to-docx o backend) en `pages/consulta/Agregar.jsx` (paciente, fecha, médico, motivo, diagnóstico, informe).
+- No añadir `@xenova/transformers`. Unificar toasts (una sola lib).
+
+## Deps (si actualizas)
+- OK ahora: patches (axios, vite 8.x, primereact 10.x).
+- Luego con cuidado: RTK 2, jwt-decode 4, Yup 1.
+- No ahora: React 19, Prime 11, Router 7, Tailwind 4 juntos.
+---
+

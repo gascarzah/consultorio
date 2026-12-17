@@ -1,0 +1,17 @@
+---
+description: Backend Spring Boot Consultorio
+globs: backend/**
+alwaysApply: false
+---
+
+# Backend
+
+- Java 21, Spring Boot 3.4.x, Gradle. Perfiles `dev` / `prod`.
+- Prod: `ddl-auto=validate`, Flyway seguro, Swagger off, JWT obligatorio salvo rutas públicas documentadas.
+- No hardcodear secretos; usar `.env` / variables de entorno.
+- Migraciones nuevas: `src/main/resources/db/migration/V*__*.sql` (no editar V ya aplicadas en prod).
+- Context path API: `/consultorio/`. Health: `/consultorio/actuator/health`.
+- Al actualizar: preferir parches 3.4; Boot 3.5 / JJWT 0.12 en PR aparte con smoke login.
+- No commitear `backend/bin/` ni artefactos de compilación.
+---
+

@@ -1,7 +1,6 @@
 # Plan de mejoras — Consultorio monorepo (v2)
 
-Estado base: front JSX + PrimeReact 10 + Tailwind 3; backend Spring Boot 3.4 / Java 21.
-Rama típica: `feature/pre-final`. Resolver WIP local (~64 archivos) antes de deps grandes.
+Estado base: front JSX + PrimeReact 10 + Tailwind 3; backend Spring Boot 3.4 / Java 21. Un solo backend, una sola base PostgreSQL.
 
 ## Fase A — Orden (½ día)
 
@@ -24,8 +23,8 @@ Rama típica: `feature/pre-final`. Resolver WIP local (~64 archivos) antes de de
 1. Una sola lib de toasts. **Hecho** (react-toastify).
 2. Quitar `@xenova/transformers`. **Hecho.**
 3. `console.log` de debug: ya no había en `src`; se redujo ruido en `programacionSlice`.
-4. Confirms de borrado unificados. (pendiente)
-5. Un solo `npm run dev` (evitar 5173+5174). (manual)
+4. Confirms de borrado. **Hecho:** los listados usan `SweetDelete`.
+5. Un solo `npm run dev` en el puerto 5173. **Hecho** en `vite.config.js`.
 
 ## Fase D — Actualizar librerías
 
