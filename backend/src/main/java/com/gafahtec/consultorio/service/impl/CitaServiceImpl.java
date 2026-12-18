@@ -48,10 +48,31 @@ public class CitaServiceImpl implements ICitaService {
 			return Page.empty(sortedPageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
-		Page<Cita> citas = (idEmpresa != null)
-				? iCitaRepository.listarActivasPorEmpresa(idEmpresa, sortedPageable)
-				: iCitaRepository.listarActivas(sortedPageable);
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		Page<Cita> citas;
+		if (idEmpresa != null && idMedico != null) {
+			citas = iCitaRepository.listarActivasPorEmpresaYEmpleado(idEmpresa, idMedico, sortedPageable);
+		} else if (idEmpresa != null) {
+			citas = iCitaRepository.listarActivasPorEmpresa(idEmpresa, sortedPageable);
+		} else {
+			citas = iCitaRepository.listarActivas(sortedPageable);
+		}
 		return citas.map(this::entityToResponse);
+	}
+
+	/** Un médico solo ve sus propias citas; el resto de roles no se filtra. */
+	private List<Cita> limitarAlMedico(List<Cita> citas) {
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idMedico == null) {
+			return citas;
+		}
+		return citas.stream().filter(c -> esDelMedico(c, idMedico)).toList();
+	}
+
+	private static boolean esDelMedico(Cita cita, Integer idMedico) {
+		var detalle = cita.getProgramacionDetalle();
+		return detalle != null && detalle.getEmpleado() != null
+				&& idMedico.equals(detalle.getEmpleado().getIdEmpleado());
 	}
 
 	@Override
@@ -63,9 +84,15 @@ public class CitaServiceImpl implements ICitaService {
 			return Page.empty(sortedPageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
-		Page<Cita> citas = (idEmpresa != null)
-				? iCitaRepository.buscarCitasPorEmpresa(search, idEmpresa, sortedPageable)
-				: iCitaRepository.buscarCitas(search, sortedPageable);
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		Page<Cita> citas;
+		if (idEmpresa != null && idMedico != null) {
+			citas = iCitaRepository.buscarCitasPorEmpresaYEmpleado(search, idEmpresa, idMedico, sortedPageable);
+		} else if (idEmpresa != null) {
+			citas = iCitaRepository.buscarCitasPorEmpresa(search, idEmpresa, sortedPageable);
+		} else {
+			citas = iCitaRepository.buscarCitas(search, sortedPageable);
+		}
 		return citas.map(this::entityToResponse);
 	}
 
@@ -101,7 +128,7 @@ public class CitaServiceImpl implements ICitaService {
 			return Collections.emptyList();
 		}
 		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
-		return iCitaRepository.findByProgramacionDetalleOrderByCita(idProgramacionDetalle)
+		return limitarAlMedico(iCitaRepository.findByProgramacionDetalleOrderByCita(idProgramacionDetalle))
 				.stream().map(this::entityToResponse).toList();
 	}
 
@@ -128,7 +155,7 @@ public class CitaServiceImpl implements ICitaService {
 		DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 		String fechaFormateada = fechaActual.format(formato);
 
-		return iCitaRepository.listaCitadosPorEmpresa(idEmpresa, fechaFormateada, fechaActual)
+		return limitarAlMedico(iCitaRepository.listaCitadosPorEmpresa(idEmpresa, fechaFormateada, fechaActual))
 				.stream().map(this::entityToResponse).toList();
 	}
 
@@ -212,7 +239,7 @@ public class CitaServiceImpl implements ICitaService {
 		Page<Cita> citas = (idEmpresa != null)
 				? iCitaRepository.listarActivasPorEmpresa(idEmpresa, Pageable.unpaged())
 				: iCitaRepository.listarActivas(Pageable.unpaged());
-		return citas.getContent().stream().map(this::entityToResponse).toList();
+		return limitarAlMedico(citas.getContent()).stream().map(this::entityToResponse).toList();
 	}
 
 	@Override
@@ -235,6 +262,30 @@ public class CitaServiceImpl implements ICitaService {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDate date = LocalDate.parse(fecha.trim(), formatter);
 		return citasDelDiaSegunEmpresa(date);
+	}
+
+	private static final long MAX_DIAS_RANGO_AGENDA = 100;
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<CitaResponse> listarPorRango(String desde, String hasta) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		LocalDate fechaDesde = LocalDate.parse(desde.trim(), formatter);
+		LocalDate fechaHasta = LocalDate.parse(hasta.trim(), formatter);
+		if (fechaHasta.isBefore(fechaDesde)) {
+			throw new IllegalArgumentException("'hasta' no puede ser anterior a 'desde'");
+		}
+		if (java.time.temporal.ChronoUnit.DAYS.between(fechaDesde, fechaHasta) > MAX_DIAS_RANGO_AGENDA) {
+			throw new IllegalArgumentException("El rango no puede superar " + MAX_DIAS_RANGO_AGENDA + " días");
+		}
+		if (currentUserService.mustReturnEmptyLists()) {
+			return Collections.emptyList();
+		}
+		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		List<Cita> citas = (idEmpresa != null)
+				? iCitaRepository.listarPorRangoPorEmpresa(fechaDesde, fechaHasta, idEmpresa)
+				: iCitaRepository.listarPorRango(fechaDesde, fechaHasta);
+		return limitarAlMedico(citas).stream().map(this::entityToResponse).toList();
 	}
 
 	public List<DoctorDisponibleResponse> listarCitados(String fecha) {
@@ -284,9 +335,10 @@ public class CitaServiceImpl implements ICitaService {
 			return Collections.emptyList();
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
-		return (idEmpresa != null)
+		List<Cita> citas = (idEmpresa != null)
 				? iCitaRepository.listarPacientesHoyPorEmpresa(date, idEmpresa)
 				: iCitaRepository.listarPacientesHoy(date);
+		return limitarAlMedico(citas);
 	}
 
 	public Map<String, List<CitadosResponse>> agruparCitas(List<DoctorDisponibleResponse> atenciones) {
@@ -306,7 +358,9 @@ public class CitaServiceImpl implements ICitaService {
 		var cita = (idEmpresa != null)
 				? iCitaRepository.findByIdActivaPorEmpresa(idCita, idEmpresa)
 				: iCitaRepository.findByIdActiva(idCita);
-		return cita.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		return cita.filter(c -> idMedico == null || esDelMedico(c, idMedico))
+				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
 	}
 
 	private void assertCanAccessProgramacionDetalle(Integer idProgramacionDetalle) {

@@ -18,6 +18,11 @@
     "size": "npm run build && npx vite-bundle-analyzer dist"
   },
   "dependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
     "@reduxjs/toolkit": "^2.16.0",
     "axios": "^1.22.0",
     "date-fns": "^3.6.0",

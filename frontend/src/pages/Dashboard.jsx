@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, memo, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { PageContainer } from '../components/PageContainer';
-import { AgendaTimeline, MyCalendar, RelojDigital } from "../components";
+import { AgendaTimeline } from "../components";
 import { citasHoy } from "../slices/dashboardSlice";
 import { toast } from "react-toastify";
 
@@ -47,6 +47,26 @@ const Dashboard = () => {
     getCitasHoy(fechaLocalISO());
   }, [getCitasHoy]);
 
+  const esHoy = fechaAgenda === fechaLocalISO();
+
+  const tituloFecha = useMemo(
+    () =>
+      new Date(`${fechaAgenda}T00:00:00`).toLocaleDateString("es-PE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+    [fechaAgenda]
+  );
+
+  // Mueve la fecha mostrada `dias` días (negativo = atrás).
+  const irADia = (dias) => {
+    const d = new Date(`${fechaAgenda}T00:00:00`);
+    d.setDate(d.getDate() + dias);
+    getCitasHoy(fechaLocalISO(d));
+  };
+
   const totalCitasDia = useMemo(() =>
     listadoCitasHoy.reduce((acc, cita) => acc + cita.citados.length, 0), 
     [listadoCitasHoy]
@@ -69,7 +89,7 @@ const Dashboard = () => {
 
   const stats = useMemo(() => [
     {
-      title: "Citas Hoy",
+      title: esHoy ? "Citas Hoy" : "Citas del día",
       value: totalCitasDia,
       icon: (
         <svg className="h-6 w-6 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -108,7 +128,7 @@ const Dashboard = () => {
       ),
       color: "bg-purple-50"
     }
-  ], [totalCitasDia, totalMedicosDia, medicosConAgenda, promedioCitasPorMedico]);
+  ], [esHoy, totalCitasDia, totalMedicosDia, medicosConAgenda, promedioCitasPorMedico]);
 
   return (
     <PageContainer 
@@ -136,7 +156,24 @@ const Dashboard = () => {
         </div>
 
         {/* Acceso Rápido */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link
+            to="/dashboard/listar-agenda"
+            className="card hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+          >
+            <div className="card-body flex items-center space-x-4 bg-gradient-to-r from-sky-50 to-cyan-50">
+              <div className="p-3 rounded-full bg-sky-100">
+                <svg className="h-8 w-8 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-gray-900">Agenda</p>
+                <p className="text-sm text-gray-600">Día, semana y mes</p>
+              </div>
+            </div>
+          </Link>
+
           <Link
             to="/dashboard/odontograma"
             className="card hover:shadow-lg transition-shadow duration-300 cursor-pointer"
@@ -190,25 +227,43 @@ const Dashboard = () => {
         </div>
 
         {/* Contenedor principal */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Calendario */}
-          <div className="lg:col-span-4">
+        <div>
+          {/* Línea de tiempo del día */}
+          <div>
             <div className="card">
-              <div className="card-header">
-                <h3 className="text-lg font-medium text-sky-900">Calendario</h3>
-              </div>
-              <div className="card-body space-y-4">
-                <RelojDigital />
-                <MyCalendar setFechaSelected={() => {}} getCitasHoy={getCitasHoy} />
-              </div>
-            </div>
-          </div>
-
-          {/* Listado de citas */}
-          <div className="lg:col-span-8">
-            <div className="card">
-              <div className="card-header">
-                <h3 className="text-lg font-medium text-sky-900">Línea de tiempo</h3>
+              <div className="card-header flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-medium text-sky-900">Línea de tiempo</h3>
+                  <p className="text-sm capitalize text-gray-600">{tituloFecha}</p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className="btn-secondary px-3"
+                    onClick={() => irADia(-1)}
+                    aria-label="Día anterior"
+                    title="Día anterior"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary px-3"
+                    onClick={() => getCitasHoy(fechaLocalISO())}
+                    disabled={esHoy}
+                  >
+                    Hoy
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary px-3"
+                    onClick={() => irADia(1)}
+                    aria-label="Día siguiente"
+                    title="Día siguiente"
+                  >
+                    ›
+                  </button>
+                </div>
               </div>
               <div className="card-body">
                 <AgendaTimeline listado={listadoCitasHoy} fecha={fechaAgenda} />

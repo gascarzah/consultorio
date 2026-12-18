@@ -42,6 +42,19 @@ export const getListaCitados = createAsyncThunk(
   }
 );
 
+// Citas entre dos fechas (yyyy-MM-dd, inclusive) para la agenda.
+export const getCitasRango = createAsyncThunk(
+  'getCitasRango',
+  async ({ desde, hasta }, { rejectWithValue }) => {
+    try {
+      const { data } = await clienteAxios.get('/citas/rango', { params: { desde, hasta } });
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const getCitasIdProgramacionDetalle = createAsyncThunk(
   'getCitasIdProgramacionDetalle',
   async (idProgramacionDetalle, { rejectWithValue }) => {

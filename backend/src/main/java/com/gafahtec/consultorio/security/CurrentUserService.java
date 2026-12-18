@@ -54,6 +54,28 @@ public class CurrentUserService {
 	}
 
 	/**
+	 * Empleado al que queda restringido un médico: ve solo sus propias citas.
+	 * Es médico quien tiene un rol de médico/doctor/odontólogo y no es SUPER ni ADMIN.
+	 * {@code null} = sin restricción (secretaría, administración, SUPER, o usuario sin empleado).
+	 */
+	public Integer getEmpleadoRestringidoParaMedico() {
+		var usuario = getCurrentUsuario().orElse(null);
+		if (usuario == null || usuario.getEmpleado() == null || usuario.getRoles() == null) {
+			return null;
+		}
+		boolean administra = usuario.getRoles().stream()
+				.anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()) || "ADMIN".equalsIgnoreCase(r.getNombre()));
+		if (administra) {
+			return null;
+		}
+		boolean esMedico = usuario.getRoles().stream()
+				.map(r -> r.getNombre() == null ? "" : r.getNombre().toLowerCase())
+				.anyMatch(n -> n.contains("medico") || n.contains("médico") || n.contains("doctor")
+						|| n.contains("odontolog"));
+		return esMedico ? usuario.getEmpleado().getIdEmpleado() : null;
+	}
+
+	/**
 	 * True si el usuario no es SUPER y no tiene empresa: no debe ver datos de ninguna clínica.
 	 */
 	public boolean mustReturnEmptyLists() {

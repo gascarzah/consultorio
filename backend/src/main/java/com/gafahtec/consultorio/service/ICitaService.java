@@ -40,6 +40,9 @@ public interface ICitaService extends ICRUD<CitaRequest, CitaResponse, Integer> 
 
     List<Cita> listarPorFecha(String fecha);
 
+    /** Citas entre dos fechas (yyyy-MM-dd, inclusive) limitadas a la empresa del usuario. */
+    List<CitaResponse> listarPorRango(String desde, String hasta);
+
     List<DoctorDisponibleResponse> listarCitados(String fecha);
 
 }

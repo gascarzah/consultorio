@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
@@ -53,6 +53,13 @@ export const CitaForm = ({ cita }) => {
   const [clienteQuery, setClienteQuery] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  // Precarga desde la agenda: ?fecha=YYYY-MM-DD&hora=HH:mm&medico=<documento>
+  const [searchParams] = useSearchParams();
+  const prefillFecha = cita?.idCita ? null : searchParams.get("fecha");
+  const prefillHora = cita?.idCita ? null : searchParams.get("hora");
+  const prefillMedico = cita?.idCita ? null : searchParams.get("medico");
+  const [prefill, setPrefill] = useState({ numeroDocumento: "", idProgramacionDetalle: "", idHorario: "" });
   
   const [listaHistoriaClinicas, setListaHistoriaClinicas] = useState([]);
   const [value, onChange] = useState(new Date());
@@ -206,6 +213,33 @@ export const CitaForm = ({ cita }) => {
     user?.idEmpresa
   ]);
 
+  // Precarga desde la agenda, paso 1: médico -> sus días programados.
+  useEffect(() => {
+    if (!prefillMedico || !user?.idEmpresa) return;
+    setPrefill((p) => ({ ...p, numeroDocumento: prefillMedico }));
+    handleProgramacionDetallada(prefillMedico);
+  }, [prefillMedico, user?.idEmpresa, handleProgramacionDetallada]);
+
+  // Paso 2: de esos días, el de la fecha pedida -> sus horarios disponibles.
+  useEffect(() => {
+    if (!prefillFecha || prefill.idProgramacionDetalle) return;
+    const dia = normalizeToArray(dias).find((d) => d.fecha === prefillFecha);
+    if (!dia) return;
+    setPrefill((p) => ({ ...p, idProgramacionDetalle: String(dia.idProgramacionDetalle) }));
+    cargarHorariosDisponibles(dia.idProgramacionDetalle);
+  }, [dias, prefillFecha, prefill.idProgramacionDetalle, cargarHorariosDisponibles]);
+
+  // Paso 3: del bloque que empieza a esa hora.
+  useEffect(() => {
+    if (!prefillHora || !prefill.idProgramacionDetalle || prefill.idHorario) return;
+    const bloque = normalizeToArray(listaHorarios).find((h) =>
+      (h.descripcion || "").trim().startsWith(prefillHora)
+    );
+    if (bloque) {
+      setPrefill((p) => ({ ...p, idHorario: String(bloque.idHorario) }));
+    }
+  }, [listaHorarios, prefillHora, prefill.idProgramacionDetalle, prefill.idHorario]);
+
 
   const handleSubmit = (values, resetForm) => {
     const idHistoriaClinicaSeleccionada = values.idHistoriaClinica || handleSelectHistoriaClinica?.id;
@@ -313,10 +347,10 @@ export const CitaForm = ({ cita }) => {
         initialValues={{
           idCita: cita?.idCita ?? "",
           numeroDocumento:
-            cita?.programacionDetalle?.empleado?.numeroDocumento ?? "",
+            cita?.programacionDetalle?.empleado?.numeroDocumento ?? prefill.numeroDocumento,
           idProgramacionDetalle:
-            cita?.programacionDetalle?.idProgramacionDetalle ?? "",
-          idHorario: cita?.horario?.idHorario ?? "",
+            cita?.programacionDetalle?.idProgramacionDetalle ?? prefill.idProgramacionDetalle,
+          idHorario: cita?.horario?.idHorario ?? prefill.idHorario,
           idHistoriaClinica: cita?.historiaClinica?.idHistoriaClinica ?? "",
         }}
         // Debug: Log de initialValues

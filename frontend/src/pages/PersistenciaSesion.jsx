@@ -150,7 +150,7 @@ const PersistenciaSesion = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-600">Inicio de sesión:</span>
                   <span className="text-sm text-gray-900">
-                    {parseDate(sessionInfo.sessionStart).toLocaleTimeString()}
+                    {parseDate(sessionInfo.sessionStart).toLocaleTimeString("es-PE")}
                   </span>
                 </div>
                 

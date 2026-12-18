@@ -20,6 +20,7 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/editar-horario"), title: "Editar horario" },
   { test: (p) => p.includes("/agregar-horario"), title: "Agregar horario" },
   { test: (p) => p.includes("/listar-horario"), title: "Horarios" },
+  { test: (p) => p.includes("/listar-agenda"), title: "Agenda" },
   { test: (p) => p.includes("/editar-cita"), title: "Editar cita" },
   { test: (p) => p.includes("/agregar-cita"), title: "Agregar cita" },
   { test: (p) => p.includes("/listar-cita"), title: "Citas" },

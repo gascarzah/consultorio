@@ -579,3 +579,8 @@
   animation: fadeOut 200ms ease-in;
 }
 
+/* Agenda (FullCalendar): sin línea punteada en la media hora; la cita de las 8:30 queda a mitad de la franja de las 8:00. */
+.agenda-calendar .fc-timegrid-slot-minor {
+  border-top-style: none;
+}
+

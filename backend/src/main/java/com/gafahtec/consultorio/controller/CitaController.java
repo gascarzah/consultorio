@@ -197,6 +197,19 @@ public class CitaController {
         return new ResponseEntity<>(obj, HttpStatus.OK);
     }
 
+    @Operation(summary = "Listar citas por rango de fechas", description = "Devuelve las citas entre dos fechas (yyyy-MM-dd, inclusive) para la agenda. Limitado a la empresa del usuario; máximo 100 días.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
+            @ApiResponse(responseCode = "400", description = "Rango inválido"),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/rango")
+    public ResponseEntity<List<CitaResponse>> listarPorRango(
+            @RequestParam("desde") String desde,
+            @RequestParam("hasta") String hasta) {
+        return ResponseEntity.ok(iCitaService.listarPorRango(desde, hasta));
+    }
+
     @Operation(summary = "Listar citas de hoy", description = "Devuelve las citas del día actual.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Consulta exitosa"),

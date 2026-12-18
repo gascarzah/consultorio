@@ -56,6 +56,14 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 	private IDiasPorEmpleadoRepository iDiasPorEmpleadoRepository;
 	private CurrentUserService currentUserService;
 
+	private static final Locale LOCALE_ES = Locale.forLanguageTag("es-PE");
+
+	/** Nombre del día en español ("Miércoles"), sin depender del idioma del servidor. */
+	private static String nombreDia(DayOfWeek dia) {
+		String nombre = dia.getDisplayName(TextStyle.FULL, LOCALE_ES);
+		return nombre.substring(0, 1).toUpperCase(LOCALE_ES) + nombre.substring(1);
+	}
+
 	@Override
 	public List<ProgramacionDetalleResponse> registrar(ProgramacionDetalleRequest request) {
 		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
@@ -84,7 +92,7 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 
 				var programacionDetalle = ProgramacionDetalle.builder().programacion(programacion).fecha(diaProgramado)
 						.strFecha(diaProgramado.format(fmtFecha))
-						.diaSemana(dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()))
+						.diaSemana(nombreDia(dayOfWeek))
 						.numeroDiaSemana(dayOfWeek.getValue()).empleado(empleado).activo(Constants.ACTIVO).build();
 				var programacionDetalleSaved = iProgramacionDetalleRepository.save(programacionDetalle);
 
@@ -337,7 +345,7 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 
 				var programacionDetalle = ProgramacionDetalle.builder().programacion(programacion).fecha(diaProgramado)
 						.strFecha(diaProgramado.format(fmtFecha))
-						.diaSemana(dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()))
+						.diaSemana(nombreDia(dayOfWeek))
 						.numeroDiaSemana(dayOfWeek.getValue()).empleado(empleado).activo(Constants.ACTIVO).build();
 				var programacionDetalleSaved = iProgramacionDetalleRepository.save(programacionDetalle);
 
@@ -383,7 +391,8 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 				int numeroDia = dia.getValue();
 				boolean esFeriado = fechasFeriadas.contains(fechaInicio);
 
-				if (dia != DayOfWeek.SUNDAY && !esFeriado) {
+				// Los domingos también se generan, pero solo para quien lo tenga marcado en DiasPorEmpleado (día 7).
+				if (!esFeriado) {
 					for (DiasPorEmpleado dpe : empleadosPorEmpresa) {
 						Set<Integer> diasHabilitados = dpe.getDias();
 						if (diasHabilitados != null && diasHabilitados.contains(numeroDia)) {
@@ -406,7 +415,7 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 										.fecha(fechaInicio)
 										.strFecha(strFEcha)
 										.activo(true)
-										.diaSemana(dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()))
+										.diaSemana(nombreDia(dayOfWeek))
 										.build();
 
 								log.info("Programar dia: {}", programacionDetalle1);

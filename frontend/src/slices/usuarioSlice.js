@@ -188,7 +188,16 @@ const usuarioSlice = createSlice({
 
         const emp = payload?.empleado;
         const empresa = emp?.empresa;
+        // Misma regla que el backend (CurrentUserService.getEmpleadoRestringidoParaMedico):
+        // el servidor es quien filtra; esto solo sirve para ajustar la interfaz.
+        const nombresRol = (payload?.roles ?? []).map((r) => String(r?.nombre ?? '').toLowerCase());
+        const administra = nombresRol.some((n) => n === 'super' || n === 'admin');
+        const rolMedico = nombresRol.some(
+          (n) => n.includes('medico') || n.includes('médico') || n.includes('doctor') || n.includes('odontolog')
+        );
         state.user = {
+          esMedico: Boolean(emp) && !administra && rolMedico,
+          numeroDocumento: emp?.numeroDocumento ?? null,
           id: payload.idUsuario,
           email: payload.email,
           nombreCompleto: emp

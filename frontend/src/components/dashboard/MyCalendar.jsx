@@ -59,6 +59,7 @@ export const MyCalendar = ({setFechaSelected, getCitasHoy}) => {
         value={dateRange}
         tileClassName={tileClassName}
         calendarType="gregory"
+        locale="es-PE"
         className="w-full border-none shadow-none"
         navigationLabel={({ date }) => {
           const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];

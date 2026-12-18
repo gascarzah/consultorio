@@ -147,7 +147,7 @@ const OdontogramaPage = () => {
               </div>
               <div>
                 <span className="text-sm font-medium text-gray-500">Fecha:</span>
-                <p className="text-gray-900">{new Date(odontogramaData.date).toLocaleDateString()}</p>
+                <p className="text-gray-900">{new Date(odontogramaData.date).toLocaleDateString("es-PE")}</p>
               </div>
             </div>
           )}

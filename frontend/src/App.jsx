@@ -25,6 +25,7 @@ const EditarProgramacionLazy = lazy(() => import("./pages/programacion/Editar"))
 const ListarHorarioLazy = lazy(() => import("./pages/horario"));
 const AgregarHorarioLazy = lazy(() => import("./pages/horario/Agregar"));
 const EditarHorarioLazy = lazy(() => import("./pages/horario/Editar"));
+const AgendaLazy = lazy(() => import("./pages/agenda"));
 const ListarCitaLazy = lazy(() => import("./pages/cita"));
 const AgregarCitaLazy = lazy(() => import("./pages/cita/Agregar.jsx"));
 const EditarCitaLazy = lazy(() => import("./pages/cita/Editar"));
@@ -143,6 +144,9 @@ function App() {
               <Route path="listar-horario" element={<ListarHorarioLazy />} />
               <Route path="listar-horario/agregar-horario" element={<AgregarHorarioLazy />} />
               <Route path="listar-horario/editar-horario/:id" element={<EditarHorarioLazy />} />
+
+              {/* Agenda (FullCalendar) */}
+              <Route path="listar-agenda" element={<AgendaLazy />} />
 
               {/* Cita Routes */}
               <Route path="listar-cita" element={<ListarCitaLazy />} />

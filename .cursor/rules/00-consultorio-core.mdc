@@ -12,7 +12,9 @@ alwaysApply: true
 - Cambios mínimos y enfocados. No reescribas el front ni migres a TypeScript masivo.
 - No metas Whisper, OnlyOffice/Collabora ni saques PrimeReact salvo pedido explícito.
 - Prioridad de producto: dictado usable → Word del informe → consulta/historial → odontograma/auth → deps.
-- Pendiente: agenda de citas con FullCalendar (día/semana en dashboard y citas). El catálogo Horarios sigue en tabla.
+- Hecho: página Agenda (`/dashboard/listar-agenda`, FullCalendar día/semana/mes, V24 menú). El catálogo Horarios sigue en tabla.
+- Hecho: "mis citas" — un usuario con rol médico/doctor/odontólogo (no SUPER/ADMIN) solo ve sus citas (`CurrentUserService.getEmpleadoRestringidoParaMedico`, filtrado en `CitaServiceImpl`); dashboard con flechas de día (sin calendario de mes).
+- Pendiente: médico en el Word de la consulta, Rol Menu agrupado por categoría y retirar menús de Configuración a secretaria/medico (migración nueva V26+), aviso de 403 en listas.
 - Antes de tocar deps: no romper login, listar consulta ni `bootRun`.
 - Ignora `backend/bin/`; no versionar `.class`.
 ---

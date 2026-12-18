@@ -38,6 +38,21 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       """)
   Page<Cita> listarActivasPorEmpresa(@Param("idEmpresa") Integer idEmpresa, Pageable pageable);
 
+  /** Igual que {@link #listarActivasPorEmpresa}, solo con los días programados de un médico. */
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      LEFT JOIN c.historiaClinica h
+      WHERE (pd.activo IS NULL OR pd.activo = true)
+      AND (e.activo IS NULL OR e.activo = true)
+      AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
+      AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
+      AND e.idEmpleado = :idEmpleado
+      """)
+  Page<Cita> listarActivasPorEmpresaYEmpleado(@Param("idEmpresa") Integer idEmpresa,
+      @Param("idEmpleado") Integer idEmpleado, Pageable pageable);
+
   @Query("""
       SELECT c FROM Cita c
       JOIN c.programacionDetalle pd
@@ -124,7 +139,9 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
 
   List<Cita> findByAtendido(Boolean atendido);
 
-  @Query("Select c from Cita c join c.programacionDetalle pd where pd.fecha = :date and (pd.activo IS NULL OR pd.activo = true) ")
+  // Citas de una fecha. Un día inactivo solo se oculta si es futuro (borrado a propósito):
+  // el cron desactiva los días pasados y el dashboard debe poder verlos al retroceder.
+  @Query("Select c from Cita c join c.programacionDetalle pd where pd.fecha = :date and (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)")
   List<Cita> listarPacientesHoy(LocalDate date);
 
   @Query("""
@@ -132,11 +149,37 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       WHERE pd.fecha = :date
-        AND (pd.activo IS NULL OR pd.activo = true)
+        AND (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
         AND (e.activo IS NULL OR e.activo = true)
         AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
       """)
   List<Cita> listarPacientesHoyPorEmpresa(@Param("date") LocalDate date, @Param("idEmpresa") Integer idEmpresa);
+
+  /**
+   * Citas entre dos fechas (inclusive) para la agenda. No filtra por {@code pd.activo}: el cron desactiva
+   * los días ya pasados y la agenda debe seguir mostrándolos.
+   */
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE pd.fecha BETWEEN :desde AND :hasta
+        AND (e.activo IS NULL OR e.activo = true)
+      ORDER BY pd.fecha, c.idCita
+      """)
+  List<Cita> listarPorRango(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
+
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE pd.fecha BETWEEN :desde AND :hasta
+        AND (e.activo IS NULL OR e.activo = true)
+        AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
+      ORDER BY pd.fecha, c.idCita
+      """)
+  List<Cita> listarPorRangoPorEmpresa(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta,
+      @Param("idEmpresa") Integer idEmpresa);
 
   @Query("""
       SELECT c FROM Cita c
@@ -177,4 +220,28 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
       """)
   Page<Cita> buscarCitasPorEmpresa(@Param("search") String search, @Param("idEmpresa") Integer idEmpresa, Pageable pageable);
+
+  /** Igual que {@link #buscarCitasPorEmpresa}, solo con los días programados de un médico. */
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.historiaClinica h
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE (
+          LOWER(h.nombres) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(h.apellidoPaterno) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(h.apellidoMaterno) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(CONCAT(h.nombres, ' ', h.apellidoPaterno, ' ', h.apellidoMaterno)) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(h.telefono) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(h.celular) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(h.email) LIKE LOWER(CONCAT('%', :search, '%'))
+      )
+      AND (h.activo IS NULL OR h.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true)
+      AND (e.activo IS NULL OR e.activo = true)
+      AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
+      AND e.idEmpleado = :idEmpleado
+      """)
+  Page<Cita> buscarCitasPorEmpresaYEmpleado(@Param("search") String search, @Param("idEmpresa") Integer idEmpresa,
+      @Param("idEmpleado") Integer idEmpleado, Pageable pageable);
 }

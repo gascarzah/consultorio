@@ -12,8 +12,8 @@ alwaysApply: false
 - No mezclar Prime Button y clases Tailwind peleando el mismo control.
 - CSS: tema Prime antes de Tailwind (`index.css`). Overrides con `.p-*` si hace falta.
 
-## Pendiente
-- Agenda de citas con FullCalendar libre (`@fullcalendar/react`, daygrid, timegrid, interaction). Vista día/semana en español, ranuras de 30 min de 08:00 a 19:00 y hueco 13:00–14:00. Sustituye el mes de `react-calendar` del dashboard como vista de trabajo; la tabla de Citas queda para buscar y borrar. El CRUD de Horarios no se reemplaza: define los bloques. Clic en hueco → agregar cita; clic en evento → consulta. Filtro por médico. Sin columnas paralelas por médico (eso es FullCalendar Premium).
+## Agenda (hecha)
+- `pages/agenda/index.jsx` con FullCalendar libre (daygrid, timegrid, interaction). Datos de `GET /citas/rango?desde&hasta`. Clic en hueco → `agregar-cita?fecha&hora&medico` (precarga en `CitaForm`); clic en evento → consulta. Filtro por médico. Sin columnas paralelas por médico (FullCalendar Premium). Horarios sigue siendo el catálogo de bloques.
 
 ## Clínica (prioridad)
 - Dictado: debe **sumar** al texto existente, quedar editable, no tumbar la UI si no hay Web Speech.
