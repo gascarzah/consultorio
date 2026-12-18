@@ -4,13 +4,13 @@
 
 .odo-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1rem;
   align-items: start;
 }
 
 .odo-chart-panel,
-.odo-plan-panel {
+.odo-card {
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -18,383 +18,448 @@
 }
 
 .odo-chart-panel {
-  padding: 1rem 1rem 1.25rem;
+  padding: 1rem;
 }
 
-.odo-legend {
+.odo-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* --- Avisos --- */
+.odo-banner {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.odo-banner.is-info {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+.odo-banner.is-warn {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.odo-banner-actions {
+  display: inline-flex;
   gap: 0.4rem;
-  margin-bottom: 0.65rem;
 }
 
-.odo-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 1px solid #e5e7eb;
-  background: #f8fafc;
+/* --- Botones --- */
+.odo-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
   color: #334155;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 0.28rem 0.65rem;
   font-size: 0.75rem;
   cursor: pointer;
 }
+.odo-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.odo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.odo-btn.is-block {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
 
-.odo-legend-item:hover {
+/* --- Herramientas --- */
+.odo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+.odo-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.odo-tool small {
+  color: #94a3b8;
+  font-size: 0.65rem;
+}
+.odo-tool:hover:not(:disabled) {
   background: #eff6ff;
   border-color: #bfdbfe;
 }
+.odo-tool.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.odo-tool.active small {
+  color: #bfdbfe;
+}
+.odo-tool:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.odo-tool.is-erase.active {
+  background: #475569;
+  border-color: #475569;
+}
+.odo-tool-swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  display: inline-block;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+}
 
-.odo-legend-swatch {
+.odo-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.odo-estado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+.odo-estado-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.odo-estado-btn i {
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 2px;
   display: inline-block;
 }
-
-.odo-status-legend {
-  display: flex;
+.odo-estado-btn.active {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 1px #1d4ed8;
+}
+.odo-estado-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.odo-history-btns {
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  color: #64748b;
+  align-items: center;
+  gap: 0.4rem;
+}
+.odo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-size: 0.75rem;
-  margin-bottom: 0.75rem;
+  color: #475569;
+  cursor: pointer;
 }
 
-.odo-status-legend .swatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 2px;
-  display: inline-block;
-  margin-right: 0.35rem;
-  vertical-align: middle;
-}
-
-.odo-status-legend .swatch.red {
-  background: #ef4444;
-}
-
-.odo-status-legend .swatch.blue {
-  background: #3b82f6;
-}
-
+/* --- Gráfico --- */
 .odo-svg-wrap {
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
   border: 1px solid #eef2f7;
   border-radius: 10px;
   overflow: hidden;
   background: #fff;
+  outline: none;
 }
-
+.odo-svg-wrap:focus-visible {
+  box-shadow: 0 0 0 2px #93c5fd;
+}
 .odo-svg {
   display: block;
   width: 100%;
   height: auto;
+  user-select: none;
+  touch-action: manipulation;
 }
-
-.odo-title {
-  fill: #0f172a;
-  font-size: 28px;
-  font-weight: 700;
-  font-family: Arial, Helvetica, sans-serif;
+.odo-axis {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
 }
-
 .odo-side {
   fill: #64748b;
-  font-size: 15px;
+  font-size: 11px;
   font-family: Arial, Helvetica, sans-serif;
 }
-
-.odo-anatomy {
-  fill: #475569;
-  font-size: 18px;
-  font-weight: 600;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.odo-wisdom-note {
-  fill: #64748b;
-  font-size: 12px;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.odo-pieza-label {
-  fill: #64748b;
-  font-size: 12px;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 .odo-num {
   fill: #111827;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   font-family: Arial, Helvetica, sans-serif;
-  pointer-events: none;
+  cursor: pointer;
 }
-
-.odo-num.is-wisdom {
-  fill: #2563eb;
-}
-
-.odo-code {
+.odo-num:hover {
   fill: #1d4ed8;
+}
+.odo-num.is-selected {
+  fill: #15803d;
+}
+.odo-code {
   font-size: 9px;
   font-weight: 700;
   font-family: Arial, Helvetica, sans-serif;
-  pointer-events: none;
+}
+.odo-surf {
+  cursor: pointer;
+  transition: filter 80ms;
+}
+.odo-surf:hover {
+  filter: brightness(0.9);
+  stroke: #1d4ed8;
+  stroke-width: 1.6;
+}
+.odo-surf.is-sel {
+  stroke: #16a34a;
+  stroke-width: 2.4;
 }
 
-.odo-tooth.is-selected {
-  filter: drop-shadow(0 0 2px rgba(34, 197, 94, 0.55));
+.odo-status {
+  margin: 0.6rem 0 0.4rem;
+  min-height: 1.2rem;
+  font-size: 0.8rem;
+  color: #334155;
+}
+.odo-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+.odo-legend-row .swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+.odo-hint {
+  color: #94a3b8;
 }
 
-.odo-selected-card {
+/* --- Guardado --- */
+.odo-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
   margin-top: 0.9rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e2e8f0;
+}
+.odo-obs {
+  flex: 1 1 220px;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+}
+.odo-obs:disabled {
   background: #f8fafc;
+}
+.odo-save {
+  border: none;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+.odo-save:hover:not(:disabled) {
+  background: #0d9488;
+}
+.odo-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.odo-save-state {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+.odo-save-state.dirty {
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* --- Panel lateral --- */
+.odo-card {
   padding: 0.85rem 1rem;
 }
-
-.odo-selected-head h3 {
-  margin: 0 0 0.55rem;
-  font-size: 0.95rem;
-  color: #0f172a;
+.odo-card-kicker {
+  margin: 0 0 0.4rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
 }
-
+.odo-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+  line-height: 1.3;
+}
+.odo-muted {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
 .odo-surface-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
 }
-
 .odo-surface-btn {
   border: 1px solid #cbd5e1;
   background: #fff;
   color: #334155;
   border-radius: 6px;
-  padding: 0.2rem 0.55rem;
+  padding: 0.18rem 0.5rem;
   font-size: 0.72rem;
   cursor: pointer;
 }
-
 .odo-surface-btn.active {
   background: #2563eb;
   border-color: #2563eb;
   color: #fff;
 }
 
-.odo-selected-body {
-  margin-top: 0.7rem;
-  font-size: 0.85rem;
-  color: #334155;
-}
-
-.odo-selected-body ul {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.odo-muted {
-  margin: 0;
-  color: #94a3b8;
-}
-
-.odo-plan-link {
-  margin-top: 0.55rem;
-  padding-top: 0.55rem;
-  border-top: 1px dashed #cbd5e1;
-  color: #1e40af;
-  font-size: 0.8rem;
-}
-
-.odo-plan-panel {
-  padding: 1rem;
-  position: sticky;
-  top: 0.75rem;
-}
-
-.odo-plan-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  align-items: flex-start;
-  margin-bottom: 0.9rem;
-}
-
-.odo-plan-kicker {
-  margin: 0;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #64748b;
-}
-
-.odo-plan-header h3 {
-  margin: 0.15rem 0 0;
-  font-size: 1rem;
-  color: #0f172a;
-  line-height: 1.3;
-}
-
-.odo-plan-badge {
-  flex-shrink: 0;
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-  border-radius: 999px;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.odo-plan-phase + .odo-plan-phase {
-  margin-top: 0.85rem;
-}
-
-.odo-plan-phase h4 {
-  margin: 0 0 0.45rem;
-  font-size: 0.78rem;
-  color: #475569;
-  font-weight: 600;
-}
-
-.odo-plan-phase ul {
+.odo-findings,
+.odo-events,
+.odo-versions {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #334155;
+}
+.odo-findings li,
+.odo-events li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+.odo-findings li i,
+.odo-events li i {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+}
+.odo-findings li span,
+.odo-events li span {
+  flex: 1;
+  min-width: 0;
+}
+.odo-events {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.odo-events small {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.68rem;
+}
+.odo-events li.is-pending {
+  color: #b45309;
+}
+.odo-x {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.odo-x:hover {
+  color: #dc2626;
 }
 
-.odo-plan-item {
+.odo-versions {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.odo-versions button {
   width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
   text-align: left;
   border: 1px solid #e2e8f0;
   background: #fff;
   border-radius: 8px;
-  padding: 0.55rem 0.65rem;
+  padding: 0.4rem 0.6rem;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
-
-.odo-plan-item:hover,
-.odo-plan-item.is-active {
+.odo-versions button:hover {
+  background: #f8fafc;
+}
+.odo-versions li.is-open button {
   border-color: #86efac;
   background: #f0fdf4;
 }
-
-.odo-plan-item-main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
+.odo-versions small {
+  color: #94a3b8;
+  font-size: 0.68rem;
 }
-
-.odo-plan-item-label {
-  font-size: 0.8rem;
-  color: #0f172a;
-  font-weight: 500;
-}
-
-.odo-plan-item-meta {
+.odo-versions em {
   font-size: 0.72rem;
   color: #64748b;
-}
-
-.odo-plan-item-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.2rem;
-  flex-shrink: 0;
-}
-
-.odo-plan-price {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.odo-plan-status {
-  font-size: 0.68rem;
-  color: #b45309;
-}
-
-.odo-plan-status.done {
-  color: #059669;
-  font-weight: 700;
-}
-
-.odo-plan-totals {
-  margin-top: 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.odo-plan-totals > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.82rem;
-  color: #475569;
-}
-
-.odo-plan-totals strong {
-  color: #0f172a;
-}
-
-.odo-plan-owed {
-  margin-top: 0.2rem;
-  padding: 0.45rem 0.55rem;
-  border-radius: 8px;
-  background: #fff7ed;
-  color: #9a3412 !important;
-}
-
-.odo-plan-owed strong {
-  color: #9a3412;
-}
-
-.odo-plan-pay-btn {
-  margin-top: 0.55rem;
-  width: 100%;
-  border: none;
-  border-radius: 8px;
-  background: #0f766e;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.85rem;
-  padding: 0.65rem 0.75rem;
-  cursor: pointer;
-}
-
-.odo-plan-pay-btn:hover {
-  background: #0d9488;
 }
 
 @media (max-width: 1100px) {
   .odo-workspace {
     grid-template-columns: 1fr;
   }
-
-  .odo-plan-panel {
-    position: static;
-  }
 }
 
 @media (max-width: 640px) {
   .odo-chart-panel,
-  .odo-plan-panel {
+  .odo-card {
     border-radius: 8px;
     padding: 0.75rem;
   }

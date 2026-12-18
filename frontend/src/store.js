@@ -15,6 +15,7 @@ import tipoEmpleado from './slices/tipoEmpleadoSlice'
 import menu from './slices/menuSlice'
 import session from './slices/sessionSlice'
 import categoriaMenu from './slices/categoriaMenuSlice'
+import odontograma from './slices/odontogramaSlice'
 
 export default configureStore({
   reducer: {
@@ -34,5 +35,6 @@ export default configureStore({
     menu,
     session,
     categoriaMenu,
+    odontograma,
   }
 })

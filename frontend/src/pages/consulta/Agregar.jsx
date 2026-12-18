@@ -433,8 +433,11 @@ const AgregarConsulta = () => {
           </button>
           
           <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.odontograma ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
-            <div className="bg-white shadow-lg rounded-lg">
-              <Odontograma />
+            <div className="bg-white shadow-lg rounded-lg p-3">
+              <Odontograma
+                idHistoriaClinica={cita?.historiaClinica?.idHistoriaClinica ?? null}
+                idCita={cita?.idCita ?? null}
+              />
             </div>
           </div>
         </div>
