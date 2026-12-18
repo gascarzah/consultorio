@@ -25,6 +25,13 @@ echo Iniciando backend y frontend...
 start "Consultorio Backend" cmd /k "cd /d \"%ROOT%\backend\" && gradlew.bat bootRun"
 start "Consultorio Frontend" cmd /k "cd /d \"%ROOT%\frontend\" && npm run dev"
 
+REM Dictado por voz local: solo si ya se ejecuto whisper-service\instalar.bat
+if exist "whisper-service\.venv\Scripts\python.exe" (
+  start "Consultorio Whisper" cmd /k "cd /d \"%ROOT%\whisper-service\" && iniciar.bat"
+) else (
+  echo AVISO: whisper-service no esta instalado ^(ejecute whisper-service\instalar.bat para el dictado por voz^).
+)
+
 echo.
 echo API:  http://localhost:8080/consultorio/
 echo UI:   http://localhost:5173

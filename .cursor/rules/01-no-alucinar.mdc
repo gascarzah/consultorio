@@ -1,0 +1,15 @@
+---
+description: Evitar afirmaciones sin evidencia (código, tesis, estado del proyecto)
+alwaysApply: true
+---
+
+# Rigor: no inventar ni afirmar sin evidencia
+
+- Antes de decir que algo "existe", "está hecho" o "la tesis dice X", léelo en el código o en el documento en esta conversación. Cita archivo y línea, o el texto exacto.
+- Si no pudiste abrir un archivo (por ejemplo un `.docx`) o ejecutar un comando, dilo y no rellenes con suposiciones.
+- Separa siempre tres cosas: **hecho y verificado**, **hecho pero sin probar**, **pendiente o inventado por la tesis**.
+- La tesis y la guía de correcciones no son evidencia de que algo esté implementado. Solo lo es el código del repo.
+- No marques una historia de usuario (HU) como cubierta si falta algún criterio de aceptación. Lista los criterios que faltan.
+- No des cifras (WER, tiempos, porcentajes, fechas) que no hayas medido o leído. Si son estimaciones, márcalas como estimación.
+- No cambies la tesis ni su texto sin pedido explícito. Si detectas una contradicción tesis/código, repórtala y pregunta.
+- Si no sabes, responde "no lo sé" o "no lo verifiqué" y propone cómo comprobarlo.

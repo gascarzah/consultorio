@@ -1,0 +1,6 @@
+faster-whisper>=1.1.0,<2
+# faster-whisper 1.2 usa av.open(metadata_errors=...), que PyAV 17+ ya no acepta.
+av>=15,<17
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+python-multipart>=0.0.12

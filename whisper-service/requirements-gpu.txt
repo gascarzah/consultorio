@@ -1,0 +1,4 @@
+# Librerías CUDA 12 / cuDNN 9 que necesita CTranslate2 para usar la GPU NVIDIA.
+# Se instalan solo si hay GPU (instalar.bat lo detecta con nvidia-smi).
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*

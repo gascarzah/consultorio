@@ -360,6 +360,7 @@ const AgregarConsulta = () => {
 
                     <VoiceDictationField
                       id="motivo-consulta"
+                      idCita={cita?.idCita ?? null}
                       label="Motivo de la Consulta"
                       rows={4}
                       value={values.motivo || ""}
@@ -375,6 +376,7 @@ const AgregarConsulta = () => {
 
                     <VoiceDictationField
                       id="diagnostico-consulta"
+                      idCita={cita?.idCita ?? null}
                       label="Diagnóstico"
                       rows={4}
                       value={values.diagnostico || ""}
@@ -463,6 +465,7 @@ const AgregarConsulta = () => {
             <div className="bg-white shadow-lg rounded-lg p-6 space-y-4">
               <VoiceDictationField
                 id="informe-consulta"
+                idCita={cita?.idCita ?? null}
                 label="Informe / Evolución"
                 rows={10}
                 value={informeText}

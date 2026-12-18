@@ -79,6 +79,29 @@ npm install
 npm run dev
 ```
 
+### Dictado por voz (whisper-service)
+
+El dictado transcribe en local con Whisper. Instalar una vez y arrancar junto al backend:
+
+```bat
+cd whisper-service
+instalar.bat
+iniciar.bat
+```
+
+`scripts\start-dev.bat` lo abre solo si ya está instalado. Detalles, modelos, GPU y medición de
+precisión (WER) en [`whisper-service/README.md`](whisper-service/README.md). Si no está iniciado, la
+pantalla avisa y se puede escribir a mano; con `VITE_VOICE_ENGINE=chrome` se usa el dictado del navegador.
+
+Cada dictado transcrito con Whisper deja un registro en la tabla `dictado_voz` (migración V27,
+`POST /voz/dictados`): inicio, fin, duración del audio, tiempo de proceso, caracteres, confianza,
+campo, usuario y cita. No se guarda el audio ni el texto dictado.
+
+Métricas de uso (HU045), solo SUPER/ADMIN (el ADMIN ve únicamente su empresa):
+`GET /voz/metricas?desde=2026-12-01&hasta=2026-12-31` (JSON por profesional y por día; sin fechas =
+últimos 30 días) y `GET /voz/metricas/exportar` (mismo reporte en CSV para Excel). En la app:
+menú Administración → "Métricas del dictado" (`/dashboard/metricas-voz`, migración V28).
+
 ## Testing y calidad
 
 ### Backend

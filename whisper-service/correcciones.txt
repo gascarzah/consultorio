@@ -1,0 +1,7 @@
+# Correcciones léxicas (HU044): lo que Whisper escribe mal  =>  lo que debe decir.
+# Una por línea. Sin distinguir mayúsculas; se respeta palabra completa.
+# Llenar solo con errores observados en dictados reales (ver tools/evaluar_wer.py --comparar),
+# no con suposiciones. Reiniciar whisper-service tras editar.
+#
+# Formato:
+#   incorrecto => correcto

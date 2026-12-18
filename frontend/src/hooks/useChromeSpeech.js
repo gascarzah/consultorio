@@ -140,6 +140,9 @@ export function useChromeSpeech(language = "es-PE") {
   return {
     transcript,
     listening,
+    processing: false,
+    starting: false,
+    error: null,
     resetTranscript,
     browserSupportsSpeechRecognition,
     startListening,

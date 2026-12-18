@@ -196,6 +196,17 @@ export function odontogramaReducer(state, action) {
   switch (action.type) {
     case "apply":
       return registrar(state, aplicarProcedimiento(state.datos, action));
+    case "applyMany": {
+      // Varios cambios como un solo paso de deshacer (comandos por voz).
+      const resultado = (action.acciones || []).reduce(
+        (acc, a) => {
+          const r = aplicarProcedimiento(acc.datos, a);
+          return { datos: r.datos, events: [...acc.events, ...r.events] };
+        },
+        { datos: state.datos, events: [] }
+      );
+      return registrar(state, resultado);
+    }
     case "erase":
       return registrar(state, borrarHallazgo(state.datos, action));
     case "undo": {

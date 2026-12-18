@@ -26,6 +26,7 @@ const ListarHorarioLazy = lazy(() => import("./pages/horario"));
 const AgregarHorarioLazy = lazy(() => import("./pages/horario/Agregar"));
 const EditarHorarioLazy = lazy(() => import("./pages/horario/Editar"));
 const AgendaLazy = lazy(() => import("./pages/agenda"));
+const VozMetricasLazy = lazy(() => import("./pages/vozMetricas"));
 const ListarCitaLazy = lazy(() => import("./pages/cita"));
 const AgregarCitaLazy = lazy(() => import("./pages/cita/Agregar.jsx"));
 const EditarCitaLazy = lazy(() => import("./pages/cita/Editar"));
@@ -157,6 +158,9 @@ function App() {
               <Route path="listar-consulta" element={<ListarConsultaLazy />} />
               <Route path="agregar-consulta" element={<Navigate to="/dashboard/listar-consulta" replace />} />
               <Route path="agregar-consulta/:idCita/:numeroDocumento" element={<AgregarConsultaLazy />} />
+
+              {/* Métricas del dictado por voz (HU045) */}
+              <Route path="metricas-voz" element={<VozMetricasLazy />} />
 
               {/* Odontograma Routes */}
               <Route path="odontograma" element={<OdontogramaLazy />} />

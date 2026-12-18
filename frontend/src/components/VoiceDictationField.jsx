@@ -1,11 +1,21 @@
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useChromeSpeech } from "../hooks/useChromeSpeech";
+import { useWhisperSpeech } from "../hooks/useWhisperSpeech";
+import { VOICE_ENGINE } from "../config/voz";
+import { dudosasVigentes, ubicarPalabra } from "../utils/voz";
+import { registrarDictado } from "../utils/vozApi";
+
+/** Motor de dictado fijo por configuración (VITE_VOICE_ENGINE): no cambia durante la sesión. */
+const useMotorVoz = VOICE_ENGINE === "chrome" ? useChromeSpeech : useWhisperSpeech;
+
+const SIN_DUDOSAS = [];
 
 /**
- * Textarea con dictado por voz (Chrome Web Speech).
- * API de uso alineada a consultorio-frontend / VoiceTextArea.
+ * Textarea con dictado por voz.
+ * Por defecto transcribe con whisper-service (local, vía backend); con VITE_VOICE_ENGINE=chrome
+ * usa la Web Speech API del navegador. API de uso alineada a consultorio-frontend / VoiceTextArea.
  */
 export const VoiceTextArea = ({
   id,
@@ -18,17 +28,43 @@ export const VoiceTextArea = ({
   className = "",
   disabled = false,
   language = "es-PE",
+  idCita = null,
 }) => {
   const {
     transcript,
     listening,
+    processing,
+    starting,
+    error,
+    ultimoDictado,
+    dudosas = SIN_DUDOSAS,
     resetTranscript,
     browserSupportsSpeechRecognition,
     startListening,
     stopListening,
-  } = useChromeSpeech(language);
+  } = useMotorVoz(language);
 
   const [isActive, setIsActive] = useState(false);
+  const [ocultarDudosas, setOcultarDudosas] = useState(false);
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    setOcultarDudosas(false);
+  }, [dudosas]);
+
+  // Palabras de baja confianza (HU044): desaparecen al corregirlas en el texto.
+  const dudosasPendientes = useMemo(
+    () => (isActive || ocultarDudosas ? SIN_DUDOSAS : dudosasVigentes(value ?? "", dudosas)),
+    [isActive, ocultarDudosas, value, dudosas]
+  );
+
+  const seleccionarPalabra = (palabra) => {
+    const rango = ubicarPalabra(value ?? "", palabra);
+    const campo = textareaRef.current;
+    if (!rango || !campo) return;
+    campo.focus();
+    campo.setSelectionRange(rango[0], rango[1]);
+  };
   const baseTextRef = useRef("");
   const onChangeRef = useRef(onChange);
   const startedRef = useRef(false);
@@ -52,15 +88,42 @@ export const VoiceTextArea = ({
       startedRef.current = true;
       return;
     }
-    if (startedRef.current && isActive) {
+    // Mientras se transcribe el audio el campo sigue activo: el texto final llega después de detener.
+    if (startedRef.current && isActive && !processing) {
       startedRef.current = false;
       setIsActive(false);
     }
-  }, [listening, isActive]);
+  }, [listening, isActive, processing]);
+
+  // Marcas de tiempo del dictado (HU043): se guardan al terminar; un fallo no afecta el formulario.
+  const idCitaRef = useRef(idCita);
+  idCitaRef.current = idCita;
+  const campoRef = useRef(id || name);
+  campoRef.current = id || name;
+  useEffect(() => {
+    if (!ultimoDictado) return;
+    registrarDictado({
+      ...ultimoDictado,
+      campo: campoRef.current || null,
+      idCita: idCitaRef.current || null,
+    }).catch((e) => console.warn("No se pudo registrar el dictado:", e?.message));
+  }, [ultimoDictado]);
+
+  // Errores del motor local (servicio caído, micrófono denegado, transcripción fallida).
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error.message);
+    startedRef.current = false;
+    setIsActive(false);
+  }, [error]);
 
   const handleStart = () => {
     if (!browserSupportsSpeechRecognition) {
-      toast.error(VALIDATION_MESSAGES.ERROR.DICTADO_SOLO_CHROME);
+      toast.error(
+        VOICE_ENGINE === "chrome"
+          ? VALIDATION_MESSAGES.ERROR.DICTADO_SOLO_CHROME
+          : VALIDATION_MESSAGES.ERROR.DICTADO_NO_SOPORTADO
+      );
       return;
     }
     try {
@@ -107,6 +170,7 @@ export const VoiceTextArea = ({
   };
 
   const recording = isActive && listening;
+  const busy = processing || starting;
 
   return (
     <div className={className}>
@@ -129,6 +193,14 @@ export const VoiceTextArea = ({
             >
               Detener
             </button>
+          ) : busy ? (
+            <button
+              type="button"
+              disabled
+              className="px-3 py-1.5 rounded-md text-sm font-medium bg-amber-500 text-white opacity-80 cursor-wait"
+            >
+              {processing ? "Transcribiendo..." : "Iniciando..."}
+            </button>
           ) : (
             <button
               type="button"
@@ -145,16 +217,21 @@ export const VoiceTextArea = ({
           >
             Limpiar
           </button>
-          <span className={`text-xs ${recording ? "text-red-500" : "text-gray-400"}`}>
-            {recording ? "Dictando..." : "Dictado detenido"}
+          <span
+            className={`text-xs ${
+              recording ? "text-red-500" : busy ? "text-amber-600" : "text-gray-400"
+            }`}
+          >
+            {recording ? "Dictando..." : processing ? "Transcribiendo..." : starting ? "Iniciando micrófono..." : "Dictado detenido"}
           </span>
         </div>
       )}
 
       {!browserSupportsSpeechRecognition && (
         <p className="text-xs text-amber-700 mb-2">
-          Este navegador no soporta dictado por voz. Use Chrome o escriba el texto
-          manualmente.
+          {VOICE_ENGINE === "chrome"
+            ? "Este navegador no soporta dictado por voz. Use Chrome o escriba el texto manualmente."
+            : "Este navegador no puede grabar audio (se necesita micrófono y HTTPS o localhost). Escriba el texto manualmente."}
         </p>
       )}
 
@@ -166,6 +243,7 @@ export const VoiceTextArea = ({
           </span>
         )}
         <textarea
+          ref={textareaRef}
           id={id || name}
           name={name}
           rows={rows}
@@ -176,6 +254,37 @@ export const VoiceTextArea = ({
           className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent bg-gray-50"
         />
       </div>
+
+      {dudosasPendientes.length > 0 && (
+        <div
+          role="status"
+          className="mt-1 flex flex-wrap items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900"
+        >
+          <span className="font-medium">Revise (baja confianza):</span>
+          {dudosasPendientes.map((d) => (
+            <button
+              key={d.palabra}
+              type="button"
+              onClick={() => seleccionarPalabra(d.palabra)}
+              title={
+                typeof d.probabilidad === "number"
+                  ? `Confianza ${Math.round(d.probabilidad * 100)} %. Clic para seleccionarla en el texto.`
+                  : "Clic para seleccionarla en el texto."
+              }
+              className="rounded bg-amber-200 px-1.5 py-0.5 font-medium hover:bg-amber-300"
+            >
+              {d.palabra}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setOcultarDudosas(true)}
+            className="ml-auto text-amber-700 underline hover:text-amber-900"
+          >
+            Ocultar
+          </button>
+        </div>
+      )}
     </div>
   );
 };

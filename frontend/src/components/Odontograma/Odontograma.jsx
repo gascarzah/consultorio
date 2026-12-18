@@ -24,6 +24,7 @@ import {
   surfaceName,
   toothName,
 } from "./odontogramaModel";
+import { OdontogramaVoz } from "./OdontogramaVoz";
 import "./Odontograma.css";
 
 // --- Geometría (coordenadas del viewBox) -----------------------------------
@@ -308,6 +309,14 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
     },
     [soloLectura, tool, estado]
   );
+
+  const aplicarDictado = (acciones) => {
+    if (soloLectura || !acciones.length) return;
+    dispatchOdo({ type: "applyMany", acciones });
+    const ultima = acciones[acciones.length - 1];
+    setSel({ tooth: ultima.tooth, surface: ultima.surface });
+    toast.success(`${acciones.length} cambio(s) aplicados por voz. Revise el gráfico antes de guardar.`);
+  };
 
   const onSurfaceDown = (e, tooth, surface) => {
     if (e.button !== 0) return;
@@ -631,6 +640,8 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
             </span>
             <span className="odo-hint">Atajos: flechas · V M O D L · Enter · Supr · Ctrl+Z / Ctrl+Y · Esc</span>
           </div>
+
+          {!soloLectura && <OdontogramaVoz idCita={idCita} onAplicar={aplicarDictado} />}
 
           {persistente && !readOnly && (
             <div className="odo-save-bar">

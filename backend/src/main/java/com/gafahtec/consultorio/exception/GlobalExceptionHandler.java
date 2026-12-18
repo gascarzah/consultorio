@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -21,6 +22,17 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({ ResourceNotFoundException.class, EntityNotFoundException.class })
 	public ResponseEntity<Map<String, String>> handleNotFound(RuntimeException ex) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
+	}
+
+	@ExceptionHandler(VozNoDisponibleException.class)
+	public ResponseEntity<Map<String, String>> handleVozNoDisponible(VozNoDisponibleException ex) {
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<Map<String, String>> handleMaxUpload(MaxUploadSizeExceededException ex) {
+		return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+				.body(Map.of("message", "El archivo supera el tamaño máximo permitido."));
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)

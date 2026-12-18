@@ -10,12 +10,15 @@ alwaysApply: true
 - Stack: React 18 + Vite + JSX + PrimeReact 10 + Tailwind 3 + Spring Boot 3.4 + Java 21 + PostgreSQL/Flyway.
 - No commits ni push sin pedido explícito del usuario.
 - Cambios mínimos y enfocados. No reescribas el front ni migres a TypeScript masivo.
-- No metas Whisper, OnlyOffice/Collabora ni saques PrimeReact salvo pedido explícito.
+- No metas OnlyOffice/Collabora ni saques PrimeReact salvo pedido explícito.
+- Dictado: motor local con Whisper vía `whisper-service/` (Python, faster-whisper, solo `127.0.0.1:8001`); el front nunca lo llama directo, siempre por el backend `/voz/transcribir` (JWT). Chrome Web Speech solo con `VITE_VOICE_ENGINE=chrome` (dev/comparación), **sin respaldo automático** (el audio clínico no debe salir a Google). No Whisper en el navegador (`@xenova/transformers`). No loguear texto ni audio transcritos.
 - Prioridad de producto: dictado usable → Word del informe → consulta/historial → odontograma/auth → deps.
 - Hecho: página Agenda (`/dashboard/listar-agenda`, FullCalendar día/semana/mes, V24 menú). El catálogo Horarios sigue en tabla.
 - Hecho: "mis citas" — un usuario con rol médico/doctor/odontólogo (no SUPER/ADMIN) solo ve sus citas (`CurrentUserService.getEmpleadoRestringidoParaMedico`, filtrado en `CitaServiceImpl`); dashboard con flechas de día (sin calendario de mes).
 - Hecho: odontograma geométrico persistente (V26 `odontograma` + `odontograma_procedimiento`, API `/odontogramas`, versiones por historia clínica, historial por pieza, deshacer/rehacer; se usa en `consulta/Agregar.jsx`; la página `/dashboard/odontograma` queda en vista libre sin guardado).
-- Pendiente: médico en el Word de la consulta, Rol Menu agrupado por categoría y retirar menús de Configuración a secretaria/medico (migración nueva V27+), aviso de 403 en listas.
+- Hecho: dictado local con Whisper (`whisper-service/`, endpoints `/voz/transcribir` y `/voz/estado`, hook `useWhisperSpeech`, `VoiceDictationField` elige motor con `VITE_VOICE_ENGINE`). Hecho (HU043): cada dictado Whisper registra inicio/fin/duración/tiempo de proceso en `dictado_voz` (V27, `POST /voz/dictados`, sin audio ni texto; Chrome no se registra). Hecho (HU045): `GET /voz/metricas` y `/voz/metricas/exportar` (CSV), SUPER/ADMIN (ADMIN solo su empresa); pantalla `/dashboard/metricas-voz` con menú V28 en Administración. Ojo: V27 y V28 ya están usadas; las migraciones pendientes empiezan en V29.
+- Hecho en código (HU044): post-procesamiento léxico (`whisper-service/app/lexico.py` + `correcciones.txt`, vacío hasta medir), palabras de baja confianza (`dudosas` en `/voz/transcribir`, resaltadas en `VoiceDictationField`), comandos por voz del odontograma (`Odontograma/comandosVoz.js`, se aplican tras confirmar) y `evaluar_wer --comparar`. Falta: medir con dictados reales y llenar `correcciones.txt` con esos datos.
+- Pendiente: médico en el Word de la consulta, Rol Menu agrupado por categoría y retirar menús de Configuración a secretaria/medico (migración nueva V29+), aviso de 403 en listas.
 - Antes de tocar deps: no romper login, listar consulta ni `bootRun`.
 - Ignora `backend/bin/`; no versionar `.class`.
 ---
