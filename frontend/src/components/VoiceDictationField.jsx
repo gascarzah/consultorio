@@ -1,11 +1,11 @@
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useChromeSpeech } from "../hooks/useChromeSpeech";
 import { useWhisperSpeech } from "../hooks/useWhisperSpeech";
 import { VOICE_ENGINE } from "../config/voz";
-import { dudosasVigentes, ubicarPalabra } from "../utils/voz";
-import { registrarDictado } from "../utils/vozApi";
+import { dudosasVigentes, medirCorreccion, ubicarPalabra } from "../utils/voz";
+import { registrarCorreccionDictado, registrarDictado } from "../utils/vozApi";
 
 /** Motor de dictado fijo por configuración (VITE_VOICE_ENGINE): no cambia durante la sesión. */
 const useMotorVoz = VOICE_ENGINE === "chrome" ? useChromeSpeech : useWhisperSpeech;
@@ -55,7 +55,7 @@ export const VoiceTextArea = ({
   // Palabras de baja confianza (HU044): desaparecen al corregirlas en el texto.
   const dudosasPendientes = useMemo(
     () => (isActive || ocultarDudosas ? SIN_DUDOSAS : dudosasVigentes(value ?? "", dudosas)),
-    [isActive, ocultarDudosas, value, dudosas]
+    [isActive, ocultarDudosas, value, dudosas],
   );
 
   const seleccionarPalabra = (palabra) => {
@@ -100,13 +100,53 @@ export const VoiceTextArea = ({
   idCitaRef.current = idCita;
   const campoRef = useRef(id || name);
   campoRef.current = id || name;
+  const transcriptRef = useRef(transcript);
+  transcriptRef.current = transcript;
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
+  // Corrección manual (HU045): el texto dictado queda solo en memoria de este campo; al backend van
+  // únicamente la distancia de edición y la longitud final.
+  const correccionPendienteRef = useRef(null);
+
+  const medirCorreccionPendiente = useCallback(() => {
+    const pendiente = correccionPendienteRef.current;
+    if (!pendiente) return;
+    const medicion = medirCorreccion({
+      base: pendiente.base,
+      dictado: pendiente.dictado,
+      textoFinal: valueRef.current ?? "",
+    });
+    if (!medicion) return;
+    const clave = `${medicion.caracteresCorregidos}/${medicion.caracteresFinales}`;
+    if (clave === pendiente.enviado) return;
+    pendiente.enviado = clave;
+    pendiente.idDictado
+      .then((idDictado) => idDictado && registrarCorreccionDictado(idDictado, medicion))
+      .catch((e) => console.warn("No se pudo registrar la corrección del dictado:", e?.message));
+  }, []);
+
+  // Al desmontar (p. ej. al guardar la consulta y salir) se mide el texto que quedó.
+  useEffect(() => medirCorreccionPendiente, [medirCorreccionPendiente]);
+
   useEffect(() => {
     if (!ultimoDictado) return;
-    registrarDictado({
+    const idDictado = registrarDictado({
       ...ultimoDictado,
       campo: campoRef.current || null,
       idCita: idCitaRef.current || null,
-    }).catch((e) => console.warn("No se pudo registrar el dictado:", e?.message));
+    })
+      .then((r) => r?.idDictadoVoz ?? null)
+      .catch((e) => {
+        console.warn("No se pudo registrar el dictado:", e?.message);
+        return null;
+      });
+    correccionPendienteRef.current = {
+      idDictado,
+      base: (baseTextRef.current || "").trim(),
+      dictado: (transcriptRef.current || "").trim(),
+      enviado: null,
+    };
   }, [ultimoDictado]);
 
   // Errores del motor local (servicio caído, micrófono denegado, transcripción fallida).
@@ -122,11 +162,13 @@ export const VoiceTextArea = ({
       toast.error(
         VOICE_ENGINE === "chrome"
           ? VALIDATION_MESSAGES.ERROR.DICTADO_SOLO_CHROME
-          : VALIDATION_MESSAGES.ERROR.DICTADO_NO_SOPORTADO
+          : VALIDATION_MESSAGES.ERROR.DICTADO_NO_SOPORTADO,
       );
       return;
     }
     try {
+      medirCorreccionPendiente();
+      correccionPendienteRef.current = null;
       baseTextRef.current = value || "";
       resetTranscript();
       startedRef.current = false;
@@ -157,6 +199,7 @@ export const VoiceTextArea = ({
       setIsActive(false);
       startedRef.current = false;
       baseTextRef.current = "";
+      correccionPendienteRef.current = null; // el dictado se descartó: no hay corrección que medir
       if (typeof onChange === "function") onChange("");
     } catch (error) {
       console.error("Error al limpiar dictado:", error);
@@ -175,10 +218,7 @@ export const VoiceTextArea = ({
   return (
     <div className={className}>
       {label && (
-        <label
-          htmlFor={id || name}
-          className="block text-sm font-medium text-gray-700 mb-1"
-        >
+        <label htmlFor={id || name} className="block text-sm font-medium text-gray-700 mb-1">
           {label}
         </label>
       )}
@@ -222,7 +262,13 @@ export const VoiceTextArea = ({
               recording ? "text-red-500" : busy ? "text-amber-600" : "text-gray-400"
             }`}
           >
-            {recording ? "Dictando..." : processing ? "Transcribiendo..." : starting ? "Iniciando micrófono..." : "Dictado detenido"}
+            {recording
+              ? "Dictando..."
+              : processing
+                ? "Transcribiendo..."
+                : starting
+                  ? "Iniciando micrófono..."
+                  : "Dictado detenido"}
           </span>
         </div>
       )}
@@ -249,6 +295,7 @@ export const VoiceTextArea = ({
           rows={rows}
           value={value ?? ""}
           onChange={handleManualChange}
+          onBlur={medirCorreccionPendiente}
           disabled={disabled}
           placeholder={placeholder}
           className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent bg-gray-50"

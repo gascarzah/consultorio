@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 
-
 import { getCita } from "../../slices/citaSlice";
 import { CitaForm } from "../../components";
 
@@ -12,7 +11,6 @@ const EditarCita = () => {
   const dispatch = useDispatch();
   const { cita, loading } = useSelector((state) => state.cita);
   useEffect(() => {
-    
     if (id) {
       dispatch(getCita(id));
     } else {

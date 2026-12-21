@@ -22,15 +22,15 @@ public class Cita {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCita;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Cambié EAGER a LAZY para optimizar rendimiento
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "historia_clinica", nullable = true, foreignKey = @ForeignKey(name = "FK_cita_cliente"))
     private HistoriaClinica historiaClinica;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Cambié EAGER a LAZY para optimizar rendimiento
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_horario", nullable = true, foreignKey = @ForeignKey(name = "FK_cita_horario"))
     private Horario horario;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Cambié EAGER a LAZY para optimizar rendimiento
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_programacion_detalle", nullable = true, foreignKey = @ForeignKey(name = "FK_cita_programaciondet"))
     private ProgramacionDetalle programacionDetalle;
 
@@ -47,4 +47,8 @@ public class Cita {
     private String diagnostico;
 
     private Integer estado;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean activo = true;
 }

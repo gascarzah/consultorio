@@ -4,8 +4,11 @@ import { useDispatch } from "react-redux";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 
-
-import { modificarTipoEmpleado, registrarTipoEmpleado, resetState } from "../../slices/tipoEmpleadoSlice";
+import {
+  modificarTipoEmpleado,
+  registrarTipoEmpleado,
+  resetState,
+} from "../../slices/tipoEmpleadoSlice";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 
@@ -33,8 +36,10 @@ const TipoEmpleadoForm = ({ tipoEmpleado }) => {
           navigate("/dashboard/listar-tipo-empleado");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
-          
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
       dispatch(modificarTipoEmpleado(payload))
@@ -45,8 +50,10 @@ const TipoEmpleadoForm = ({ tipoEmpleado }) => {
           navigate("/dashboard/listar-tipo-empleado");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
-          
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
     setSubmitting(false);
@@ -54,7 +61,6 @@ const TipoEmpleadoForm = ({ tipoEmpleado }) => {
 
   return (
     <>
-
       <Formik
         initialValues={{
           idTipoEmpleado: tipoEmpleado?.idTipoEmpleado || "",
@@ -78,11 +84,7 @@ const TipoEmpleadoForm = ({ tipoEmpleado }) => {
                 className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                 name="nombre"
               />
-              <ErrorMessage
-                name="nombre"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
+              <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
             </div>
 
             <div className="my-3">

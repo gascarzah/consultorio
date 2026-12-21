@@ -24,21 +24,13 @@ public interface ICitaService extends ICRUD<CitaRequest, CitaResponse, Integer> 
 
     List<CitaResponse> listarCitas(Integer idProgramacionDetalle);
 
-    Integer eliminar(Integer idCita, Integer idHorario, Integer idProgramacionDetalle);
-
-    Integer updateAtencion(Integer idCita);
-
     List<CitaResponse> listaCitados(Integer idEmpresa);
 
     Page<CitaResponse> listaHistorialCitaCliente(String numeroDocumento, Pageable paging);
 
-    // List<CitaResponse> listaHistorialCitaCliente(Integer idCliente);
-
     List<Cita> listarNoAtendidos(Integer idProgramacionDetalle, Boolean noAtendidos);
 
     Cita modificarToEntity(Cita request);
-
-    List<Cita> listarPorFecha(String fecha);
 
     /** Citas entre dos fechas (yyyy-MM-dd, inclusive) limitadas a la empresa del usuario. */
     List<CitaResponse> listarPorRango(String desde, String hasta);

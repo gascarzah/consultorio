@@ -1,4 +1,4 @@
-import {ProgramacionDetalleForm} from "../../components";
+import { ProgramacionDetalleForm } from "../../components";
 
 const AgregarProgramacionDetalle = () => {
   return (

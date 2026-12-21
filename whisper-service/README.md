@@ -107,6 +107,31 @@ agregarlas, vuelva a medir con **otros** audios para no medir sobre los mismos d
 - **Arranca en CPU pese a tener GPU**: mire el log; si dice que no pudo usar la GPU, instale
   `requirements-gpu.txt` o actualice el driver NVIDIA.
 - **El navegador no pide micrófono**: el dictado requiere `localhost` o HTTPS.
-- **Producción con Docker**: este servicio no está en `docker-compose.prod.yml`; corre en el host
-  (necesita acceso a la GPU) y el backend lo alcanza con `VOZ_URL` (por ejemplo
-  `http://host.docker.internal:8001`).
+- **Producción con Docker**: ver la sección siguiente.
+
+## Docker
+
+`docker-compose.yml` y `docker-compose.prod.yml` incluyen un servicio `whisper` **opcional** (perfil
+`voz`), construido con el `Dockerfile` de esta carpeta (imagen CPU, `python:3.12-slim`). No publica
+puertos (`expose`, sin `ports`): solo el backend lo alcanza por la red interna en
+`http://whisper:8001`, que es el valor por defecto de `VOZ_URL` en ambos compose.
+
+```bash
+# Desarrollo
+docker compose --profile voz up -d --build
+# Producción
+docker compose -f docker-compose.prod.yml --env-file .env.prod --profile voz up -d --build
+```
+
+- Sin `--profile voz` el contenedor no se crea y el dictado responde 503; el resto funciona.
+- Modelo: `WHISPER_MODEL` (por defecto `small` en el compose, porque corre en CPU). Se descarga la
+  primera vez (requiere internet) y queda en el volumen `whisper_models` / `whisper_models_prod`
+  (`/models` dentro del contenedor). El healthcheck espera a que `/health` devuelva `"estado":"ok"`.
+- Clave: `VOZ_API_KEY` en el `.env` de la raíz / `.env.prod` se pasa al backend y al contenedor
+  (`WHISPER_API_KEY`).
+- Dentro del contenedor escucha en `0.0.0.0` porque está aislado en la red de Docker. **No** agregue
+  `ports:` a este servicio: el audio clínico no debe salir de la red interna.
+- La imagen no usa GPU. Para usar la GPU, corra el servicio en el host (`iniciar.bat`) y apunte el
+  backend con `VOZ_URL=http://host.docker.internal:8001` (en Linux, agregue al backend
+  `extra_hosts: ["host.docker.internal:host-gateway"]` y haga que el servicio escuche solo en la IP
+  del puente Docker, protegido por firewall y con `WHISPER_API_KEY`).

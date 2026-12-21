@@ -9,14 +9,13 @@ import { cambiarPassword, getUsuario } from "../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
 
 const cambiarPasswordSchema = Yup.object().shape({
-  passwordActual: Yup.string()
-    .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_ACTUAL),
+  passwordActual: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_ACTUAL),
   nuevaPassword: Yup.string()
     .min(6, VALIDATION_MESSAGES.FORMAT.PASSWORD_NUEVA_MIN)
-    .notOneOf([Yup.ref('passwordActual')], VALIDATION_MESSAGES.PASSWORD.NO_IGUAL_ACTUAL)
+    .notOneOf([Yup.ref("passwordActual")], VALIDATION_MESSAGES.PASSWORD.NO_IGUAL_ACTUAL)
     .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_NUEVA),
   confirmarPassword: Yup.string()
-    .oneOf([Yup.ref('nuevaPassword'), null], VALIDATION_MESSAGES.PASSWORD.DEBEN_COINCIDIR)
+    .oneOf([Yup.ref("nuevaPassword"), null], VALIDATION_MESSAGES.PASSWORD.DEBEN_COINCIDIR)
     .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_CONFIRMACION),
 });
 
@@ -49,9 +48,7 @@ function CambiarPasswordInner({ isSubmitting, navigate }) {
           className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
         />
         <ErrorMessage name="nuevaPassword" component="div" className="text-red-500 text-sm mt-1" />
-        <p className="text-gray-500 text-xs mt-1">
-          Mínimo 6 caracteres
-        </p>
+        <p className="text-gray-500 text-xs mt-1">Mínimo 6 caracteres</p>
       </div>
 
       <div>
@@ -65,13 +62,15 @@ function CambiarPasswordInner({ isSubmitting, navigate }) {
           placeholder="••••••••"
           className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
         />
-        <ErrorMessage name="confirmarPassword" component="div" className="text-red-500 text-sm mt-1" />
+        <ErrorMessage
+          name="confirmarPassword"
+          component="div"
+          className="text-red-500 text-sm mt-1"
+        />
       </div>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="text-blue-800 font-semibold text-sm mb-2">
-          Políticas de Seguridad:
-        </h3>
+        <h3 className="text-blue-800 font-semibold text-sm mb-2">Políticas de Seguridad:</h3>
         <ul className="text-blue-700 text-xs space-y-1">
           <li>• Mínimo 6 caracteres</li>
           <li>• No puede ser igual a la contraseña actual</li>
@@ -113,7 +112,7 @@ const CambiarPassword = () => {
           email,
           passwordActual: values.passwordActual,
           nuevaPassword: values.nuevaPassword,
-        })
+        }),
       ).unwrap();
       SweetCrud("Contraseña actualizada", SWEET_SUCESS);
       resetForm();
@@ -139,7 +138,11 @@ const CambiarPassword = () => {
           onSubmit={handleSubmit}
         >
           {(formikProps) => (
-            <CambiarPasswordInner {...formikProps} isSubmitting={isSubmitting} navigate={navigate} />
+            <CambiarPasswordInner
+              {...formikProps}
+              isSubmitting={isSubmitting}
+              navigate={navigate}
+            />
           )}
         </Formik>
       </div>

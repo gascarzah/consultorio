@@ -20,6 +20,5 @@ public interface IRolMenuService extends ICRUD<RolMenuRequest, RolMenuResponse ,
 
 
 	List<RolMenuResponse> listarRolPorMenus(Integer id);
-//    Page<RolResponse> listarPageable(Pageable pageable);
 
 }

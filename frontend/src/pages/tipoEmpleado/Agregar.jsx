@@ -1,4 +1,3 @@
-
 import TipoEmpleadoForm from "../../components/form/TipoEmpleadoForm";
 
 const AgregarTipoEmpleado = () => {

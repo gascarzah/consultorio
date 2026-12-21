@@ -13,9 +13,11 @@ import org.springframework.stereotype.Component;
 
 import com.gafahtec.consultorio.dto.Semana;
 import com.gafahtec.consultorio.dto.request.ProgramacionRequest;
+import com.gafahtec.consultorio.model.auth.Empresa;
 import com.gafahtec.consultorio.model.consultorio.Cita;
 import com.gafahtec.consultorio.model.consultorio.Programacion;
 import com.gafahtec.consultorio.model.consultorio.ProgramacionDetalle;
+import com.gafahtec.consultorio.repository.IEmpresaRepository;
 import com.gafahtec.consultorio.service.ICitaService;
 import com.gafahtec.consultorio.service.IProgramacionDetalleService;
 import com.gafahtec.consultorio.service.IProgramacionService;
@@ -35,6 +37,7 @@ public class Scheduler {
 	private final IProgramacionService iProgramacionService;
 	private final IProgramacionDetalleService iProgramacionDetalleService;
 	private final ICitaService iCitaService;
+	private final IEmpresaRepository iEmpresaRepository;
 
 	@Scheduled(cron = "${cron.expression}")
 	public void ejecutar() {
@@ -112,22 +115,26 @@ public class Scheduler {
 	}
 
 	/**
-	 * Asegura que existan las semanas del año actual.
-	 * Idempotente: si el rango ya existe, no lanza error.
+	 * Asegura que cada empresa activa tenga las semanas del año actual.
+	 * Incluye la empresa de sistema: en una instalación de una sola clínica es la que tiene las citas.
+	 * Idempotente: si el rango ya existe para esa empresa, no lanza error.
 	 */
 	public void registrarProgramacionAutomatica() {
 		int anioActual = Year.now().getValue();
 		List<Semana> rangoSemanal = GenerarProgramacionFechas.semanasDelAnio(anioActual);
 
-		for (Semana s : rangoSemanal) {
-			Date inicio = Date.from(s.getInicio().atStartOfDay(ZoneId.systemDefault()).toInstant());
-			Date fin = Date.from(s.getFin().atStartOfDay(ZoneId.systemDefault()).toInstant());
-			var request = ProgramacionRequest.builder()
-					.fechaInicial(inicio)
-					.fechaFinal(fin)
-					.numeroSemana(obtenerNumeroSemana(s.getInicio()))
-					.build();
-			iProgramacionService.registrarSiNoExiste(request);
+		for (Empresa empresa : iEmpresaRepository.findByActivoTrue()) {
+			for (Semana s : rangoSemanal) {
+				Date inicio = Date.from(s.getInicio().atStartOfDay(ZoneId.systemDefault()).toInstant());
+				Date fin = Date.from(s.getFin().atStartOfDay(ZoneId.systemDefault()).toInstant());
+				var request = ProgramacionRequest.builder()
+						.fechaInicial(inicio)
+						.fechaFinal(fin)
+						.numeroSemana(obtenerNumeroSemana(s.getInicio()))
+						.idEmpresa(empresa.getIdEmpresa())
+						.build();
+				iProgramacionService.registrarSiNoExiste(request);
+			}
 		}
 	}
 

@@ -7,18 +7,23 @@ function textParagraphs(Paragraph, TextRun, text) {
     (line) =>
       new Paragraph({
         children: [new TextRun(line.length ? line : " ")],
-      })
+      }),
   );
 }
 
 function fieldParagraph(Paragraph, TextRun, label, value) {
   return new Paragraph({
     spacing: { after: 80 },
-    children: [
-      new TextRun({ text: `${label}: `, bold: true }),
-      new TextRun(String(value || "—")),
-    ],
+    children: [new TextRun({ text: `${label}: `, bold: true }), new TextRun(String(value || "—"))],
   });
+}
+
+/** El backend manda el médico en cita.programacionDetalle.empleado (CitaResponse no tiene empleado). */
+export function nombreMedicoDeCita(cita) {
+  const empleado = cita?.programacionDetalle?.empleado || cita?.empleado;
+  return [empleado?.nombres, empleado?.apellidoPaterno, empleado?.apellidoMaterno]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**

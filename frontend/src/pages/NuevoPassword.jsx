@@ -33,9 +33,7 @@ const NuevoPassword = () => {
       toast.success(data.message || "Contraseña restablecida.");
       navigate("/");
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || "No se pudo restablecer la contraseña."
-      );
+      toast.error(err.response?.data?.message || "No se pudo restablecer la contraseña.");
     } finally {
       setLoading(false);
     }
@@ -46,15 +44,9 @@ const NuevoPassword = () => {
       <h1 className="text-sky-600 text-5xl font-black capitalize text-center">
         Restablece tu password
       </h1>
-      <form
-        className="my-10 bg-white shadow rounded p-10"
-        onSubmit={handleSubmit}
-      >
+      <form className="my-10 bg-white shadow rounded p-10" onSubmit={handleSubmit}>
         <div className="my-5">
-          <label
-            htmlFor="password"
-            className="uppercase text-gray-600 block font-bold"
-          >
+          <label htmlFor="password" className="uppercase text-gray-600 block font-bold">
             Password
           </label>
           <input
@@ -69,10 +61,7 @@ const NuevoPassword = () => {
           />
         </div>
         <div className="my-5">
-          <label
-            htmlFor="confirm"
-            className="uppercase text-gray-600 block font-bold"
-          >
+          <label htmlFor="confirm" className="uppercase text-gray-600 block font-bold">
             Confirmar password
           </label>
           <input
@@ -95,10 +84,7 @@ const NuevoPassword = () => {
         />
       </form>
 
-      <Link
-        to="/"
-        className="block text-center my-5 text-slate-500 uppercase text-sm"
-      >
+      <Link to="/" className="block text-center my-5 text-slate-500 uppercase text-sm">
         Inicia sesion
       </Link>
     </>

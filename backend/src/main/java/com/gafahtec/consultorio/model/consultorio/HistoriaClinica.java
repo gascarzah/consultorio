@@ -54,6 +54,6 @@ public class HistoriaClinica {
 
 	@JsonIgnore
 	@Builder.Default
-	@OneToMany(mappedBy = "historiaClinica", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY) // Cambié a LAZY
+	@OneToMany(mappedBy = "historiaClinica", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	private Set<Cita> citas = new HashSet<>();
 }

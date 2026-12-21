@@ -1,5 +1,8 @@
 package com.gafahtec.consultorio.config;
 
+import java.util.TimeZone;
+
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -43,6 +46,15 @@ public class ApplicationConfig {
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
+  }
+
+  /**
+   * Jackson usa UTC por defecto y los servicios formatean java.util.Date con la zona de la JVM:
+   * sin alinearlas, "2026-12-21" se guarda como el 20/12 en Lima.
+   */
+  @Bean
+  public Jackson2ObjectMapperBuilderCustomizer zonaHorariaJackson() {
+    return builder -> builder.timeZone(TimeZone.getDefault());
   }
 
 }

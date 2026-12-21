@@ -17,6 +17,7 @@ public class MenusPorRolResponse implements Serializable {
 	private String path;
 	private Integer idCategoria;
 	private String categoriaNombre;
+	private Integer categoriaOrden;
 	private Integer orden;
 	private Boolean activo;
 }

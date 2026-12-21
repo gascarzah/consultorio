@@ -1,11 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { Provider, useDispatch } from "react-redux";
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect } from "react";
 import store from "./store";
 import SetupInterceptors from "./config/SetupInterceptors";
 import { checkAuth } from "./slices/authSlice";
 import { ToastContainer, Bounce } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
 
 // Lazy loaded components
 const LoginLazy = lazy(() => import("./pages/Login"));
@@ -66,12 +66,12 @@ import EditarCategoriaMenu from "./pages/categoriaMenu/Editar";
 function NavigateFunctionComponent() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  
+
   useEffect(() => {
     dispatch(checkAuth());
     SetupInterceptors(navigate);
   }, [dispatch, navigate]);
-  
+
   return null;
 }
 
@@ -95,18 +95,18 @@ function App() {
           theme="light"
           transition={Bounce}
         />
-        <Suspense fallback={
-          <div className="flex items-center justify-center min-h-screen">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
-          </div>
-        }>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center min-h-screen">
+              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+            </div>
+          }
+        >
           <Routes>
             {/* Auth Routes */}
             <Route path="/" element={<AuthLayoutLazy />}>
               <Route index element={<LoginLazy />} />
-              {allowPublicRegister && (
-                <Route path="registrar" element={<RegistrarUsuarioLazy />} />
-              )}
+              {allowPublicRegister && <Route path="registrar" element={<RegistrarUsuarioLazy />} />}
               <Route path="olvide-password" element={<OlvidePasswordLazy />} />
               <Route path="olvide-password/:token" element={<NuevoPasswordLazy />} />
               <Route path="confirmar/:id" element={<ConfirmarCuentaLazy />} />
@@ -115,17 +115,23 @@ function App() {
             {/* Protected Routes */}
             <Route path="/dashboard" element={<RutaProtegidaLazy />}>
               <Route index element={<DashboardLazy />} />
-              
+
               {/* Cambio de Contraseña Route */}
               <Route path="cambiar-password" element={<CambiarPasswordLazy />} />
-              
+
               {/* Persistencia de Sesión Route */}
               <Route path="persistencia-sesion" element={<PersistenciaSesionLazy />} />
-              
+
               {/* Historia Clínica Routes */}
               <Route path="listar-historia-clinica" element={<ListarHistoriaClinica />} />
-              <Route path="listar-historia-clinica/agregar-historia-clinica" element={<AgregarHistoriaClinica />} />
-              <Route path="listar-historia-clinica/editar-historia-clinica/:numeroDocumento" element={<EditarHistoriaClinica />} />
+              <Route
+                path="listar-historia-clinica/agregar-historia-clinica"
+                element={<AgregarHistoriaClinica />}
+              />
+              <Route
+                path="listar-historia-clinica/editar-historia-clinica/:numeroDocumento"
+                element={<EditarHistoriaClinica />}
+              />
 
               {/* Empleado Routes */}
               <Route path="listar-empleado" element={<ListarEmpleadoLazy />} />
@@ -133,13 +139,25 @@ function App() {
               <Route path="listar-empleado/editar-empleado/:id" element={<EditarEmpleado />} />
               {/* Programación Routes */}
               <Route path="listar-programacion" element={<ListarProgramacionLazy />} />
-              <Route path="listar-programacion/agregar-programacion" element={<AgregarProgramacionLazy />} />
-              <Route path="listar-programacion/editar-programacion/:id" element={<EditarProgramacionLazy />} />
+              <Route
+                path="listar-programacion/agregar-programacion"
+                element={<AgregarProgramacionLazy />}
+              />
+              <Route
+                path="listar-programacion/editar-programacion/:id"
+                element={<EditarProgramacionLazy />}
+              />
 
               {/* Programación Detalle Routes */}
               <Route path="listar-programacion-detalle" element={<ListarProgramacionDetalle />} />
-              <Route path="listar-programacion-detalle/agregar-programacion-detalle" element={<AgregarProgramacionDetalle />} />
-              <Route path="listar-programacion-detalle/editar-programacion-detalle/:id" element={<EditarProgramacionDetalle />} />
+              <Route
+                path="listar-programacion-detalle/agregar-programacion-detalle"
+                element={<AgregarProgramacionDetalle />}
+              />
+              <Route
+                path="listar-programacion-detalle/editar-programacion-detalle/:id"
+                element={<EditarProgramacionDetalle />}
+              />
 
               {/* Horario Routes */}
               <Route path="listar-horario" element={<ListarHorarioLazy />} />
@@ -156,8 +174,14 @@ function App() {
 
               {/* Consulta Routes */}
               <Route path="listar-consulta" element={<ListarConsultaLazy />} />
-              <Route path="agregar-consulta" element={<Navigate to="/dashboard/listar-consulta" replace />} />
-              <Route path="agregar-consulta/:idCita/:numeroDocumento" element={<AgregarConsultaLazy />} />
+              <Route
+                path="agregar-consulta"
+                element={<Navigate to="/dashboard/listar-consulta" replace />}
+              />
+              <Route
+                path="agregar-consulta/:idCita/:numeroDocumento"
+                element={<AgregarConsultaLazy />}
+              />
 
               {/* Métricas del dictado por voz (HU045) */}
               <Route path="metricas-voz" element={<VozMetricasLazy />} />
@@ -172,9 +196,18 @@ function App() {
 
               {/* Tipo Empleado Routes */}
               <Route path="listar-tipo-empleado" element={<ListarTipoEmpleado />} />
-              <Route path="listar-tipoempleado" element={<Navigate to="/dashboard/listar-tipo-empleado" replace />} />
-              <Route path="listar-tipo-empleado/agregar-tipo-empleado" element={<AgregarTipoEmpleado />} />
-              <Route path="listar-tipo-empleado/editar-tipo-empleado/:id" element={<EditarTipoEmpleado />} />
+              <Route
+                path="listar-tipoempleado"
+                element={<Navigate to="/dashboard/listar-tipo-empleado" replace />}
+              />
+              <Route
+                path="listar-tipo-empleado/agregar-tipo-empleado"
+                element={<AgregarTipoEmpleado />}
+              />
+              <Route
+                path="listar-tipo-empleado/editar-tipo-empleado/:id"
+                element={<EditarTipoEmpleado />}
+              />
 
               {/* Empresa Routes */}
               <Route path="listar-empresa" element={<ListarEmpresa />} />
@@ -196,8 +229,14 @@ function App() {
 
               {/* Categoria Menu Routes */}
               <Route path="listar-categoria-menu" element={<ListarCategoriaMenu />} />
-              <Route path="listar-categoria-menu/agregar-categoria-menu" element={<AgregarCategoriaMenu />} />
-              <Route path="listar-categoria-menu/editar-categoria-menu/:id" element={<EditarCategoriaMenu />} />
+              <Route
+                path="listar-categoria-menu/agregar-categoria-menu"
+                element={<AgregarCategoriaMenu />}
+              />
+              <Route
+                path="listar-categoria-menu/editar-categoria-menu/:id"
+                element={<EditarCategoriaMenu />}
+              />
             </Route>
           </Routes>
         </Suspense>

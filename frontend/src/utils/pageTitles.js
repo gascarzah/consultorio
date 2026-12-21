@@ -12,7 +12,10 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/agregar-empleado"), title: "Agregar empleado" },
   { test: (p) => p.includes("/listar-empleado"), title: "Empleados" },
   { test: (p) => p.includes("/editar-programacion-detalle"), title: "Editar programación detalle" },
-  { test: (p) => p.includes("/agregar-programacion-detalle"), title: "Agregar programación detalle" },
+  {
+    test: (p) => p.includes("/agregar-programacion-detalle"),
+    title: "Agregar programación detalle",
+  },
   { test: (p) => p.includes("/listar-programacion-detalle"), title: "Programaciones detalle" },
   { test: (p) => p.includes("/editar-programacion"), title: "Editar programación" },
   { test: (p) => p.includes("/agregar-programacion"), title: "Agregar programación" },
@@ -25,7 +28,10 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/editar-cita"), title: "Editar cita" },
   { test: (p) => p.includes("/agregar-cita"), title: "Agregar cita" },
   { test: (p) => p.includes("/listar-cita"), title: "Citas" },
-  { test: (p) => p.includes("/listar-consulta/") || p.includes("/agregar-consulta"), title: "Consulta" },
+  {
+    test: (p) => p.includes("/listar-consulta/") || p.includes("/agregar-consulta"),
+    title: "Consulta",
+  },
   { test: (p) => p.includes("/listar-consulta"), title: "Consultas" },
   { test: (p) => p.includes("/editar-usuario"), title: "Editar usuario" },
   { test: (p) => p.includes("/agregar-usuario"), title: "Agregar usuario" },
@@ -45,7 +51,10 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/editar-categoria-menu"), title: "Editar categoría de menú" },
   { test: (p) => p.includes("/agregar-categoria-menu"), title: "Agregar categoría de menú" },
   { test: (p) => p.includes("/listar-categoria-menu"), title: "Categorías de menú" },
-  { test: (p) => p.includes("/rol-menu") || p.includes("/mantenimiento-rol-menu"), title: "Menús por rol" },
+  {
+    test: (p) => p.includes("/rol-menu") || p.includes("/mantenimiento-rol-menu"),
+    title: "Menús por rol",
+  },
   { test: (p) => p.includes("/odontograma"), title: "Odontograma" },
 ];
 

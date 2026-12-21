@@ -41,7 +41,6 @@ public interface IProgramacionRepository extends IGenericRepository<Programacion
             """)
     Page<Programacion> buscarProgramaciones(@Param("idEmpresa") Integer idEmpresa, @Param("search") String search, Pageable pageable);
 
-    // Ordenar por fechaInicial (ascendente)
     @Query("SELECT p FROM Programacion p WHERE p.activo = :activo ORDER BY p.fechaInicial, p.fechaFinal ")
     List<Programacion> findByActivoOrderByFechaInicial(@Param("activo") Boolean activo);
 

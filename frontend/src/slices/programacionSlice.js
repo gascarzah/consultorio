@@ -1,9 +1,9 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import clienteAxios from '../config/axios';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import clienteAxios from "../config/axios";
 
 const SUCCESS_CODE = 201;
-const SUCCESS_MESSAGE = 'Operación realizada correctamente';
-const ERROR_MESSAGE = 'Hubo un error en la operación';
+const SUCCESS_MESSAGE = "Operación realizada correctamente";
+const ERROR_MESSAGE = "Hubo un error en la operación";
 
 const initialState = {
   loading: false,
@@ -25,7 +25,7 @@ const handleFulfilled = (state, action, message) => {
   state.message = message;
   if (action.payload) {
     state.programaciones = action.payload.content ?? [];
-    if (action.payload.content === undefined && !('totalElements' in (action.payload || {}))) {
+    if (action.payload.content === undefined && !("totalElements" in (action.payload || {}))) {
       state.programacion = action.payload;
     }
     state.total = action.payload.totalElements ?? 0;
@@ -47,20 +47,20 @@ const handleRejected = (state, action) => {
 
 // Acciones asíncronas
 export const registrarProgramacion = createAsyncThunk(
-  'programacion',
+  "programacion",
   async (values, { rejectWithValue }) => {
     try {
       const { data } = await clienteAxios.post("/programaciones", values);
       return data;
     } catch (error) {
-      console.error('Error en registrar programacion:', error);
+      console.error("Error en registrar programacion:", error);
       return rejectWithValue(error.response?.data?.message || error.message);
     }
-  }
+  },
 );
 
 export const getProgramacionesPaginado = createAsyncThunk(
-  'getProgramacionesPaginado',
+  "getProgramacionesPaginado",
   async (values, { rejectWithValue }) => {
     try {
       const response = await clienteAxios.get(`/programaciones/${values.idEmpresa}/pageable`, {
@@ -77,11 +77,11 @@ export const getProgramacionesPaginado = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const getProgramacionActivo = createAsyncThunk(
-  'getProgramacionActivo',
+  "getProgramacionActivo",
   async (idEmpresa, { rejectWithValue }) => {
     try {
       const { data } = await clienteAxios.get(`/programaciones/activo`, {
@@ -89,14 +89,14 @@ export const getProgramacionActivo = createAsyncThunk(
       });
       return data;
     } catch (error) {
-      console.error('Error en getProgramacionActivo:', error);
+      console.error("Error en getProgramacionActivo:", error);
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const getProgramacion = createAsyncThunk(
-  'getProgramacion',
+  "getProgramacion",
   async (id, { rejectWithValue }) => {
     try {
       const { data } = await clienteAxios.get(`/programaciones/${id}`);
@@ -104,37 +104,37 @@ export const getProgramacion = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const modificarProgramacion = createAsyncThunk(
-  'modificarProgramacion',
+  "modificarProgramacion",
   async (values, { rejectWithValue }) => {
     try {
-      const { data } = await clienteAxios.put('/programaciones', values);
+      const { data } = await clienteAxios.put("/programaciones", values);
       return data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const eliminarProgramacion = createAsyncThunk(
-  'eliminarProgramacion',
+  "eliminarProgramacion",
   async (id, { rejectWithValue }) => {
     try {
       const { data } = await clienteAxios.delete(`/programaciones/${id}`);
       return data;
     } catch (error) {
-      console.error('Error en eliminarProgramacion:', error);
+      console.error("Error en eliminarProgramacion:", error);
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 // Slice
 const programacionSlice = createSlice({
-  name: 'programacion',
+  name: "programacion",
   initialState,
   reducers: { resetState: () => initialState },
   extraReducers: (builder) => {
@@ -143,28 +143,28 @@ const programacionSlice = createSlice({
         state.loading = true;
       })
       .addCase(registrarProgramacion.fulfilled, (state, { payload }) => {
-        handleFulfilled(state, { payload }, 'Se grabó correctamente');
+        handleFulfilled(state, { payload }, "Se grabó correctamente");
       })
       .addCase(registrarProgramacion.rejected, handleRejected)
       .addCase(getProgramacionesPaginado.fulfilled, (state, { payload }) => {
-        handleFulfilled(state, { payload }, 'Se encontró la programación');
+        handleFulfilled(state, { payload }, "Se encontró la programación");
       })
       .addCase(getProgramacionesPaginado.rejected, handleRejected)
       .addCase(getProgramacionActivo.fulfilled, (state, { payload }) => {
-        handleFulfilled(state, { payload }, 'Se encontró la programación activa');
+        handleFulfilled(state, { payload }, "Se encontró la programación activa");
       })
       .addCase(getProgramacionActivo.rejected, handleRejected)
       .addCase(getProgramacion.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = SUCCESS_CODE;
-        state.message = 'Se encontró la programación';
+        state.message = "Se encontró la programación";
         state.programacion = payload;
       })
       .addCase(getProgramacion.rejected, handleRejected)
       .addCase(modificarProgramacion.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = SUCCESS_CODE;
-        state.message = 'Se actualizó correctamente';
+        state.message = "Se actualizó correctamente";
         state.programacion = payload;
       })
       .addCase(modificarProgramacion.rejected, handleRejected)
@@ -172,7 +172,7 @@ const programacionSlice = createSlice({
         state.loading = true;
       })
       .addCase(eliminarProgramacion.fulfilled, (state) => {
-        handleFulfilled(state, {}, 'Se eliminó correctamente');
+        handleFulfilled(state, {}, "Se eliminó correctamente");
       })
       .addCase(eliminarProgramacion.rejected, handleRejected);
   },

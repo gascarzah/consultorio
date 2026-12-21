@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +59,7 @@ class DictadoVozServiceImplTest {
 		r.setFin(fin);
 		r.setDuracionAudioSeg(11.5);
 		r.setTiempoProcesoSeg(2.1);
+		r.setTiempoTotalSeg(2.8);
 		r.setCaracteres(120);
 		r.setConfianza(0.93);
 		return r;
@@ -84,6 +86,8 @@ class DictadoVozServiceImplTest {
 		assertEquals("dra@consultorio.test", guardado.getCreadoPor());
 		assertEquals(3, guardado.getEmpleado().getIdEmpleado());
 		assertEquals(120, guardado.getCaracteres());
+		assertEquals(2.8, guardado.getTiempoTotalSeg(), 0.001);
+		assertNull(guardado.getCaracteresCorregidos());
 		assertNull(guardado.getCita());
 		assertEquals(7, respuesta.idDictadoVoz());
 		assertEquals(12.0, respuesta.duracionSeg(), 0.001);
@@ -161,5 +165,83 @@ class DictadoVozServiceImplTest {
 		ArgumentCaptor<DictadoVoz> captor = ArgumentCaptor.forClass(DictadoVoz.class);
 		verify(repo).save(captor.capture());
 		assertEquals(cita, captor.getValue().getCita());
+	}
+
+	private DictadoVoz dictadoDe(String email) {
+		return DictadoVoz.builder().idDictadoVoz(7).creadoPor(email).motor("whisper").caracteres(100)
+				.fechaRegistro(LocalDateTime.now().minusMinutes(5)).build();
+	}
+
+	private void autenticadoComo(String email) {
+		Usuario usuario = new Usuario();
+		usuario.setEmail(email);
+		when(currentUser.getCurrentUsuario()).thenReturn(Optional.of(usuario));
+	}
+
+	@Test
+	void correccionDelMismoUsuarioSeGuarda() {
+		DictadoVoz dictado = dictadoDe("dra@consultorio.test");
+		when(repo.findById(7)).thenReturn(Optional.of(dictado));
+		autenticadoComo("DRA@consultorio.test");
+
+		service.registrarCorreccion(7, new DictadoVozRequest.Correccion(12, 95));
+
+		verify(repo).save(dictado);
+		assertEquals(12, dictado.getCaracteresCorregidos());
+		assertEquals(95, dictado.getCaracteresFinales());
+	}
+
+	@Test
+	void correccionSeSobrescribeConLaUltimaMedicion() {
+		DictadoVoz dictado = dictadoDe("dra@consultorio.test");
+		when(repo.findById(7)).thenReturn(Optional.of(dictado));
+		autenticadoComo("dra@consultorio.test");
+
+		service.registrarCorreccion(7, new DictadoVozRequest.Correccion(3, 100));
+		service.registrarCorreccion(7, new DictadoVozRequest.Correccion(0, 100));
+
+		assertEquals(0, dictado.getCaracteresCorregidos());
+	}
+
+	@Test
+	void otroUsuarioNoPuedeCorregirDictadoAjeno() {
+		when(repo.findById(7)).thenReturn(Optional.of(dictadoDe("dra@consultorio.test")));
+		autenticadoComo("otro@consultorio.test");
+
+		assertThrows(ResourceNotFoundException.class,
+				() -> service.registrarCorreccion(7, new DictadoVozRequest.Correccion(1, 100)));
+		verify(repo, never()).save(any());
+	}
+
+	@Test
+	void correccionSinUsuarioODictadoSinAutorDa404() {
+		when(repo.findById(7)).thenReturn(Optional.of(dictadoDe("dra@consultorio.test")));
+		assertThrows(ResourceNotFoundException.class,
+				() -> service.registrarCorreccion(7, new DictadoVozRequest.Correccion(1, 100)));
+
+		when(repo.findById(8)).thenReturn(Optional.of(dictadoDe(null)));
+		autenticadoComo("dra@consultorio.test");
+		assertThrows(ResourceNotFoundException.class,
+				() -> service.registrarCorreccion(8, new DictadoVozRequest.Correccion(1, 100)));
+
+		when(repo.findById(9)).thenReturn(Optional.empty());
+		assertThrows(ResourceNotFoundException.class,
+				() -> service.registrarCorreccion(9, new DictadoVozRequest.Correccion(1, 100)));
+		verify(repo, never()).save(any());
+	}
+
+	@Test
+	void correccionIncoherenteOAntiguaSeRechaza() {
+		DictadoVoz dictado = dictadoDe("dra@consultorio.test");
+		when(repo.findById(7)).thenReturn(Optional.of(dictado));
+		autenticadoComo("dra@consultorio.test");
+		// La distancia no puede superar la longitud del texto más largo (100 dictados, 40 finales).
+		assertThrows(IllegalArgumentException.class,
+				() -> service.registrarCorreccion(7, new DictadoVozRequest.Correccion(101, 40)));
+
+		dictado.setFechaRegistro(LocalDateTime.now().minusDays(2));
+		assertThrows(IllegalArgumentException.class,
+				() -> service.registrarCorreccion(7, new DictadoVozRequest.Correccion(1, 100)));
+		verify(repo, never()).save(any());
 	}
 }

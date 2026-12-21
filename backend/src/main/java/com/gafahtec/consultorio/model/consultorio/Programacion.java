@@ -38,6 +38,6 @@ public class Programacion {
 	private Integer numeroSemana;
 	@JsonIgnore
 	@Builder.Default
-	@OneToMany(mappedBy = "programacion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY) // Cambié a LAZY
+	@OneToMany(mappedBy = "programacion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	private Set<ProgramacionDetalle> programacionDetalles = new HashSet<>();
 }

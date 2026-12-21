@@ -17,8 +17,6 @@ public interface IEmpleadoRepository extends IGenericRepository<Empleado, Intege
 
 	Set<Empleado> findByEmpresa(Empresa empresa);
 
-	// @Query("SELECT emp FROM Usuario u join u.empleado emp join u.roles r where
-	// r.idRol = :idRol ")
 	@Query("SELECT emp FROM Empleado  emp  ")
 	List<Empleado> findByRol(@Param("idRol") Integer idRol);
 
@@ -113,10 +111,5 @@ public interface IEmpleadoRepository extends IGenericRepository<Empleado, Intege
 
 	@Query("SELECT e FROM Empleado e WHERE e.idEmpleado = :id AND COALESCE(e.activo, true) = true")
 	java.util.Optional<Empleado> findByIdActivo(@Param("id") Integer id);
-
-	// @Query("SELECT emp FROM Empleado emp ")
-	// @Query("SELECT emp FROM Empleado emp ")
-	// List<Empleado> findByTipoEmpleadoEmpresa(@Param("idEmpresa")Integer
-	// idEmpresa, @Param("descTipoEmpleado")String descTipoEmpleado);
 
 }

@@ -1,5 +1,7 @@
 package com.gafahtec.consultorio.model.auth;
 
+import java.time.LocalDateTime;
+
 import com.gafahtec.consultorio.enums.TokenType;
 
 import jakarta.persistence.Column;
@@ -38,6 +40,19 @@ public class Token {
   public boolean revoked;
 
   public boolean expired;
+
+  /** Datos de la sesión (HU004). Nulos en los tokens emitidos antes de V31. */
+  private LocalDateTime creadoEn;
+
+  private LocalDateTime ultimaActividad;
+
+  private LocalDateTime expiraEn;
+
+  @Column(length = 45)
+  private String ip;
+
+  @Column(length = 120)
+  private String dispositivo;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "id_usuario")

@@ -39,9 +39,7 @@ const Login = () => {
 
   return (
     <>
-      <h1 className="text-sky-600 text-center font-black text-6xl ">
-        Inicia Sesión
-      </h1>
+      <h1 className="text-sky-600 text-center font-black text-6xl ">Inicia Sesión</h1>
 
       <Formik
         initialValues={{
@@ -54,65 +52,50 @@ const Login = () => {
         validationSchema={loginSchema}
       >
         {() => (
-            <Form className={"my-10 bg-white shadow rounded p-10"}>
-
-              <div className="my-5">
-                <label
-                  htmlFor="email"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Email
-                </label>
-                <Field
-                  id="email"
-                  type="email"
-                  placeholder="Email"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name={"email"}
-                />
-                <ErrorMessage
-                  name="email"
-                  component="p"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
-              <div className="my-5">
-                <label
-                  htmlFor="password"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Password
-                </label>
-                <Field
-                  id="password"
-                  type="password"
-                  placeholder="Password"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name={"password"}
-                />
-                <ErrorMessage
-                  name="password"
-                  component="p"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
-
-              <input
-                type="submit"
-                value="Iniciar Sesión"
-                className="bg-sky-700 mb-5 w-full rounded py-3 text-white font-bold
-                uppercase hover:cursor-pointer hover:bg-sky-800 transition-colors"
+          <Form className={"my-10 bg-white shadow rounded p-10"}>
+            <div className="my-5">
+              <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
+                Email
+              </label>
+              <Field
+                id="email"
+                type="email"
+                placeholder="Email"
+                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+                name={"email"}
               />
+              <ErrorMessage name="email" component="p" className="text-red-500 text-sm mt-1" />
+            </div>
+            <div className="my-5">
+              <label htmlFor="password" className="uppercase text-gray-600 block font-bold">
+                Password
+              </label>
+              <Field
+                id="password"
+                type="password"
+                placeholder="Password"
+                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+                name={"password"}
+              />
+              <ErrorMessage name="password" component="p" className="text-red-500 text-sm mt-1" />
+            </div>
 
-              <nav className="lg:flex lg:justify-between">
-                <Link
-                  to="/olvide-password"
-                  className="block text-center my-5 text-slate-500 uppercase text-sm"
-                >
-                  Olvidé mi password
-                </Link>
-              </nav>
-            </Form>
+            <input
+              type="submit"
+              value="Iniciar Sesión"
+              className="bg-sky-700 mb-5 w-full rounded py-3 text-white font-bold
+                uppercase hover:cursor-pointer hover:bg-sky-800 transition-colors"
+            />
+
+            <nav className="lg:flex lg:justify-between">
+              <Link
+                to="/olvide-password"
+                className="block text-center my-5 text-slate-500 uppercase text-sm"
+              >
+                Olvidé mi password
+              </Link>
+            </nav>
+          </Form>
         )}
       </Formik>
     </>

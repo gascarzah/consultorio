@@ -28,4 +28,6 @@ public interface IEmpresaRepository extends IGenericRepository<Empresa, Integer>
 	Page<Empresa> findByActivoTrueAndEsSistemaFalse(Pageable pageable);
 	List<Empresa> findByActivoTrueAndEsSistemaFalse();
 
+	List<Empresa> findByActivoTrue();
+
 }

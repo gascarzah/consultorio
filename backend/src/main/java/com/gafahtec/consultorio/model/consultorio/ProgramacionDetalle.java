@@ -40,12 +40,12 @@ public class ProgramacionDetalle {
     @JoinColumn(name = "empleado_id")
     private Empleado empleado;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Cambié a LAZY
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_programacion", nullable = false, foreignKey = @ForeignKey(name = "FK_programacion"))
     private Programacion programacion;
 
     @JsonIgnore
     @Builder.Default
-    @OneToMany(mappedBy = "programacionDetalle", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY) // Cambié a LAZY
+    @OneToMany(mappedBy = "programacionDetalle", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Cita> citas = new HashSet<>();
 }

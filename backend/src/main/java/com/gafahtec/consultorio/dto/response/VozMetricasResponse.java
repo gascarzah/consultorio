@@ -3,7 +3,11 @@ package com.gafahtec.consultorio.dto.response;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Métricas de uso del dictado por voz en un período (HU045). Los promedios ignoran valores vacíos. */
+/**
+ * Métricas de uso del dictado por voz en un período (HU045). Los promedios ignoran valores vacíos.
+ * {@code tasaCorreccion} = suma de caracteres corregidos / suma de caracteres dictados, solo sobre
+ * los dictados con corrección medida; null si ninguno la tiene.
+ */
 public record VozMetricasResponse(
 		LocalDate desde,
 		LocalDate hasta,
@@ -15,8 +19,11 @@ public record VozMetricasResponse(
 			long dictados,
 			double duracionAudioTotalSeg,
 			Double tiempoProcesoMedioSeg,
+			Double tiempoTotalMedioSeg,
 			Double confianzaMedia,
-			long caracteresTotal) {
+			long caracteresTotal,
+			long dictadosConCorreccion,
+			Double tasaCorreccion) {
 	}
 
 	public record PorProfesional(
@@ -27,8 +34,10 @@ public record VozMetricasResponse(
 			double duracionAudioTotalSeg,
 			Double duracionAudioMediaSeg,
 			Double tiempoProcesoMedioSeg,
+			Double tiempoTotalMedioSeg,
 			Double confianzaMedia,
-			long caracteresTotal) {
+			long caracteresTotal,
+			Double tasaCorreccion) {
 	}
 
 	public record PorDia(

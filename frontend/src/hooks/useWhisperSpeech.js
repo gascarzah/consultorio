@@ -57,6 +57,9 @@ export function useWhisperSpeech(language = "es-PE") {
       if (!montadoRef.current || sesion.epoch !== epochRef.current) return;
       if (!esFinal && sesion.finalizando) return; // el resultado final ya viene en camino
       const texto = String(data?.texto || "").trim();
+      // Punta a punta (HU045): de "Detener" a tener el texto final (subida + backend + Whisper + respuesta).
+      const tiempoTotalSeg =
+        esFinal && sesion.fin ? Math.max(0, Date.now() - sesion.fin) / 1000 : null;
       setTranscript(texto);
       if (esFinal) setDudosas(texto && Array.isArray(data?.dudosas) ? data.dudosas : []);
       if (esFinal && texto) {
@@ -68,6 +71,7 @@ export function useWhisperSpeech(language = "es-PE") {
           fin: new Date(sesion.fin ?? Date.now()).toISOString(),
           duracionAudioSeg: data?.duracionAudio ?? null,
           tiempoProcesoSeg: data?.tiempoProceso ?? null,
+          tiempoTotalSeg,
           caracteres: texto.length,
           confianza: data?.confianza ?? null,
         });
@@ -75,7 +79,9 @@ export function useWhisperSpeech(language = "es-PE") {
     } catch (e) {
       if (esFinal) {
         if (montadoRef.current && sesion.epoch === epochRef.current) {
-          setError(nuevoError(mensajeErrorVoz(e, VALIDATION_MESSAGES.ERROR.ERROR_TRANSCRIBIR_DICTADO)));
+          setError(
+            nuevoError(mensajeErrorVoz(e, VALIDATION_MESSAGES.ERROR.ERROR_TRANSCRIBIR_DICTADO)),
+          );
         }
       } else {
         console.warn("Dictado parcial no disponible:", e?.message);
@@ -96,7 +102,7 @@ export function useWhisperSpeech(language = "es-PE") {
         if (montadoRef.current) setProcessing(false);
       }
     },
-    [transcribirSesion]
+    [transcribirSesion],
   );
 
   const detener = useCallback(
@@ -114,7 +120,7 @@ export function useWhisperSpeech(language = "es-PE") {
         finalizar(sesion);
       }
     },
-    [finalizar]
+    [finalizar],
   );
 
   const stopListening = useCallback(() => {
@@ -154,8 +160,8 @@ export function useWhisperSpeech(language = "es-PE") {
             nuevoError(
               estado?.habilitado === false
                 ? VALIDATION_MESSAGES.ERROR.SERVICIO_VOZ_DESHABILITADO
-                : VALIDATION_MESSAGES.ERROR.SERVICIO_VOZ_NO_DISPONIBLE
-            )
+                : VALIDATION_MESSAGES.ERROR.SERVICIO_VOZ_NO_DISPONIBLE,
+            ),
           );
           return;
         }
@@ -170,8 +176,8 @@ export function useWhisperSpeech(language = "es-PE") {
             nuevoError(
               e?.name === "NotAllowedError"
                 ? VALIDATION_MESSAGES.ERROR.MICROFONO_DENEGADO
-                : VALIDATION_MESSAGES.ERROR.MICROFONO_NO_DISPONIBLE
-            )
+                : VALIDATION_MESSAGES.ERROR.MICROFONO_NO_DISPONIBLE,
+            ),
           );
           return;
         }
@@ -225,13 +231,14 @@ export function useWhisperSpeech(language = "es-PE") {
         sesion.maxTimer = setTimeout(() => detener(sesion), VOICE_MAX_SECONDS * 1000);
       } catch (e) {
         console.error("Error al iniciar el dictado:", e);
-        if (montadoRef.current) setError(nuevoError(VALIDATION_MESSAGES.ERROR.ERROR_INICIAR_DICTADO));
+        if (montadoRef.current)
+          setError(nuevoError(VALIDATION_MESSAGES.ERROR.ERROR_INICIAR_DICTADO));
       } finally {
         stream?.getTracks().forEach((pista) => pista.stop());
         if (montadoRef.current) setStarting(false);
       }
     },
-    [detener, finalizar, transcribirSesion]
+    [detener, finalizar, transcribirSesion],
   );
 
   useEffect(() => {

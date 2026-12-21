@@ -26,7 +26,15 @@ const nombreCompleto = (p) =>
 
 /** Primer apellido y primer nombre ("sanchez yelyna"), para columnas angostas. */
 const nombreCorto = (p) =>
-  [p?.apellidoPaterno, String(p?.nombres ?? "").trim().split(/\s+/)[0]].filter(Boolean).join(" ").trim();
+  [
+    p?.apellidoPaterno,
+    String(p?.nombres ?? "")
+      .trim()
+      .split(/\s+/)[0],
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
 /** "08:30 - 09:00" -> { inicio: "08:30", fin: "09:00" } */
 const parseBloque = (descripcion) => {
@@ -129,7 +137,7 @@ const Agenda = () => {
           if (numero === peticion.current) setCargando(false);
         });
     },
-    [dispatch]
+    [dispatch],
   );
 
   const eventosFiltrados = useMemo(
@@ -137,14 +145,16 @@ const Agenda = () => {
       medicoFiltro
         ? eventos.filter((e) => e.extendedProps.numeroDocumentoMedico === medicoFiltro)
         : eventos,
-    [eventos, medicoFiltro]
+    [eventos, medicoFiltro],
   );
 
   // Opciones del filtro: médicos de la empresa + los que aparecen en las citas.
   const opcionesMedico = useMemo(() => {
     const mapa = new Map();
     if (esMedico) mapa.set(user.numeroDocumento, user.nombreCompleto);
-    Object.entries(medicosDeCitas).forEach(([documento, etiqueta]) => mapa.set(documento, etiqueta));
+    Object.entries(medicosDeCitas).forEach(([documento, etiqueta]) =>
+      mapa.set(documento, etiqueta),
+    );
     medicos.forEach((m) => {
       const etiqueta = `${[m.apellidoPaterno, m.apellidoMaterno].filter(Boolean).join(" ")}, ${m.nombres}`;
       mapa.set(m.numeroDocumento, etiqueta);
@@ -175,7 +185,7 @@ const Agenda = () => {
       return;
     }
     navigate(
-      `/dashboard/listar-cita/agregar-cita?fecha=${fecha}&hora=${hora}&medico=${encodeURIComponent(medicoParaAgendar)}`
+      `/dashboard/listar-cita/agregar-cita?fecha=${fecha}&hora=${hora}&medico=${encodeURIComponent(medicoParaAgendar)}`,
     );
   };
 
@@ -211,10 +221,12 @@ const Agenda = () => {
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-3 text-xs text-gray-600">
             <span className="flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#0284c7" }} /> Programada
+              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#0284c7" }} />{" "}
+              Programada
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#16a34a" }} /> Atendida
+              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#16a34a" }} />{" "}
+              Atendida
             </span>
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">

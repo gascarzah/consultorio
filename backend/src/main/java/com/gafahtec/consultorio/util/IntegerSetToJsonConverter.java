@@ -19,7 +19,7 @@ public class IntegerSetToJsonConverter implements AttributeConverter<Set<Integer
     @Override
     public String convertToDatabaseColumn(Set<Integer> attribute) {
         try {
-            return mapper.writeValueAsString(attribute);  // Esto genera un array JSON
+            return mapper.writeValueAsString(attribute);
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Error serializing Set<Integer>", e);
         }

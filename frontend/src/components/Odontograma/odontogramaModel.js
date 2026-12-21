@@ -203,7 +203,7 @@ export function odontogramaReducer(state, action) {
           const r = aplicarProcedimiento(acc.datos, a);
           return { datos: r.datos, events: [...acc.events, ...r.events] };
         },
-        { datos: state.datos, events: [] }
+        { datos: state.datos, events: [] },
       );
       return registrar(state, resultado);
     }

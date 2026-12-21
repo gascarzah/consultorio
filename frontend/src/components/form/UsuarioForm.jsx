@@ -12,7 +12,9 @@ import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../uti
 
 const buildUsuarioSchema = (isSuper) =>
   Yup.object().shape({
-    email: Yup.string().email(VALIDATION_MESSAGES.FORMAT.EMAIL_INVALID).required(VALIDATION_MESSAGES.REQUIRED.EMAIL),
+    email: Yup.string()
+      .email(VALIDATION_MESSAGES.FORMAT.EMAIL_INVALID)
+      .required(VALIDATION_MESSAGES.REQUIRED.EMAIL),
     idEmpresa: isSuper
       ? Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA)
       : Yup.string().nullable(),
@@ -57,7 +59,9 @@ const UsuarioForm = ({ usuario }) => {
   }, [dispatch, user?.idEmpresa, isSuper]);
 
   const handleOnSubmit = (values) => {
-    const idEmpresaToSend = isSuper ? Number(values.idEmpresa) : Number(user?.idEmpresa || values.idEmpresa);
+    const idEmpresaToSend = isSuper
+      ? Number(values.idEmpresa)
+      : Number(user?.idEmpresa || values.idEmpresa);
     if (!idEmpresaToSend) {
       SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, VALIDATION_MESSAGES.ERROR.EMPRESA_NO_DETERMINADA);
       return;
@@ -79,7 +83,10 @@ const UsuarioForm = ({ usuario }) => {
       })
       .catch((error_) => {
         const message = typeof error_ === "string" ? error_ : error_?.message;
-        SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+        SweetCrud(
+          VALIDATION_MESSAGES.ERROR.TITULO,
+          message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+        );
       });
   };
 
@@ -87,9 +94,11 @@ const UsuarioForm = ({ usuario }) => {
     <Formik
       initialValues={{
         email: String(usuario?.email ?? ""),
-        idEmpresa: String(usuario?.empleado?.empresa?.idEmpresa ?? (isSuper ? "" : user?.idEmpresa ?? "")),
+        idEmpresa: String(
+          usuario?.empleado?.empresa?.idEmpresa ?? (isSuper ? "" : (user?.idEmpresa ?? "")),
+        ),
         idRol: String(usuario?.idRol ?? usuario?.roles?.[0]?.idRol ?? ""),
-        idEmpleado: String(usuario?.idEmpleado ?? usuario?.empleado?.idEmpleado ?? "")
+        idEmpleado: String(usuario?.idEmpleado ?? usuario?.empleado?.idEmpleado ?? ""),
       }}
       validationSchema={buildUsuarioSchema(isSuper)}
       onSubmit={handleOnSubmit}
@@ -98,10 +107,7 @@ const UsuarioForm = ({ usuario }) => {
       {({ setFieldValue }) => (
         <Form className="my-10 bg-white shadow rounded p-10">
           <div className="my-3">
-            <label
-              htmlFor="email"
-              className="uppercase text-gray-600 block font-bold"
-            >
+            <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
               Email
             </label>
             <Field
@@ -110,19 +116,12 @@ const UsuarioForm = ({ usuario }) => {
               className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
               placeholder="correo@dominio.com"
             />
-            <ErrorMessage
-              name="email"
-              component="div"
-              className="text-red-500 text-sm mt-1"
-            />
+            <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
           </div>
 
           {isSuper && (
             <div className="my-3">
-              <label
-                htmlFor="idEmpresa"
-                className="uppercase text-gray-600 block font-bold"
-              >
+              <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
                 Empresa
               </label>
               <Field
@@ -154,10 +153,7 @@ const UsuarioForm = ({ usuario }) => {
           )}
 
           <div className="my-3">
-            <label
-              htmlFor="idEmpleado"
-              className="uppercase text-gray-600 block font-bold"
-            >
+            <label htmlFor="idEmpleado" className="uppercase text-gray-600 block font-bold">
               Empleado
             </label>
             <Field
@@ -167,10 +163,7 @@ const UsuarioForm = ({ usuario }) => {
             >
               <option value="">Selecciona un Empleado</option>
               {(Array.isArray(empleados) ? empleados : []).map((empleado) => (
-                <option
-                  key={empleado.idEmpleado}
-                  value={empleado.idEmpleado}
-                >
+                <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
                   {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
                   {empleado.tipoEmpleadoNombre || empleado.tipoEmpleado?.nombre
                     ? ` (${empleado.tipoEmpleadoNombre || empleado.tipoEmpleado?.nombre})`
@@ -178,11 +171,7 @@ const UsuarioForm = ({ usuario }) => {
                 </option>
               ))}
             </Field>
-            <ErrorMessage
-              name="idEmpleado"
-              component="div"
-              className="text-red-500 text-sm mt-1"
-            />
+            <ErrorMessage name="idEmpleado" component="div" className="text-red-500 text-sm mt-1" />
           </div>
 
           <div className="my-5">
@@ -201,11 +190,7 @@ const UsuarioForm = ({ usuario }) => {
                 </option>
               ))}
             </Field>
-            <ErrorMessage
-              name="idRol"
-              component="div"
-              className="text-red-500 text-sm mt-1"
-            />
+            <ErrorMessage name="idRol" component="div" className="text-red-500 text-sm mt-1" />
           </div>
 
           <div>

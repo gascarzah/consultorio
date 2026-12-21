@@ -48,14 +48,12 @@ public class RolMenuServiceImpl  implements IRolMenuService {
 				.toList();
 
 
-		// **1. Eliminar los menús que ya no están en la nueva lista**
 		listaActual.forEach(rolMenu -> {
 			if (!nuevosIdsMenu.contains(rolMenu.getMenu().getIdMenu())) {
 				iRolMenuRepository.delete(rolMenu);
 			}
 		});
 
-		// **2. Insertar solo los nuevos menús que no existen**
 		nuevosIdsMenu.forEach(idMenu -> {
 			if (!idsMenusActuales.contains(idMenu)) {
 				iRolMenuRepository.save(RolMenu.builder()
@@ -152,6 +150,7 @@ public class RolMenuServiceImpl  implements IRolMenuService {
 							.path(menu.getPath())
 							.idCategoria(menu.getCategoria() != null ? menu.getCategoria().getIdCategoria() : null)
 							.categoriaNombre(menu.getCategoria() != null ? menu.getCategoria().getNombre() : null)
+							.categoriaOrden(menu.getCategoria() != null ? menu.getCategoria().getOrden() : null)
 							.orden(menu.getOrden())
 							.activo(true)
 							.build())
@@ -175,13 +174,13 @@ public class RolMenuServiceImpl  implements IRolMenuService {
 							.path(menu.getPath())
 							.idCategoria(menu.getCategoria() != null ? menu.getCategoria().getIdCategoria() : null)
 							.categoriaNombre(menu.getCategoria() != null ? menu.getCategoria().getNombre() : null)
+							.categoriaOrden(menu.getCategoria() != null ? menu.getCategoria().getOrden() : null)
 							.orden(menu.getOrden())
 							.activo(rolMenu != null)
 							.build();
 				})
 				.toList();
 
-		// Loguea el resultado para comprobar que todo está funcionando correctamente
 		log.info("lista ===> {}", filteredMenus);
 
 		return filteredMenus;

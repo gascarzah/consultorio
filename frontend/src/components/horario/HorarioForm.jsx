@@ -3,15 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import {
-  modificarHorario,
-  registrarHorario,
-  resetState,
-} from "../../slices/horarioSlice";
+import { modificarHorario, registrarHorario, resetState } from "../../slices/horarioSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
 import { LISTAR_HORARIO, SweetCrud, SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
-
 
 const horarioSchema = Yup.object().shape({
   descripcion: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.DESCRIPCION_HORARIO),
@@ -48,29 +43,32 @@ export const HorarioForm = ({ horario }) => {
       dispatch(registrarHorario(payload))
         .unwrap()
         .then(() => {
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS)
-          dispatch(resetState())
+          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
+          dispatch(resetState());
           navigate(LISTAR_HORARIO);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR);
-          
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR,
+          );
         });
     } else {
       dispatch(modificarHorario(payload))
         .unwrap()
         .then(() => {
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS)
-          dispatch(resetState())
+          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
+          dispatch(resetState());
           navigate(LISTAR_HORARIO);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR);
-          
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR,
+          );
         });
     }
   };
-
 
   return (
     <>
@@ -78,7 +76,7 @@ export const HorarioForm = ({ horario }) => {
         initialValues={{
           idHorario: horario?.idHorario,
           descripcion: horario?.descripcion || "",
-          idEmpresa: String(horario?.idEmpresa ?? (isSuper ? "" : user?.idEmpresa ?? "")),
+          idEmpresa: String(horario?.idEmpresa ?? (isSuper ? "" : (user?.idEmpresa ?? ""))),
         }}
         enableReinitialize={true}
         onSubmit={(values, { resetForm }) => {
@@ -97,10 +95,7 @@ export const HorarioForm = ({ horario }) => {
             <Form className=" my-10 bg-white shadow rounded p-10 flex flex-col w-2/5   ">
               {isSuper && (
                 <div className="my-3">
-                  <label
-                    htmlFor="idEmpresa"
-                    className="uppercase text-gray-600 block font-bold"
-                  >
+                  <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
                     Empresa
                   </label>
                   <Field
@@ -124,10 +119,7 @@ export const HorarioForm = ({ horario }) => {
                 </div>
               )}
               <div className="my-3">
-                <label
-                  htmlFor="descripcion"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="descripcion" className="uppercase text-gray-600 block font-bold">
                   Descripcion
                 </label>
                 <Field
@@ -156,7 +148,6 @@ export const HorarioForm = ({ horario }) => {
           );
         }}
       </Formik>
-      
     </>
   );
 };

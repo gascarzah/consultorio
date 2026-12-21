@@ -67,9 +67,17 @@ public class DictadoVoz {
 
 	private Double tiempoProcesoSeg;
 
+	/** Desde que se detiene la grabación hasta que el texto final llega al campo (medido en el navegador). */
+	private Double tiempoTotalSeg;
+
 	private Integer caracteres;
 
 	private Double confianza;
+
+	/** Distancia de edición entre el texto dictado y el que dejó el usuario; null = sin medir. */
+	private Integer caracteresCorregidos;
+
+	private Integer caracteresFinales;
 
 	@Column(nullable = false)
 	private LocalDateTime fechaRegistro;

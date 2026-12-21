@@ -26,9 +26,7 @@ export function parseHorario(descripcion) {
   if (!matches.length) return null;
   const start = Number(matches[0][1]) * 60 + Number(matches[0][2]);
   if (Number.isNaN(start)) return null;
-  let end = matches[1]
-    ? Number(matches[1][1]) * 60 + Number(matches[1][2])
-    : start + 30;
+  let end = matches[1] ? Number(matches[1][1]) * 60 + Number(matches[1][2]) : start + 30;
   if (Number.isNaN(end) || end <= start) end = start + 30;
   return { start, end };
 }
@@ -102,27 +100,40 @@ export const AgendaTimeline = ({ listado = [], fecha }) => {
       </p>
 
       {medicos.length > 1 && (
-        <div className="mb-2 ml-14 grid gap-2" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
+        <div
+          className="mb-2 ml-14 grid gap-2"
+          style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}
+        >
           {medicos.map((medico, i) => (
             <div key={medico} className="truncate text-xs font-medium text-gray-700" title={medico}>
-              <span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: COLORES[i % COLORES.length] }} />
+              <span
+                className="mr-1 inline-block h-2 w-2 rounded-full"
+                style={{ background: COLORES[i % COLORES.length] }}
+              />
               {medico}
             </div>
           ))}
         </div>
       )}
 
-      <div className="relative overflow-auto rounded-lg border border-gray-200" style={{ maxHeight: 520 }}>
+      <div
+        className="relative overflow-auto rounded-lg border border-gray-200"
+        style={{ maxHeight: 520 }}
+      >
         <div className="relative" style={{ height: alto }}>
           {marcas.map((m) => {
             const top = ((m - inicio) / 30) * SLOT_PX;
             const horaEnPunto = m % 60 === 0;
             return (
               <div key={m} className="absolute left-0 right-0" style={{ top }}>
-                <span className={`absolute left-0 w-14 -translate-y-1/2 pl-2 text-[11px] ${horaEnPunto ? "font-medium text-gray-700" : "text-gray-400"}`}>
+                <span
+                  className={`absolute left-0 w-14 -translate-y-1/2 pl-2 text-[11px] ${horaEnPunto ? "font-medium text-gray-700" : "text-gray-400"}`}
+                >
                   {horaEnPunto ? hhmm(m) : ""}
                 </span>
-                <div className={`ml-14 border-t ${horaEnPunto ? "border-gray-200" : "border-gray-100"}`} />
+                <div
+                  className={`ml-14 border-t ${horaEnPunto ? "border-gray-200" : "border-gray-100"}`}
+                />
               </div>
             );
           })}
@@ -175,7 +186,10 @@ export const AgendaTimeline = ({ listado = [], fecha }) => {
           })}
 
           {mostrarAhora && (
-            <div className="pointer-events-none absolute left-12 right-0 z-10" style={{ top: topAhora }}>
+            <div
+              className="pointer-events-none absolute left-12 right-0 z-10"
+              style={{ top: topAhora }}
+            >
               <div className="relative border-t-2 border-red-500">
                 <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500" />
               </div>

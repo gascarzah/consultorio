@@ -69,7 +69,8 @@ export const VALIDATION_MESSAGES = {
     ERROR_OBTENER_EMPLEADOS: "Error al obtener la lista de empleados",
     ERROR_OBTENER_HORARIOS: "Error al obtener los horarios",
     ERROR_OBTENER_USUARIO: "Error al obtener datos del usuario",
-    ERROR_CAMBIAR_PASSWORD: "Error al cambiar la contraseña. Verifique que la contraseña actual sea correcta",
+    ERROR_CAMBIAR_PASSWORD:
+      "Error al cambiar la contraseña. Verifique que la contraseña actual sea correcta",
     ERROR_ACTUALIZAR_CONFIG: "Error al actualizar la configuración",
     ERROR_REFRESCAR_SESION: "Error al refrescar la sesión",
     ERROR_TERMINAR_SESION: "Error al terminar la sesión",
@@ -81,10 +82,12 @@ export const VALIDATION_MESSAGES = {
     ERROR_DETENER_DICTADO: "Error al detener el dictado",
     ERROR_LIMPIAR_DICTADO: "Error al limpiar el texto",
     DICTADO_SOLO_CHROME: "Use Chrome para dictado por voz",
-    DICTADO_NO_SOPORTADO: "Este navegador no puede grabar audio. Se necesita micrófono y conexión segura (HTTPS o localhost)",
+    DICTADO_NO_SOPORTADO:
+      "Este navegador no puede grabar audio. Se necesita micrófono y conexión segura (HTTPS o localhost)",
     MICROFONO_DENEGADO: "Permita el acceso al micrófono en el navegador para dictar",
     MICROFONO_NO_DISPONIBLE: "No se encontró un micrófono disponible",
-    SERVICIO_VOZ_NO_DISPONIBLE: "El servicio de voz no está disponible. Inicie whisper-service o escriba el texto manualmente",
+    SERVICIO_VOZ_NO_DISPONIBLE:
+      "El servicio de voz no está disponible. Inicie whisper-service o escriba el texto manualmente",
     SERVICIO_VOZ_DESHABILITADO: "El dictado por voz local está deshabilitado en el servidor",
     ERROR_TRANSCRIBIR_DICTADO: "No se pudo transcribir el dictado",
     SELECCIONAR_DIENTE: "Por favor seleccione un diente primero",
@@ -95,7 +98,8 @@ export const VALIDATION_MESSAGES = {
     NO_SE_PUDO_PROCESAR: "No se pudo procesar",
     NO_SE_PUDO_CARGAR: "No se pudo cargar los datos",
     NO_SE_PUDO_BUSCAR: "No se pudo buscar la historia clínica",
-    EMPRESA_NO_DETERMINADA: "No se pudo determinar la empresa del usuario. Vuelva a iniciar sesión.",
+    EMPRESA_NO_DETERMINADA:
+      "No se pudo determinar la empresa del usuario. Vuelva a iniciar sesión.",
     EMPRESA_USUARIO: "No se pudo obtener la empresa del usuario",
     ID_NO_ENCONTRADO: "No se pudo obtener el identificador del registro",
     ID_CITA: "No se pudo obtener el ID de la cita",
@@ -105,7 +109,8 @@ export const VALIDATION_MESSAGES = {
     CLIENTE_LISTA: "Debe seleccionar un cliente de la lista",
     DOCUMENTO_BUSCAR: "Ingrese un número de documento para buscar",
     HISTORIA_NO_ENCONTRADA: "No se encontró historia clínica con ese documento",
-    CONSULTA_DATOS_FALTANTES: "Faltan datos de la cita o del paciente. Vuelva a abrir desde la lista de consultas.",
+    CONSULTA_DATOS_FALTANTES:
+      "Faltan datos de la cita o del paciente. Vuelva a abrir desde la lista de consultas.",
     CONSULTA_HC_PARCIAL: "Consulta guardada, pero no se pudo actualizar la historia clínica",
   },
 

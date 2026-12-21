@@ -70,7 +70,10 @@ const VozMetricas = () => {
       <div className="mb-6 p-6 rounded-xl border shadow-sm">
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label htmlFor="metricas-desde" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="metricas-desde"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Desde
             </label>
             <input
@@ -83,7 +86,10 @@ const VozMetricas = () => {
             />
           </div>
           <div>
-            <label htmlFor="metricas-hasta" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="metricas-hasta"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Hasta
             </label>
             <input
@@ -115,19 +121,30 @@ const VozMetricas = () => {
           </div>
         </div>
         <p className="text-xs text-gray-400 mt-3">
-          Solo dictados transcritos con el motor local (Whisper). No se guarda audio ni texto dictado.
+          Solo dictados transcritos con el motor local (Whisper). No se guarda audio ni texto
+          dictado.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <Indicador titulo="Dictados" valor={resumen?.dictados ?? 0} />
         <Indicador titulo="Audio dictado" valor={minutos(resumen?.duracionAudioTotalSeg)} />
         <Indicador
           titulo="Tiempo de transcripción"
           valor={segundos(resumen?.tiempoProcesoMedioSeg)}
-          detalle="promedio por dictado"
+          detalle="promedio por dictado (solo Whisper)"
+        />
+        <Indicador
+          titulo="Tiempo total"
+          valor={segundos(resumen?.tiempoTotalMedioSeg)}
+          detalle="promedio desde detener hasta ver el texto"
         />
         <Indicador titulo="Confianza media" valor={porcentaje(resumen?.confianzaMedia)} />
+        <Indicador
+          titulo="Corrección manual"
+          valor={porcentaje(resumen?.tasaCorreccion)}
+          detalle={`caracteres editados / dictados, en ${resumen?.dictadosConCorreccion ?? 0} dictados medidos`}
+        />
       </div>
 
       <h3 className="text-base font-semibold text-gray-700 mb-2">Por profesional</h3>
@@ -144,8 +161,10 @@ const VozMetricas = () => {
         <Column header="Audio total" body={(r) => minutos(r.duracionAudioTotalSeg)} />
         <Column header="Audio medio" body={(r) => segundos(r.duracionAudioMediaSeg)} />
         <Column header="Transcripción media" body={(r) => segundos(r.tiempoProcesoMedioSeg)} />
+        <Column header="Tiempo total medio" body={(r) => segundos(r.tiempoTotalMedioSeg)} />
         <Column header="Confianza" body={(r) => porcentaje(r.confianzaMedia)} />
         <Column field="caracteresTotal" header="Caracteres" />
+        <Column header="Corrección" body={(r) => porcentaje(r.tasaCorreccion)} />
       </DataTable>
 
       <h3 className="text-base font-semibold text-gray-700 mb-2">Por día</h3>

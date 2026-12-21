@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -20,7 +19,8 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       LEFT JOIN c.historiaClinica h
-      WHERE (pd.activo IS NULL OR pd.activo = true)
+      WHERE (c.activo IS NULL OR c.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
       """)
@@ -31,7 +31,8 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       LEFT JOIN c.historiaClinica h
-      WHERE (pd.activo IS NULL OR pd.activo = true)
+      WHERE (c.activo IS NULL OR c.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
       AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
@@ -44,7 +45,8 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       LEFT JOIN c.historiaClinica h
-      WHERE (pd.activo IS NULL OR pd.activo = true)
+      WHERE (c.activo IS NULL OR c.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
       AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
@@ -59,6 +61,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN pd.empleado e
       LEFT JOIN c.historiaClinica h
       WHERE c.idCita = :id
+      AND (c.activo IS NULL OR c.activo = true)
       AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
@@ -71,6 +74,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN pd.empleado e
       LEFT JOIN c.historiaClinica h
       WHERE c.idCita = :id
+      AND (c.activo IS NULL OR c.activo = true)
       AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
@@ -78,7 +82,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       """)
   java.util.Optional<Cita> findByIdActivaPorEmpresa(@Param("id") Integer id, @Param("idEmpresa") Integer idEmpresa);
 
-  @Query("Select c from Cita c join c.programacionDetalle pro where pro.idProgramacionDetalle = :idProgramacionDetalle and pro.activo = true order by c.idCita ")
+  @Query("Select c from Cita c join c.programacionDetalle pro where pro.idProgramacionDetalle = :idProgramacionDetalle and (c.activo IS NULL OR c.activo = true) and pro.activo = true order by c.idCita ")
   List<Cita> findByProgramacionDetalleOrderByCita(@Param("idProgramacionDetalle") Integer idProgramacionDetalle);
 
   /**
@@ -90,6 +94,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
             join pd.empleado e
       where COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
         and (pd.strFecha = :strFecha or pd.fecha = :fechaDia)
+             and (c.activo IS NULL OR c.activo = true)
              and (pd.activo IS NULL OR pd.activo = true)
              and (e.activo IS NULL OR e.activo = true)
              order by c.idCita
@@ -97,7 +102,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
   List<Cita> listaCitadosPorEmpresa(@Param("idEmpresa") Integer idEmpresa, @Param("strFecha") String strFecha,
       @Param("fechaDia") LocalDate fechaDia);
 
-  @Query("Select c from Cita c join c.historiaClinica cl where  cl.numeroDocumento = :numeroDocumento and c.atendido = true and cl.activo = true")
+  @Query("Select c from Cita c join c.historiaClinica cl where cl.numeroDocumento = :numeroDocumento and c.atendido = true and (c.activo IS NULL OR c.activo = true) and cl.activo = true")
   Page<Cita> listaHistorialCitaCliente(String numeroDocumento, Pageable pageable);
 
   @Query("""
@@ -107,6 +112,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN pd.empleado e
       WHERE cl.numeroDocumento = :numeroDocumento
         AND c.atendido = true
+        AND (c.activo IS NULL OR c.activo = true)
         AND cl.activo = true
         AND (pd.activo IS NULL OR pd.activo = true)
         AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa, cl.empresa.idEmpresa) = :idEmpresa
@@ -116,32 +122,20 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       @Param("idEmpresa") Integer idEmpresa,
       Pageable pageable);
 
-  @Query("Select count(c) from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and pd.activo = true")
+  @Query("Select count(c) from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and (c.activo IS NULL OR c.activo = true) and pd.activo = true")
   Integer getTotalCitas(@Param("idProgramacionDetalle") Integer idProgramacionDetalle);
 
-  @Query("Select c from Cita c join c.programacionDetalle pd where  pd.idProgramacionDetalle = :idProgramacionDetalle and c.atendido = :atendido and pd.activo = true")
+  @Query("Select c from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and c.atendido = :atendido and (c.activo IS NULL OR c.activo = true) and pd.activo = true")
   List<Cita> getNoAtendidos(Integer idProgramacionDetalle, Boolean atendido);
-  ////////////////////////////
-
-  @Modifying
-  @Query(value = "UPDATE Cita List id_cliente = null where id_cita = :idCita and id_horario = :idHorario and id_programacion_detalle = :idProgramacionDetalle ", nativeQuery = true)
-  Integer eliminar(@Param("idCita") Integer idCita, @Param("idHorario") Integer idHorario,
-      @Param("idProgramacionDetalle") Integer idProgramacionDetalle);
-
-  @Modifying
-  @Query(value = "UPDATE Cita List atendido = 1 where id_cita = :idCita ", nativeQuery = true)
-  Integer updateAtencion(@Param("idCita") Integer idCita);
 
   @Query("Select c from Cita c ")
-  // @Query("Select c from Cita c join c.cliente cl where cl.idCliente =
-  // :idCliente" )
   List<Cita> listaHistorialCitaCliente(@Param("idCliente") Integer idCliente);
 
   List<Cita> findByAtendido(Boolean atendido);
 
   // Citas de una fecha. Un día inactivo solo se oculta si es futuro (borrado a propósito):
   // el cron desactiva los días pasados y el dashboard debe poder verlos al retroceder.
-  @Query("Select c from Cita c join c.programacionDetalle pd where pd.fecha = :date and (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)")
+  @Query("Select c from Cita c join c.programacionDetalle pd where pd.fecha = :date and (c.activo IS NULL OR c.activo = true) and (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)")
   List<Cita> listarPacientesHoy(LocalDate date);
 
   @Query("""
@@ -149,6 +143,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       WHERE pd.fecha = :date
+        AND (c.activo IS NULL OR c.activo = true)
         AND (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
         AND (e.activo IS NULL OR e.activo = true)
         AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
@@ -164,6 +159,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       WHERE pd.fecha BETWEEN :desde AND :hasta
+        AND (c.activo IS NULL OR c.activo = true)
         AND (e.activo IS NULL OR e.activo = true)
       ORDER BY pd.fecha, c.idCita
       """)
@@ -174,6 +170,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       JOIN c.programacionDetalle pd
       JOIN pd.empleado e
       WHERE pd.fecha BETWEEN :desde AND :hasta
+        AND (c.activo IS NULL OR c.activo = true)
         AND (e.activo IS NULL OR e.activo = true)
         AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
       ORDER BY pd.fecha, c.idCita
@@ -195,6 +192,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
           LOWER(h.celular) LIKE LOWER(CONCAT('%', :search, '%')) OR
           LOWER(h.email) LIKE LOWER(CONCAT('%', :search, '%'))
       )
+      AND (c.activo IS NULL OR c.activo = true)
       AND h.activo = true
       AND pd.activo = true
       """)
@@ -214,6 +212,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
           LOWER(h.celular) LIKE LOWER(CONCAT('%', :search, '%')) OR
           LOWER(h.email) LIKE LOWER(CONCAT('%', :search, '%'))
       )
+      AND (c.activo IS NULL OR c.activo = true)
       AND (h.activo IS NULL OR h.activo = true)
       AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)
@@ -236,6 +235,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
           LOWER(h.celular) LIKE LOWER(CONCAT('%', :search, '%')) OR
           LOWER(h.email) LIKE LOWER(CONCAT('%', :search, '%'))
       )
+      AND (c.activo IS NULL OR c.activo = true)
       AND (h.activo IS NULL OR h.activo = true)
       AND (pd.activo IS NULL OR pd.activo = true)
       AND (e.activo IS NULL OR e.activo = true)

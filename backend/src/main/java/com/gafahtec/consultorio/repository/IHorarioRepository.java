@@ -48,6 +48,7 @@ public interface IHorarioRepository extends IGenericRepository<Horario,Integer>{
                                 SELECT c.horario.idHorario 
                                 FROM Cita c 
                                 WHERE c.horario IS NOT NULL
+                                AND (c.activo IS NULL OR c.activo = true)
                                 AND c.programacionDetalle.idProgramacionDetalle = :idProgramacionDetalle
     )
     AND h.idEmpresa = :idEmpresa

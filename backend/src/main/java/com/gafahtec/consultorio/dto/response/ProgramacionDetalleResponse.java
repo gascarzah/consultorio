@@ -28,13 +28,6 @@ import lombok.ToString;
 public class ProgramacionDetalleResponse implements Serializable {
 
     
-//    
-//    private Set<ProgramacionDetalle> programacionDetalles;
-//    
-//    private  Set< Boolean> listaDias;
-    
-    
-    ///////////////////////////////////
     private Integer idProgramacionDetalle;
 
     private LocalDate fecha;

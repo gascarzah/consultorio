@@ -151,8 +151,6 @@ public class OdontogramaServiceImpl implements IOdontogramaService {
 				.toList();
 	}
 
-	// ---------------------------------------------------------------------
-
 	private HistoriaClinica cargarHistoria(Integer idHistoriaClinica) {
 		var historia = historiaClinicaRepository.findById(idHistoriaClinica)
 				.filter(HistoriaClinica::getActivo)

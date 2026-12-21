@@ -30,11 +30,28 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-postgres}
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      # Dictado: servicio "whisper" (perfil opcional "voz"). Sin él, /voz/transcribir responde 503.
+      VOZ_URL: ${VOZ_URL:-http://whisper:8001}
+      VOZ_API_KEY: ${VOZ_API_KEY:-}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+
+  # Opcional: docker compose --profile voz up. Sin "ports": solo lo alcanza el backend por la red interna.
+  whisper:
+    build:
+      context: ./whisper-service
+    container_name: consultorio-whisper
+    profiles: ["voz"]
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_API_KEY: ${VOZ_API_KEY:-}
+    expose:
+      - "8001"
+    volumes:
+      - whisper_models:/models
 
   frontend:
     build:
@@ -50,3 +67,4 @@ services:
 
 volumes:
   postgres_data:
+  whisper_models:

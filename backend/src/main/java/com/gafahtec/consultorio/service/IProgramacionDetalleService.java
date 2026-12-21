@@ -37,7 +37,6 @@ public interface IProgramacionDetalleService {
 	List<ProgramacionDetalle> getProgramacionDetalleActivo(Boolean estado);
 
 	public ProgramacionDetalle modificarEntity(ProgramacionDetalle programacionDetalle);
-	//////////////////////////////////////////////
 
 	List<ProgramacionDetalleResponse> verificaProgramacion(Integer idMedico, String fechaInicial, String fechaFinal);
 

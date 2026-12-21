@@ -77,8 +77,11 @@ public class VozMetricasServiceImpl implements IVozMetricasService {
 				dictados.size(),
 				suma(dictados, DictadoVoz::getDuracionAudioSeg),
 				media(dictados, DictadoVoz::getTiempoProcesoSeg),
+				media(dictados, DictadoVoz::getTiempoTotalSeg),
 				media(dictados, DictadoVoz::getConfianza),
-				sumaEntera(dictados));
+				sumaEntera(dictados),
+				conCorreccion(dictados).count(),
+				tasaCorreccion(dictados));
 
 		Map<Integer, List<DictadoVoz>> porEmpleado = dictados.stream()
 				.collect(Collectors.groupingBy(d -> d.getEmpleado() == null ? -1 : d.getEmpleado().getIdEmpleado()));
@@ -93,8 +96,10 @@ public class VozMetricasServiceImpl implements IVozMetricasService {
 					suma(lista, DictadoVoz::getDuracionAudioSeg),
 					media(lista, DictadoVoz::getDuracionAudioSeg),
 					media(lista, DictadoVoz::getTiempoProcesoSeg),
+					media(lista, DictadoVoz::getTiempoTotalSeg),
 					media(lista, DictadoVoz::getConfianza),
-					sumaEntera(lista)));
+					sumaEntera(lista),
+					tasaCorreccion(lista)));
 		});
 		profesionales.sort(Comparator.comparingLong(PorProfesional::dictados).reversed()
 				.thenComparing(PorProfesional::profesional));
@@ -113,7 +118,8 @@ public class VozMetricasServiceImpl implements IVozMetricasService {
 	static byte[] aCsv(VozMetricasResponse r) {
 		StringBuilder sb = new StringBuilder("\uFEFF");
 		sb.append("Profesional;Especialidad;Dictados;Audio total (s);Audio medio (s);")
-				.append("Tiempo de proceso medio (s);Confianza media;Caracteres\r\n");
+				.append("Tiempo de proceso medio (s);Tiempo total medio (s);Confianza media;Caracteres;")
+				.append("Tasa de correccion\r\n");
 		for (PorProfesional p : r.porProfesional()) {
 			sb.append(celda(p.profesional())).append(';')
 					.append(celda(p.especialidad())).append(';')
@@ -121,15 +127,19 @@ public class VozMetricasServiceImpl implements IVozMetricasService {
 					.append(num(p.duracionAudioTotalSeg())).append(';')
 					.append(num(p.duracionAudioMediaSeg())).append(';')
 					.append(num(p.tiempoProcesoMedioSeg())).append(';')
+					.append(num(p.tiempoTotalMedioSeg())).append(';')
 					.append(num(p.confianzaMedia())).append(';')
-					.append(p.caracteresTotal()).append("\r\n");
+					.append(p.caracteresTotal()).append(';')
+					.append(num(p.tasaCorreccion())).append("\r\n");
 		}
 		Resumen t = r.resumen();
 		sb.append("TOTAL;;").append(t.dictados()).append(';')
 				.append(num(t.duracionAudioTotalSeg())).append(";;")
 				.append(num(t.tiempoProcesoMedioSeg())).append(';')
+				.append(num(t.tiempoTotalMedioSeg())).append(';')
 				.append(num(t.confianzaMedia())).append(';')
-				.append(t.caracteresTotal()).append("\r\n");
+				.append(t.caracteresTotal()).append(';')
+				.append(num(t.tasaCorreccion())).append("\r\n");
 		return sb.toString().getBytes(StandardCharsets.UTF_8);
 	}
 
@@ -146,6 +156,22 @@ public class VozMetricasServiceImpl implements IVozMetricasService {
 
 	private static long sumaEntera(List<DictadoVoz> lista) {
 		return lista.stream().map(DictadoVoz::getCaracteres).filter(v -> v != null).mapToLong(Integer::longValue).sum();
+	}
+
+	/** Dictados con corrección medida y caracteres conocidos (denominador de la tasa). */
+	private static Stream<DictadoVoz> conCorreccion(List<DictadoVoz> lista) {
+		return lista.stream().filter(d -> d.getCaracteresCorregidos() != null
+				&& d.getCaracteres() != null && d.getCaracteres() > 0);
+	}
+
+	private static Double tasaCorreccion(List<DictadoVoz> lista) {
+		long corregidos = 0;
+		long dictados = 0;
+		for (DictadoVoz d : conCorreccion(lista).toList()) {
+			corregidos += d.getCaracteresCorregidos();
+			dictados += d.getCaracteres();
+		}
+		return dictados == 0 ? null : redondear((double) corregidos / dictados);
 	}
 
 	private static Double media(List<DictadoVoz> lista, Function<DictadoVoz, Double> f) {

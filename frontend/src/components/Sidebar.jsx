@@ -41,8 +41,8 @@ export const Sidebar = ({ isOpen, onToggle }) => {
   const categoryOrder = {
     "Gestión Principal": 1,
     "Gestión Médica": 2,
-    "Administración": 3,
-    "Configuración": 4
+    Administración: 3,
+    Configuración: 4,
   };
 
   const orderedMenus = [...rolMenusGen].sort((a, b) => {
@@ -79,7 +79,8 @@ export const Sidebar = ({ isOpen, onToggle }) => {
   });
 
   const groupedMenus = orderedMenus.reduce((acc, item) => {
-    const category = item.menu?.categoriaNombre || item.menu?.categoria?.nombre || "Gestión Principal";
+    const category =
+      item.menu?.categoriaNombre || item.menu?.categoria?.nombre || "Gestión Principal";
     if (!acc[category]) {
       acc[category] = [];
     }
@@ -88,10 +89,12 @@ export const Sidebar = ({ isOpen, onToggle }) => {
   }, {});
 
   return (
-    <aside className={`bg-white border-r border-gray-200 h-screen ${isOpen ? 'w-64' : 'w-20'} transition-all duration-300 ease-in-out fixed left-0 top-0 z-50`}>
+    <aside
+      className={`bg-white border-r border-gray-200 h-screen ${isOpen ? "w-64" : "w-20"} transition-all duration-300 ease-in-out fixed left-0 top-0 z-50`}
+    >
       <div className="p-4 flex justify-between items-center border-b border-gray-200">
-        <h2 className={`font-bold text-xl text-sky-800 ${!isOpen && 'hidden'}`}>Consultorio</h2>
-        <button 
+        <h2 className={`font-bold text-xl text-sky-800 ${!isOpen && "hidden"}`}>Consultorio</h2>
+        <button
           type="button"
           onClick={onToggle}
           className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
@@ -99,12 +102,34 @@ export const Sidebar = ({ isOpen, onToggle }) => {
           aria-label={isOpen ? "Contraer menú lateral" : "Expandir menú lateral"}
         >
           {isOpen ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7m0 0l7-7m-7 7h18" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M11 19l-7-7m0 0l7-7m-7 7h18"
+              />
             </svg>
           ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M13 5l7 7-7 7M5 5l7 7-7 7"
+              />
             </svg>
           )}
         </button>

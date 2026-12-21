@@ -5,11 +5,7 @@ export const PageContainer = ({ title, children, actionButton }) => {
     <div className="flex flex-col w-full space-y-4">
       {showHeader && (
         <div className="flex justify-between items-center gap-4">
-          {title ? (
-            <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-          ) : (
-            <span />
-          )}
+          {title ? <h2 className="text-xl font-semibold text-gray-900">{title}</h2> : <span />}
           {actionButton}
         </div>
       )}

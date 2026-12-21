@@ -162,7 +162,13 @@ function Tooth({
       </g>
 
       {/* Símbolos de pieza completa (no interceptan el puntero) */}
-      <g pointerEvents="none" fill="none" stroke={colorPieza || "none"} strokeWidth="2.6" strokeLinecap="round">
+      <g
+        pointerEvents="none"
+        fill="none"
+        stroke={colorPieza || "none"}
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      >
         {pieza?.id === "crown" && <circle cx={cx} cy={cy} r={S / 2 + 3} />}
         {pieza?.id === "root_canal" && <line x1={cx} y1={y - 2} x2={cx} y2={y + S + 2} />}
         {pieza?.id === "missing" && <line x1={x - 2} y1={cy} x2={x + S + 2} y2={cy} />}
@@ -179,7 +185,16 @@ function Tooth({
 
       {selected && (
         <g pointerEvents="none">
-          <rect x={x - 3} y={y - 3} width={S + 6} height={S + 6} rx="4" fill="none" stroke="#16a34a" strokeWidth="2" />
+          <rect
+            x={x - 3}
+            y={y - 3}
+            width={S + 6}
+            height={S + 6}
+            rx="4"
+            fill="none"
+            stroke="#16a34a"
+            strokeWidth="2"
+          />
         </g>
       )}
 
@@ -302,12 +317,13 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
       const proc = PROC_BY_ID[tool];
       if (!proc) return;
       if (proc.scope === "surface" && !surface) {
-        if (!silencioso) toast.error(VALIDATION_MESSAGES.ERROR.SELECCIONAR_SUPERFICIE, { toastId: "odo-sup" });
+        if (!silencioso)
+          toast.error(VALIDATION_MESSAGES.ERROR.SELECCIONAR_SUPERFICIE, { toastId: "odo-sup" });
         return;
       }
       dispatchOdo({ type: "apply", tooth, surface, procId: proc.id, estado });
     },
-    [soloLectura, tool, estado]
+    [soloLectura, tool, estado],
   );
 
   const aplicarDictado = (acciones) => {
@@ -315,7 +331,9 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
     dispatchOdo({ type: "applyMany", acciones });
     const ultima = acciones[acciones.length - 1];
     setSel({ tooth: ultima.tooth, surface: ultima.surface });
-    toast.success(`${acciones.length} cambio(s) aplicados por voz. Revise el gráfico antes de guardar.`);
+    toast.success(
+      `${acciones.length} cambio(s) aplicados por voz. Revise el gráfico antes de guardar.`,
+    );
   };
 
   const onSurfaceDown = (e, tooth, surface) => {
@@ -327,7 +345,12 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
 
   const onSurfaceEnter = (e, tooth, surface) => {
     setHover({ tooth, surface });
-    if (painting.current && e.buttons === 1 && tool && (tool === "borrar" || PROC_BY_ID[tool]?.scope === "surface")) {
+    if (
+      painting.current &&
+      e.buttons === 1 &&
+      tool &&
+      (tool === "borrar" || PROC_BY_ID[tool]?.scope === "surface")
+    ) {
       aplicar(tooth, surface, { silencioso: true });
     }
   };
@@ -418,14 +441,16 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
           idCita: idCita || null,
           observaciones: observaciones.trim() || null,
           datos: state.datos,
-          eventos: state.eventos.map(({ pieza, superficie, procedimiento, estado: est, accion }) => ({
-            pieza,
-            superficie,
-            procedimiento,
-            estado: est,
-            accion,
-          })),
-        })
+          eventos: state.eventos.map(
+            ({ pieza, superficie, procedimiento, estado: est, accion }) => ({
+              pieza,
+              superficie,
+              procedimiento,
+              estado: est,
+              accion,
+            }),
+          ),
+        }),
       ).unwrap();
       toast.success(`${VALIDATION_MESSAGES.SUCCESS.ODONTOGRAMA_GUARDADO} (versión ${res.version})`);
       setObservaciones("");
@@ -457,7 +482,9 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
     if (!viewing) return;
     dispatchOdo({ type: "loadEditable", datos: viewing.datos || {} });
     setViewing(null);
-    toast.info(`Edite a partir de la versión ${viewing.version} y guarde para crear una versión nueva`);
+    toast.info(
+      `Edite a partir de la versión ${viewing.version} y guarde para crear una versión nueva`,
+    );
   };
 
   // ---- Datos derivados para el panel ----
@@ -507,7 +534,8 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
         <section className="odo-chart-panel">
           {!persistente && (
             <p className="odo-banner is-info">
-              Vista libre: los cambios no se guardan. Para guardar el odontograma ábralo desde una consulta.
+              Vista libre: los cambios no se guardan. Para guardar el odontograma ábralo desde una
+              consulta.
             </p>
           )}
           {viewing && (
@@ -539,7 +567,10 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
                 title={`${p.name} (${p.code}) — ${p.scope === "tooth" ? "pieza completa" : "por superficie"}`}
                 onClick={() => setTool(tool === p.id ? null : p.id)}
               >
-                <span className="odo-tool-swatch" style={{ background: ESTADO_COLOR[p.fixed || estado] }} />
+                <span
+                  className="odo-tool-swatch"
+                  style={{ background: ESTADO_COLOR[p.fixed || estado] }}
+                />
                 {p.name}
                 <small>{p.code}</small>
               </button>
@@ -592,7 +623,11 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
                 ↷ Rehacer
               </button>
               <label className="odo-check">
-                <input type="checkbox" checked={showTemp} onChange={(e) => setShowTemp(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={showTemp}
+                  onChange={(e) => setShowTemp(e.target.checked)}
+                />
                 Dentición temporal
               </label>
             </div>
@@ -605,7 +640,11 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
             aria-label="Odontograma. Use las flechas para moverse entre piezas, V M O D L para elegir superficie, Enter para aplicar y Supr para borrar."
             onKeyDown={onKeyDown}
           >
-            <svg viewBox={`0 0 ${CHART_W} ${height}`} className="odo-svg" onContextMenu={(e) => e.preventDefault()}>
+            <svg
+              viewBox={`0 0 ${CHART_W} ${height}`}
+              className="odo-svg"
+              onContextMenu={(e) => e.preventDefault()}
+            >
               <rect width={CHART_W} height={height} fill="#ffffff" />
               <line x1={MID_X} y1="4" x2={MID_X} y2={height - 18} className="odo-axis" />
               <line
@@ -633,12 +672,16 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
 
           <div className="odo-legend-row">
             <span>
-              <i className="swatch" style={{ background: ESTADO_COLOR.rojo }} /> Rojo: patología o mal estado
+              <i className="swatch" style={{ background: ESTADO_COLOR.rojo }} /> Rojo: patología o
+              mal estado
             </span>
             <span>
-              <i className="swatch" style={{ background: ESTADO_COLOR.azul }} /> Azul: buen estado / trabajo realizado
+              <i className="swatch" style={{ background: ESTADO_COLOR.azul }} /> Azul: buen estado /
+              trabajo realizado
             </span>
-            <span className="odo-hint">Atajos: flechas · V M O D L · Enter · Supr · Ctrl+Z / Ctrl+Y · Esc</span>
+            <span className="odo-hint">
+              Atajos: flechas · V M O D L · Enter · Supr · Ctrl+Z / Ctrl+Y · Esc
+            </span>
           </div>
 
           {!soloLectura && <OdontogramaVoz idCita={idCita} onAplicar={aplicarDictado} />}
@@ -702,7 +745,9 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
                         <i style={{ background: ESTADO_COLOR[cell.estado] }} />
                         <span>
                           <strong>{PROC_BY_ID[cell.id]?.code}</strong> {PROC_BY_ID[cell.id]?.name}
-                          {key !== "pieza" ? ` · ${surfaceName(key).toLowerCase()}` : " · pieza completa"}
+                          {key !== "pieza"
+                            ? ` · ${surfaceName(key).toLowerCase()}`
+                            : " · pieza completa"}
                         </span>
                         {!soloLectura && (
                           <button
@@ -710,7 +755,11 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
                             className="odo-x"
                             title="Quitar hallazgo"
                             onClick={() =>
-                              dispatchOdo({ type: "erase", tooth: sel.tooth, surface: key === "pieza" ? null : key })
+                              dispatchOdo({
+                                type: "erase",
+                                tooth: sel.tooth,
+                                surface: key === "pieza" ? null : key,
+                              })
                             }
                           >
                             ✕
@@ -723,13 +772,20 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
                   <p className="odo-muted">Sin hallazgos en esta pieza.</p>
                 )}
                 {!soloLectura && tool && (
-                  <button type="button" className="odo-btn is-block" onClick={() => aplicar(sel.tooth, sel.surface)}>
-                    Aplicar {tool === "borrar" ? "borrado" : PROC_BY_ID[tool]?.name.toLowerCase()} a la selección
+                  <button
+                    type="button"
+                    className="odo-btn is-block"
+                    onClick={() => aplicar(sel.tooth, sel.surface)}
+                  >
+                    Aplicar {tool === "borrar" ? "borrado" : PROC_BY_ID[tool]?.name.toLowerCase()} a
+                    la selección
                   </button>
                 )}
               </>
             ) : (
-              <p className="odo-muted">Haga clic en una pieza para ver sus hallazgos e historial.</p>
+              <p className="odo-muted">
+                Haga clic en una pieza para ver sus hallazgos e historial.
+              </p>
             )}
           </div>
 
@@ -766,7 +822,9 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
               ) : (
                 <ul className="odo-versions">
                   {versiones.map((v) => {
-                    const abierta = viewing ? viewing.idOdontograma === v.idOdontograma : actual?.idOdontograma === v.idOdontograma;
+                    const abierta = viewing
+                      ? viewing.idOdontograma === v.idOdontograma
+                      : actual?.idOdontograma === v.idOdontograma;
                     return (
                       <li key={v.idOdontograma} className={abierta ? "is-open" : ""}>
                         <button type="button" onClick={() => verVersion(v)}>

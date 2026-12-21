@@ -20,7 +20,7 @@ const SetupInterceptors = (navigate) => {
         navigate("/", { replace: true });
       }
       return Promise.reject(err);
-    }
+    },
   );
 };
 

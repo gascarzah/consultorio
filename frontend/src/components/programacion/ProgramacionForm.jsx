@@ -11,7 +11,13 @@ import { es } from "date-fns/locale";
 import { useDispatch, useSelector } from "react-redux";
 import { modificarProgramacion, registrarProgramacion } from "../../slices/programacionSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
-import { LISTAR_PROGRAMACION, MENSAJE_GUARDADO_EXITOSO, MENSAJE_MODIFICADO_EXITOSO, SWEET_GUARDO, SweetCrud } from "../../utils";
+import {
+  LISTAR_PROGRAMACION,
+  MENSAJE_GUARDADO_EXITOSO,
+  MENSAJE_MODIFICADO_EXITOSO,
+  SWEET_GUARDO,
+  SweetCrud,
+} from "../../utils";
 import { SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
@@ -24,7 +30,7 @@ const buildProgramacionSchema = (isSuper) =>
     fechaInicial: Yup.date().required(VALIDATION_MESSAGES.REQUIRED.FECHA_INICIAL),
     fechaFinal: Yup.date()
       .required(VALIDATION_MESSAGES.REQUIRED.FECHA_FINAL)
-      .min(Yup.ref('fechaInicial'), VALIDATION_MESSAGES.FORMAT.FECHA_FINAL_POSTERIOR),
+      .min(Yup.ref("fechaInicial"), VALIDATION_MESSAGES.FORMAT.FECHA_FINAL_POSTERIOR),
     idEmpresa: isSuper
       ? Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA)
       : Yup.string().nullable(),
@@ -77,12 +83,15 @@ export const ProgramacionForm = ({ programacion }) => {
       .then(() => {
         SweetCrud(
           values.idProgramacion ? SWEET_MODIFICO : SWEET_GUARDO,
-          values.idProgramacion ? MENSAJE_MODIFICADO_EXITOSO : MENSAJE_GUARDADO_EXITOSO
+          values.idProgramacion ? MENSAJE_MODIFICADO_EXITOSO : MENSAJE_GUARDADO_EXITOSO,
         );
         navigate(LISTAR_PROGRAMACION);
       })
       .catch((errores) => {
-        SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+        SweetCrud(
+          VALIDATION_MESSAGES.ERROR.TITULO,
+          errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+        );
       });
   };
 
@@ -92,15 +101,6 @@ export const ProgramacionForm = ({ programacion }) => {
     const monday = new Date(today.setDate(first));
     setMonday(monday);
   };
-
-  // const getSaturdayOfCurrentWeek = () => {
-  //   const today = new Date();
-  //   const first = today.getDate() - today.getDay() + 1;
-  //   const sixth = first + 5;
-
-  //   const saturday = new Date(today.setDate(sixth));
-  //   setSaturday(saturday);
-  // };
 
   const getSundayOfCurrentWeek = () => {
     const today = new Date();
@@ -115,13 +115,17 @@ export const ProgramacionForm = ({ programacion }) => {
       <Formik
         initialValues={{
           idProgramacion: programacion?.idProgramacion || null,
-          idEmpresa: String(programacion?.idEmpresa ?? (isSuper ? "" : user?.idEmpresa ?? "")),
+          idEmpresa: String(programacion?.idEmpresa ?? (isSuper ? "" : (user?.idEmpresa ?? ""))),
           fechaInicial: programacion?.fechaInicial
             ? String(programacion.fechaInicial).split("T")[0]
-            : (monday ? monday.toISOString().split("T")[0] : ""),
+            : monday
+              ? monday.toISOString().split("T")[0]
+              : "",
           fechaFinal: programacion?.fechaFinal
             ? String(programacion.fechaFinal).split("T")[0]
-            : (sunday ? sunday.toISOString().split("T")[0] : ""),
+            : sunday
+              ? sunday.toISOString().split("T")[0]
+              : "",
         }}
         validationSchema={buildProgramacionSchema(isSuper)}
         onSubmit={(values) => handleSubmit(values)}
@@ -131,7 +135,9 @@ export const ProgramacionForm = ({ programacion }) => {
           <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
             {isSuper && (
               <div className="my-3">
-                <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">Empresa</label>
+                <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
+                  Empresa
+                </label>
                 <Field
                   as="select"
                   id="idEmpresa"
@@ -153,7 +159,9 @@ export const ProgramacionForm = ({ programacion }) => {
               </div>
             )}
             <div className="my-3">
-              <label htmlFor="fechaInicial" className="uppercase text-gray-600 block font-bold">Fecha Inicial</label>
+              <label htmlFor="fechaInicial" className="uppercase text-gray-600 block font-bold">
+                Fecha Inicial
+              </label>
               <Field
                 id="fechaInicial"
                 name="fechaInicial"
@@ -167,7 +175,9 @@ export const ProgramacionForm = ({ programacion }) => {
               />
             </div>
             <div className="my-3">
-              <label htmlFor="fechaFinal" className="uppercase text-gray-600 block font-bold">Fecha Final</label>
+              <label htmlFor="fechaFinal" className="uppercase text-gray-600 block font-bold">
+                Fecha Final
+              </label>
               <Field
                 id="fechaFinal"
                 name="fechaFinal"
@@ -185,7 +195,9 @@ export const ProgramacionForm = ({ programacion }) => {
                 type="submit"
                 className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
               >
-                {programacion?.idProgramacion ? "Actualizar Programación" : "Registrar Programación"}
+                {programacion?.idProgramacion
+                  ? "Actualizar Programación"
+                  : "Registrar Programación"}
               </button>
             </div>
           </Form>
@@ -194,5 +206,3 @@ export const ProgramacionForm = ({ programacion }) => {
     </>
   );
 };
-
-

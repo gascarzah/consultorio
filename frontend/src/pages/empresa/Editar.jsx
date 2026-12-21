@@ -50,7 +50,6 @@ const EditarEmpresa = () => {
 
   return (
     <div className="flex justify-center items-center  flex-col">
-
       <EmpresaForm empresa={empresa} />
     </div>
   );

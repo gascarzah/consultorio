@@ -27,8 +27,6 @@ public class GenerarProgramacionFechas {
 
 
     public static List<LocalDate> listaFechas(Date fechaInicial, Date fechaFinal) throws ParseException {
-//        Date startDate = DateUtils.parseDate(fechaInicial, new String[] { "yyyy-MM-dd HH:mm:ss", "dd/MM/yyyy" });
-//        Date endDate = DateUtils.parseDate(fechaFinal, new String[] { "yyyy-MM-dd HH:mm:ss", "dd/MM/yyyy" }) ;
 
         LocalDate startLocalDate = fechaInicial.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate endLocalDate = fechaFinal.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -45,9 +43,7 @@ public class GenerarProgramacionFechas {
     public static List<Semana> obtenerSemanas(LocalDate inicio, LocalDate fin) {
         List<Semana> semanas = new ArrayList<>();
 
-        // Asegurarse de que la fecha de inicio es un lunes
         LocalDate lunesInicial = inicio.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        // Asegurarse de que la fecha de fin es un domingo
         LocalDate domingoFinal = fin.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
 
         LocalDate current = lunesInicial;

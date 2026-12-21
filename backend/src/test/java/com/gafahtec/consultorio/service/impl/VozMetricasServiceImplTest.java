@@ -86,10 +86,45 @@ class VozMetricasServiceImplTest {
 	}
 
 	@Test
+	void tiempoTotalYTasaDeCorreccionSoloSobreDictadosMedidos() {
+		Empleado ana = empleado(1, "Ana", "Pérez", "Odontólogo");
+		Empleado luis = empleado(2, "Luis", "Rojas", "Odontólogo");
+		var d1 = LocalDateTime.of(2026, 12, 1, 9, 0);
+		var a1 = dictado(ana, d1, 10.0, 2.0, 0.9, 100);
+		a1.setTiempoTotalSeg(3.0);
+		a1.setCaracteresCorregidos(10);
+		var a2 = dictado(ana, d1, 10.0, 2.0, 0.9, 300);
+		a2.setTiempoTotalSeg(5.0);
+		a2.setCaracteresCorregidos(30);
+		var sinMedir = dictado(ana, d1, 10.0, 2.0, 0.9, 1000); // no entra en la tasa
+		var l1 = dictado(luis, d1, 10.0, 2.0, 0.9, 200);
+		l1.setCaracteresCorregidos(0);
+
+		var r = VozMetricasServiceImpl.armar(d1.toLocalDate(), d1.toLocalDate(), List.of(a1, a2, sinMedir, l1));
+
+		assertEquals(4.0, r.resumen().tiempoTotalMedioSeg(), 0.001); // ignora los nulos
+		assertEquals(3, r.resumen().dictadosConCorreccion());
+		assertEquals(40.0 / 600.0, r.resumen().tasaCorreccion(), 0.001);
+		var porAna = r.porProfesional().get(0);
+		assertEquals("Ana Pérez", porAna.profesional());
+		assertEquals(0.1, porAna.tasaCorreccion(), 0.001);
+		assertEquals(0.0, r.porProfesional().get(1).tasaCorreccion(), 0.001);
+		assertNull(r.porProfesional().get(1).tiempoTotalMedioSeg());
+
+		String csv = new String(VozMetricasServiceImpl.aCsv(r), StandardCharsets.UTF_8);
+		assertTrue(csv.contains("Tiempo total medio (s)"), csv);
+		assertTrue(csv.contains(";Tasa de correccion\r\n"), csv);
+		assertTrue(csv.contains("TOTAL;;4;40.000;;2.000;4.000;0.900;1600;0.067\r\n"), csv);
+	}
+
+	@Test
 	void sinDatosDevuelveCeros() {
 		var r = VozMetricasServiceImpl.armar(LocalDate.now(), LocalDate.now(), List.of());
 		assertEquals(0, r.resumen().dictados());
 		assertNull(r.resumen().tiempoProcesoMedioSeg());
+		assertNull(r.resumen().tiempoTotalMedioSeg());
+		assertNull(r.resumen().tasaCorreccion());
+		assertEquals(0, r.resumen().dictadosConCorreccion());
 		assertTrue(r.porProfesional().isEmpty());
 		assertTrue(r.porDia().isEmpty());
 	}

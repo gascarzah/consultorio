@@ -12,6 +12,8 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
 
 	Optional<Usuario> findByEmail(String email);
 
+	Optional<Usuario> findFirstByEmailIgnoreCaseOrderByIdUsuarioAsc(String email);
+
 	@Query("""
 			SELECT DISTINCT u FROM Usuario u
 			LEFT JOIN FETCH u.empleado e

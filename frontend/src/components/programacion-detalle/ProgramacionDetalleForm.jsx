@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -15,10 +15,14 @@ import { getEmpresas } from "../../slices/empresaSlice";
 import {
   modificarProgramacionDetalle,
   registrarProgramacionDetalle,
-  resetState
+  resetState,
 } from "../../slices/programacionDetalleSlice";
 import { getProgramacionActivo } from "../../slices/programacionSlice";
-import { LISTAR_PROGRAMACION_DETALLE, MENSAJE_GUARDADO_EXITOSO, MENSAJE_MODIFICADO_EXITOSO } from "../../utils";
+import {
+  LISTAR_PROGRAMACION_DETALLE,
+  MENSAJE_GUARDADO_EXITOSO,
+  MENSAJE_MODIFICADO_EXITOSO,
+} from "../../utils";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 
 import { toast } from "react-toastify";
@@ -48,26 +52,27 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
   const [checkedJueves, setCheckedJueves] = useState(false);
   const [checkedViernes, setCheckedViernes] = useState(false);
   const [checkedSabado, setCheckedSabado] = useState(false);
-  const [checkedState, setCheckedState] = useState(
-    new Array(dias.length).fill(false)
-  );
+  const [checkedState, setCheckedState] = useState(new Array(dias.length).fill(false));
 
   const estado = true;
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const cargarMedicos = (idEmpresa) => {
-    if (!idEmpresa) return;
-    dispatch(getOdontologosPorEmpresa(idEmpresa))
-      .unwrap()
-      .then((lista) => {
-        if (Array.isArray(lista) && lista.length > 0) return;
-        return dispatch(getEmpleadosPorEmpresa(idEmpresa)).unwrap();
-      })
-      .catch(() => {
-        dispatch(getEmpleadosPorEmpresa(idEmpresa));
-      });
-  };
+  const cargarMedicos = useCallback(
+    (idEmpresa) => {
+      if (!idEmpresa) return;
+      dispatch(getOdontologosPorEmpresa(idEmpresa))
+        .unwrap()
+        .then((lista) => {
+          if (Array.isArray(lista) && lista.length > 0) return;
+          return dispatch(getEmpleadosPorEmpresa(idEmpresa)).unwrap();
+        })
+        .catch(() => {
+          dispatch(getEmpleadosPorEmpresa(idEmpresa));
+        });
+    },
+    [dispatch],
+  );
 
   const handleChangeLunes = (checked) => {
     setCheckedLunes(checked);
@@ -89,9 +94,9 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
   };
   const detalleProgramacion = programacionDetalle?.programacionDetalles?.[0]?.programacion;
   const idProgramacionResuelta =
-    detalleProgramacion?.idProgramacion
-    ?? programacionDetalle?.programacionDetalles?.[0]?.programacion?.idProgramacion
-    ?? programacion?.idProgramacion;
+    detalleProgramacion?.idProgramacion ??
+    programacionDetalle?.programacionDetalles?.[0]?.programacion?.idProgramacion ??
+    programacion?.idProgramacion;
   const fechasProgramacion = {
     strFechaInicial: detalleProgramacion?.strFechaInicial || programacion?.strFechaInicial,
     strFechaFinal: detalleProgramacion?.strFechaFinal || programacion?.strFechaFinal,
@@ -99,7 +104,9 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
 
   useEffect(() => {
     const empresaParaActivo = isSuper
-      ? (idEmpresaSeleccionada ? Number(idEmpresaSeleccionada) : null)
+      ? idEmpresaSeleccionada
+        ? Number(idEmpresaSeleccionada)
+        : null
       : empresaIdUsuario;
     dispatch(getProgramacionActivo(empresaParaActivo || undefined))
       .unwrap()
@@ -139,7 +146,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
     if (empresaIdUsuario) {
       cargarMedicos(empresaIdUsuario);
     }
-  }, [dispatch, empresaIdUsuario, isSuper, idEmpresaSeleccionada]);
+  }, [cargarMedicos, empresaIdUsuario, isSuper, idEmpresaSeleccionada]);
 
   useEffect(() => {
     if (arrChecked) {
@@ -178,9 +185,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
     }
 
     if (!programacionDetalle) {
-      dispatch(
-        registrarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend })
-      )
+      dispatch(registrarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend }))
         .unwrap()
         .then((resultado) => {
           resetForm();
@@ -189,12 +194,13 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
           navigate(LISTAR_PROGRAMACION_DETALLE);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
-      dispatch(
-        modificarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend })
-      )
+      dispatch(modificarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend }))
         .unwrap()
         .then((resultado) => {
           resetForm();
@@ -203,7 +209,10 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
           navigate(LISTAR_PROGRAMACION_DETALLE);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
   };
@@ -216,8 +225,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
           checked: [],
           idProgramacion: idProgramacionResuelta ?? "",
           idProgramacionDetalle:
-            programacionDetalle?.programacionDetalles?.[0]?.idProgramacionDetalle
-            ?? "",
+            programacionDetalle?.programacionDetalles?.[0]?.idProgramacionDetalle ?? "",
         }}
         enableReinitialize={true}
         onSubmit={(values, { resetForm }) => {
@@ -231,17 +239,12 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
             <Form className="my-10 bg-white shadow rounded p-10 w-2/5  ">
               <div className="flex flex-row gap-10">
                 <div className="my-3 flex flex-col justify-evenly ">
-                  <label
-                    htmlFor="rango"
-                    className="uppercase text-gray-600 block font-bold"
-                  >
+                  <label htmlFor="rango" className="uppercase text-gray-600 block font-bold">
                     Fechas programadas
                   </label>
                   <span className="flex flex-row gap-7 mt-6">
                     {"Del"}
-                    <h3 className="font-bold">
-                      {fechasProgramacion?.strFechaInicial}
-                    </h3>
+                    <h3 className="font-bold">{fechasProgramacion?.strFechaInicial}</h3>
                     {"al"}
                     <h3 className="font-bold">{fechasProgramacion?.strFechaFinal}</h3>
                   </span>
@@ -250,10 +253,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
 
               {isSuper && (
                 <div className="my-3">
-                  <label
-                    htmlFor="idEmpresa"
-                    className="uppercase text-gray-600 block font-bold"
-                  >
+                  <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
                     Empresa
                   </label>
                   <select
@@ -299,15 +299,10 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                   </option>
 
                   {medicos.map((empleado) => (
-                        <option
-                          key={empleado.idEmpleado}
-                          value={empleado.idEmpleado}
-                        >
-                          {empleado.apellidoPaterno}{" "}
-                          {empleado.apellidoMaterno},{" "}
-                          {empleado.nombres}
-                        </option>
-                      ))}
+                    <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
+                      {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
+                    </option>
+                  ))}
                 </select>
                 <ErrorMessage
                   name="idEmpleado"
@@ -317,29 +312,18 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
               </div>
 
               <div className="my-3   ">
-                <label
-                  htmlFor="nombre"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
                   Horario
                 </label>
               </div>
 
               <div className="flex justify-between py-4 gap-2 flex-wrap">
                 <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-lunes"
-                    checked={checkedLunes}
-                    onChange={handleChangeLunes}
-                  />
+                  <Switch id="dia-lunes" checked={checkedLunes} onChange={handleChangeLunes} />
                   Lunes
                 </label>
                 <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-martes"
-                    checked={checkedMartes}
-                    onChange={handleChangeMartes}
-                  />
+                  <Switch id="dia-martes" checked={checkedMartes} onChange={handleChangeMartes} />
                   Martes
                 </label>
                 <label className="inline-flex items-center gap-2">
@@ -351,11 +335,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                   Miercoles
                 </label>
                 <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-jueves"
-                    checked={checkedJueves}
-                    onChange={handleChangeJueves}
-                  />
+                  <Switch id="dia-jueves" checked={checkedJueves} onChange={handleChangeJueves} />
                   Jueves
                 </label>
                 <label className="inline-flex items-center gap-2">
@@ -367,11 +347,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                   Viernes
                 </label>
                 <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-sabado"
-                    checked={checkedSabado}
-                    onChange={handleChangeSabado}
-                  />
+                  <Switch id="dia-sabado" checked={checkedSabado} onChange={handleChangeSabado} />
                   Sabado
                 </label>
               </div>
@@ -390,5 +366,3 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
     </>
   );
 };
-
-

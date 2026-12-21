@@ -25,7 +25,7 @@ export const getCategoriasMenuPaginado = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const getCategoriasMenu = createAsyncThunk(
@@ -37,7 +37,7 @@ export const getCategoriasMenu = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const getCategoriaMenu = createAsyncThunk(
@@ -49,7 +49,7 @@ export const getCategoriaMenu = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const registrarCategoriaMenu = createAsyncThunk(
@@ -61,7 +61,7 @@ export const registrarCategoriaMenu = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const modificarCategoriaMenu = createAsyncThunk(
@@ -73,7 +73,7 @@ export const modificarCategoriaMenu = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 export const eliminarCategoriaMenu = createAsyncThunk(
@@ -85,7 +85,7 @@ export const eliminarCategoriaMenu = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
-  }
+  },
 );
 
 const categoriaMenuSlice = createSlice({
@@ -125,11 +125,12 @@ const categoriaMenuSlice = createSlice({
         state.categoriasMenu = state.categoriasMenu.filter((item) => item.idCategoria !== payload);
       })
       .addMatcher(
-        (action) => action.type.startsWith("getCategoriasMenu") && action.type.endsWith("/rejected"),
+        (action) =>
+          action.type.startsWith("getCategoriasMenu") && action.type.endsWith("/rejected"),
         (state, { payload }) => {
           state.loading = false;
           state.message = payload?.message || "Error al cargar categorías";
-        }
+        },
       )
       .addMatcher(
         (action) =>
@@ -141,7 +142,7 @@ const categoriaMenuSlice = createSlice({
             state.loading = false;
             state.message = action.payload?.message || "Error al procesar categoría";
           }
-        }
+        },
       );
   },
 });

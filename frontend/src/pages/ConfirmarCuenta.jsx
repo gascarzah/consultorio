@@ -1,8 +1,5 @@
-
 const ConfirmarCuenta = () => {
-  return (
-    <div>ConfirmarCuenta</div>
-  )
-}
+  return <div>ConfirmarCuenta</div>;
+};
 
-export default ConfirmarCuenta
+export default ConfirmarCuenta;

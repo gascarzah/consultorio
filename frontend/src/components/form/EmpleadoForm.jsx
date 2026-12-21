@@ -29,7 +29,17 @@ const buildEmpleadoSchema = (isSuper) =>
       : Yup.string().nullable(),
   });
 
-function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmpleados, empresas, handleSubmit, empleado, isSuper }) {
+function EmpleadoFormInner({
+  errors,
+  touched,
+  values,
+  setFieldValue,
+  tipoEmpleados,
+  empresas,
+  handleSubmit,
+  empleado,
+  isSuper,
+}) {
   return (
     <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
       <div className="my-3">
@@ -43,11 +53,7 @@ function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmplead
           className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
           name="nombres"
         />
-        <ErrorMessage
-          name="nombres"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
+        <ErrorMessage name="nombres" component="div" className="text-red-500 text-sm mt-1" />
       </div>
 
       <div className="my-3">
@@ -104,8 +110,6 @@ function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmplead
         />
       </div>
 
-
-
       <div className="my-3">
         <label htmlFor="direccion" className="uppercase text-gray-600 block font-bold">
           Dirección
@@ -117,11 +121,7 @@ function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmplead
           className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
           name="direccion"
         />
-        <ErrorMessage
-          name="direccion"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
+        <ErrorMessage name="direccion" component="div" className="text-red-500 text-sm mt-1" />
       </div>
 
       <div className="my-3">
@@ -136,21 +136,18 @@ function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmplead
         >
           <option value="">Selecciona un tipo de empleado</option>
           {tipoEmpleados
-            ?.filter((tipo, index, list) =>
-              tipo?.idTipoEmpleado != null &&
-              list.findIndex((item) => item.idTipoEmpleado === tipo.idTipoEmpleado) === index
+            ?.filter(
+              (tipo, index, list) =>
+                tipo?.idTipoEmpleado != null &&
+                list.findIndex((item) => item.idTipoEmpleado === tipo.idTipoEmpleado) === index,
             )
             .map((tipoEmpleado) => (
-            <option key={tipoEmpleado.idTipoEmpleado} value={tipoEmpleado.idTipoEmpleado}>
-              {tipoEmpleado.nombre || tipoEmpleado.descripcion}
-            </option>
-          ))}
+              <option key={tipoEmpleado.idTipoEmpleado} value={tipoEmpleado.idTipoEmpleado}>
+                {tipoEmpleado.nombre || tipoEmpleado.descripcion}
+              </option>
+            ))}
         </Field>
-        <ErrorMessage
-          name="idTipoEmpleado"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
+        <ErrorMessage name="idTipoEmpleado" component="div" className="text-red-500 text-sm mt-1" />
       </div>
 
       {isSuper && (
@@ -165,15 +162,14 @@ function EmpleadoFormInner({ errors, touched, values, setFieldValue, tipoEmplead
             className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
           >
             <option value="">Selecciona una empresa</option>
-            {empresas && empresas.map((empresa) => (
-              <option key={empresa.idEmpresa} value={empresa.idEmpresa}>{empresa.nombre}</option>
-            ))}
+            {empresas &&
+              empresas.map((empresa) => (
+                <option key={empresa.idEmpresa} value={empresa.idEmpresa}>
+                  {empresa.nombre}
+                </option>
+              ))}
           </Field>
-          <ErrorMessage
-            name="idEmpresa"
-            component="div"
-            className="text-red-500 text-sm mt-1"
-          />
+          <ErrorMessage name="idEmpresa" component="div" className="text-red-500 text-sm mt-1" />
         </div>
       )}
 
@@ -214,7 +210,9 @@ export const EmpleadoForm = ({ empleado }) => {
   }, [dispatch, email]);
 
   const handleSubmit = (values, resetForm) => {
-    const idEmpresaToSend = isSuper ? Number(values.idEmpresa) : Number(user?.idEmpresa || values.idEmpresa);
+    const idEmpresaToSend = isSuper
+      ? Number(values.idEmpresa)
+      : Number(user?.idEmpresa || values.idEmpresa);
     if (!idEmpresaToSend) {
       SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, VALIDATION_MESSAGES.ERROR.EMPRESA_NO_DETERMINADA);
       return;
@@ -223,7 +221,7 @@ export const EmpleadoForm = ({ empleado }) => {
       ...values,
       idEmpresa: idEmpresaToSend,
     };
-    
+
     if (!values.idEmpleado) {
       dispatch(registrarEmpleado(payload))
         .unwrap()
@@ -233,7 +231,10 @@ export const EmpleadoForm = ({ empleado }) => {
           navigate(LISTAR_EMPLEADO);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
       dispatch(modificarEmpleado(payload))
@@ -244,7 +245,10 @@ export const EmpleadoForm = ({ empleado }) => {
           navigate(LISTAR_EMPLEADO);
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
   };

@@ -73,69 +73,66 @@ export function useChromeSpeech(language = "es-PE") {
     setTranscript("");
   }, []);
 
-  const startListening = useCallback(
-    (options = {}) => {
-      const Ctor = getSpeechRecognitionCtor();
-      if (!Ctor) {
-        throw new Error("Este navegador no soporta reconocimiento de voz");
+  const startListening = useCallback((options = {}) => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      throw new Error("Este navegador no soporta reconocimiento de voz");
+    }
+
+    stopSharedRecognition();
+    isOwnerRef.current = true;
+
+    const lang = options.language || languageRef.current || "es-PE";
+    const continuous = options.continuous !== false;
+
+    const recognition = new Ctor();
+    recognition.lang = lang;
+    recognition.continuous = continuous;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event) => {
+      let interim = "";
+      let finalChunk = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const text = result[0]?.transcript || "";
+        if (result.isFinal) finalChunk += text;
+        else interim += text;
       }
+      if (finalChunk) {
+        finalRef.current = `${finalRef.current} ${finalChunk}`.replace(/\s+/g, " ").trim();
+      }
+      const next = `${finalRef.current} ${interim}`.replace(/\s+/g, " ").trim();
+      setTranscript(next);
+    };
 
-      stopSharedRecognition();
-      isOwnerRef.current = true;
+    recognition.onerror = (event) => {
+      const err = event?.error;
+      if (err === "not-allowed") {
+        console.error("Speech recognition error: micrófono denegado");
+      } else if (err === "network") {
+        console.error("Speech recognition error: network (Chrome necesita internet)");
+      } else if (err && err !== "aborted" && err !== "no-speech") {
+        console.error("Speech recognition error:", err);
+      }
+      isOwnerRef.current = false;
+      sharedRecognition = null;
+      setListening(false);
+    };
 
-      const lang = options.language || languageRef.current || "es-PE";
-      const continuous = options.continuous !== false;
-
-      const recognition = new Ctor();
-      recognition.lang = lang;
-      recognition.continuous = continuous;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalChunk = "";
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
-          const result = event.results[i];
-          const text = result[0]?.transcript || "";
-          if (result.isFinal) finalChunk += text;
-          else interim += text;
-        }
-        if (finalChunk) {
-          finalRef.current = `${finalRef.current} ${finalChunk}`.replace(/\s+/g, " ").trim();
-        }
-        const next = `${finalRef.current} ${interim}`.replace(/\s+/g, " ").trim();
-        setTranscript(next);
-      };
-
-      recognition.onerror = (event) => {
-        const err = event?.error;
-        if (err === "not-allowed") {
-          console.error("Speech recognition error: micrófono denegado");
-        } else if (err === "network") {
-          console.error("Speech recognition error: network (Chrome necesita internet)");
-        } else if (err && err !== "aborted" && err !== "no-speech") {
-          console.error("Speech recognition error:", err);
-        }
-        isOwnerRef.current = false;
+    recognition.onend = () => {
+      if (sharedRecognition === recognition) {
         sharedRecognition = null;
-        setListening(false);
-      };
+      }
+      isOwnerRef.current = false;
+      setListening(false);
+    };
 
-      recognition.onend = () => {
-        if (sharedRecognition === recognition) {
-          sharedRecognition = null;
-        }
-        isOwnerRef.current = false;
-        setListening(false);
-      };
-
-      sharedRecognition = recognition;
-      recognition.start();
-      setListening(true);
-    },
-    []
-  );
+    sharedRecognition = recognition;
+    recognition.start();
+    setListening(true);
+  }, []);
 
   return {
     transcript,

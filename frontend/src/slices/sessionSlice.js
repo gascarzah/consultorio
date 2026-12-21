@@ -1,162 +1,86 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import clienteAxios from '../config/axios';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import clienteAxios from "../config/axios";
 
 const initialState = {
-  sessionConfig: {
-    keepAlive: true,
-    sessionTimeout: 8, // horas
-    autoRefresh: true,
-    showSessionIndicator: true
-  },
-  sessionInfo: {
-    lastActivity: new Date().toISOString(),
-    sessionStart: new Date().toISOString(),
-    isActive: true,
-    deviceInfo: navigator.userAgent,
-    ipAddress: null
-  },
   activeSessions: [],
   loading: false,
-  error: null
+  procesando: false,
+  error: null,
 };
 
-// Obtener configuración de sesión
-export const getSessionConfig = createAsyncThunk(
-  'session/getConfig',
-  async (_, { rejectWithValue }) => {
-    try {
-      const { data } = await clienteAxios.get('/session/config');
-      return data;
-    } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al obtener configuración');
-    }
-  }
-);
+const mensajeDe = (error, porDefecto) => error?.response?.data?.message || porDefecto;
 
-// Actualizar configuración de sesión
-export const updateSessionConfig = createAsyncThunk(
-  'session/updateConfig',
-  async (config, { rejectWithValue }) => {
-    try {
-      const { data } = await clienteAxios.put('/session/config', config);
-      return data;
-    } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al actualizar configuración');
-    }
+/** Revoca el token en el servidor. Si falla, igual se cierra la sesión local. */
+export const cerrarSesionEnServidor = async () => {
+  try {
+    await clienteAxios.post("/auth/logout");
+  } catch {
+    // el token local se borra de todas formas
   }
-);
+};
 
-// Refrescar sesión
-export const refreshSession = createAsyncThunk(
-  'session/refresh',
-  async (_, { rejectWithValue }) => {
-    try {
-      const { data } = await clienteAxios.post('/session/refresh');
-      return data;
-    } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al refrescar sesión');
-    }
-  }
-);
-
-// Obtener sesiones activas
 export const getActiveSessions = createAsyncThunk(
-  'session/getActive',
+  "session/getActive",
   async (_, { rejectWithValue }) => {
     try {
-      const { data } = await clienteAxios.get('/session/active');
+      const { data } = await clienteAxios.get("/session/active");
       return data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al obtener sesiones activas');
+      return rejectWithValue({ message: mensajeDe(error, "Error al obtener las sesiones") });
     }
-  }
+  },
 );
 
-// Terminar sesión específica
+export const refreshSession = createAsyncThunk(
+  "session/refresh",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await clienteAxios.post("/session/refresh");
+      if (data?.access_token) {
+        localStorage.setItem("token", data.access_token);
+      }
+      return data;
+    } catch (error) {
+      return rejectWithValue({ message: mensajeDe(error, "Error al refrescar la sesión") });
+    }
+  },
+);
+
 export const terminateSession = createAsyncThunk(
-  'session/terminate',
+  "session/terminate",
   async (sessionId, { rejectWithValue }) => {
     try {
-      const { data } = await clienteAxios.delete(`/session/${sessionId}`);
-      return { sessionId, data };
+      await clienteAxios.delete(`/session/${sessionId}`);
+      return { sessionId };
     } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al terminar sesión');
+      return rejectWithValue({ message: mensajeDe(error, "Error al terminar la sesión") });
     }
-  }
+  },
 );
 
-// Terminar todas las sesiones excepto la actual
 export const terminateAllSessions = createAsyncThunk(
-  'session/terminateAll',
+  "session/terminateAll",
   async (_, { rejectWithValue }) => {
     try {
-      const { data } = await clienteAxios.delete('/session/terminate-all');
+      const { data } = await clienteAxios.delete("/session/terminate-all");
       return data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || 'Error al terminar sesiones');
+      return rejectWithValue({ message: mensajeDe(error, "Error al terminar las sesiones") });
     }
-  }
+  },
 );
 
 const sessionSlice = createSlice({
-  name: 'session',
+  name: "session",
   initialState,
   reducers: {
-    updateLastActivity: (state) => {
-      state.sessionInfo.lastActivity = new Date().toISOString();
-    },
-    setSessionActive: (state, action) => {
-      state.sessionInfo.isActive = action.payload;
-    },
-    updateSessionInfo: (state, action) => {
-      state.sessionInfo = { ...state.sessionInfo, ...action.payload };
-    },
-    resetSessionState: () => initialState
+    resetSessionState: () => initialState,
   },
   extraReducers: (builder) => {
     builder
-      // Get Session Config
-      .addCase(getSessionConfig.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(getSessionConfig.fulfilled, (state, action) => {
-        state.loading = false;
-        state.sessionConfig = action.payload;
-      })
-      .addCase(getSessionConfig.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      
-      // Update Session Config
-      .addCase(updateSessionConfig.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(updateSessionConfig.fulfilled, (state, action) => {
-        state.loading = false;
-        state.sessionConfig = action.payload;
-      })
-      .addCase(updateSessionConfig.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      
-      // Refresh Session
-      .addCase(refreshSession.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(refreshSession.fulfilled, (state, action) => {
-        state.loading = false;
-        state.sessionInfo.lastActivity = new Date().toISOString();
-      })
-      .addCase(refreshSession.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      
-      // Get Active Sessions
       .addCase(getActiveSessions.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(getActiveSessions.fulfilled, (state, action) => {
         state.loading = false;
@@ -166,44 +90,30 @@ const sessionSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      
-      // Terminate Session
-      .addCase(terminateSession.pending, (state) => {
-        state.loading = true;
-      })
       .addCase(terminateSession.fulfilled, (state, action) => {
-        state.loading = false;
         state.activeSessions = state.activeSessions.filter(
-          session => session.id !== action.payload.sessionId
+          (session) => session.id !== action.payload.sessionId,
         );
       })
-      .addCase(terminateSession.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
+      .addCase(terminateAllSessions.fulfilled, (state) => {
+        state.activeSessions = state.activeSessions.filter((session) => session.actual);
       })
-      
-      // Terminate All Sessions
-      .addCase(terminateAllSessions.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(terminateAllSessions.fulfilled, (state, action) => {
-        state.loading = false;
-        state.activeSessions = state.activeSessions.filter(
-          session => session.isCurrent
-        );
-      })
-      .addCase(terminateAllSessions.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      });
-  }
+      .addMatcher(
+        (action) => /^session\/(refresh|terminate|terminateAll)\/pending$/.test(action.type),
+        (state) => {
+          state.procesando = true;
+        },
+      )
+      .addMatcher(
+        (action) =>
+          /^session\/(refresh|terminate|terminateAll)\/(fulfilled|rejected)$/.test(action.type),
+        (state) => {
+          state.procesando = false;
+        },
+      );
+  },
 });
 
-export const { 
-  updateLastActivity, 
-  setSessionActive, 
-  updateSessionInfo, 
-  resetSessionState 
-} = sessionSlice.actions;
+export const { resetSessionState } = sessionSlice.actions;
 
-export default sessionSlice.reducer; 
+export default sessionSlice.reducer;

@@ -27,7 +27,10 @@ const EmpresaForm = ({ empresa }) => {
           navigate("/dashboard/listar-empresa");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
       dispatch(modificarEmpresa(values))
@@ -38,7 +41,10 @@ const EmpresaForm = ({ empresa }) => {
           navigate("/dashboard/listar-empresa");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
     setSubmitting(false);
@@ -66,11 +72,7 @@ const EmpresaForm = ({ empresa }) => {
                   className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                   name="nombre"
                 />
-                <ErrorMessage
-                  name="nombre"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div>
                 <button

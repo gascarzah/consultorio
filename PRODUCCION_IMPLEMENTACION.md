@@ -56,7 +56,7 @@ Fecha de referencia: junio 2026.
 ### Rutas públicas (sin token)
 
 - `POST /consultorio/auth/login`
-- `POST /consultorio/auth/refresh-token`
+- `POST /consultorio/auth/logout`
 - `POST /consultorio/usuarios` (registro de cuenta)
 - `OPTIONS /**` (preflight CORS)
 - `GET /consultorio/actuator/health` (y `info` en dev)

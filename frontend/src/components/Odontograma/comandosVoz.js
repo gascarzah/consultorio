@@ -16,12 +16,37 @@ import { sinTildes } from "../../utils/voz";
 
 export const PIEZAS_VALIDAS = new Set([...UPPER_PERM, ...LOWER_PERM, ...UPPER_TEMP, ...LOWER_TEMP]);
 
-const UNIDADES = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+const UNIDADES = {
+  uno: 1,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+};
 const DECENAS = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80 };
 const ESPECIALES = {
-  once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17,
-  dieciocho: 18, diecinueve: 19, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24,
-  veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
+  once: 11,
+  doce: 12,
+  trece: 13,
+  catorce: 14,
+  quince: 15,
+  dieciseis: 16,
+  diecisiete: 17,
+  dieciocho: 18,
+  diecinueve: 19,
+  veintiuno: 21,
+  veintidos: 22,
+  veintitres: 23,
+  veinticuatro: 24,
+  veinticinco: 25,
+  veintiseis: 26,
+  veintisiete: 27,
+  veintiocho: 28,
+  veintinueve: 29,
 };
 const NUMEROS = { ...ESPECIALES };
 Object.entries(DECENAS).forEach(([d, vd]) => {
@@ -30,8 +55,10 @@ Object.entries(DECENAS).forEach(([d, vd]) => {
   });
 });
 const RE_NUMERO = new RegExp(
-  `\\b(${Object.keys(NUMEROS).sort((a, b) => b.length - a.length).join("|")})\\b`,
-  "g"
+  `\\b(${Object.keys(NUMEROS)
+    .sort((a, b) => b.length - a.length)
+    .join("|")})\\b`,
+  "g",
 );
 
 const SUPERFICIES = {
@@ -83,9 +110,23 @@ const ESTADOS = [
 
 const PALABRA_PIEZA = new Set(["pieza", "piezas", "diente", "dientes"]);
 // Conectores que no cuentan como "contenido" de un comando (permiten "piezas 16 y 17 ...").
-const CONECTORES = new Set(["y", "e", "la", "las", "el", "los", "de", "del", "en", "con", "a", ...PALABRA_PIEZA]);
+const CONECTORES = new Set([
+  "y",
+  "e",
+  "la",
+  "las",
+  "el",
+  "los",
+  "de",
+  "del",
+  "en",
+  "con",
+  "a",
+  ...PALABRA_PIEZA,
+]);
 
-const digito = (tok) => (/^[1-8]$/.test(tok) ? Number(tok) : UNIDADES[tok] <= 8 ? UNIDADES[tok] : null);
+const digito = (tok) =>
+  /^[1-8]$/.test(tok) ? Number(tok) : UNIDADES[tok] <= 8 ? UNIDADES[tok] : null;
 
 function tokenizar(texto) {
   const normal = sinTildes(texto).replace(RE_NUMERO, (m) => String(NUMEROS[m]));
@@ -96,18 +137,25 @@ const contiene = (frase, texto) => new RegExp(`(^| )${frase}( |$)`).test(texto);
 
 function interpretarGrupo(grupo) {
   const texto = grupo.tokens.join(" ");
-  const procs = [...new Set(PROCEDIMIENTOS.filter(([f]) => contiene(f, texto)).map(([, id]) => id))];
+  const procs = [
+    ...new Set(PROCEDIMIENTOS.filter(([f]) => contiene(f, texto)).map(([, id]) => id)),
+  ];
   const superficies = [...new Set(grupo.tokens.map((t) => SUPERFICIES[t]).filter(Boolean))];
   const estado = ESTADOS.find(([f]) => contiene(f, texto))?.[1] ?? null;
   const etiqueta = `Pieza ${grupo.piezas.join(", ")}${texto ? ` ${texto}` : ""}`;
 
-  if (!procs.length) return { error: { texto: etiqueta, motivo: "No se reconoció el procedimiento." } };
+  if (!procs.length)
+    return { error: { texto: etiqueta, motivo: "No se reconoció el procedimiento." } };
   if (procs.length > 1) {
-    return { error: { texto: etiqueta, motivo: "Hay más de un procedimiento: dicte uno por pieza." } };
+    return {
+      error: { texto: etiqueta, motivo: "Hay más de un procedimiento: dicte uno por pieza." },
+    };
   }
   const proc = PROC_BY_ID[procs[0]];
   if (proc.scope === "surface" && !superficies.length) {
-    return { error: { texto: etiqueta, motivo: `Falta la superficie para ${proc.name.toLowerCase()}.` } };
+    return {
+      error: { texto: etiqueta, motivo: `Falta la superficie para ${proc.name.toLowerCase()}.` },
+    };
   }
   return {
     comando: {
@@ -143,7 +191,10 @@ export function interpretarComandos(texto = "") {
     } else if (/^\d{2}$/.test(tok)) {
       if (PIEZAS_VALIDAS.has(Number(tok))) pieza = Number(tok);
       else if (PALABRA_PIEZA.has(tokens[i - 1])) {
-        errores.push({ texto: `Pieza ${tok}`, motivo: "No es una pieza válida (FDI 11–48 o 51–85)." });
+        errores.push({
+          texto: `Pieza ${tok}`,
+          motivo: "No es una pieza válida (FDI 11–48 o 51–85).",
+        });
         actual = null;
         continue;
       }
@@ -188,7 +239,7 @@ export function accionesDeComandos(comandos) {
     c.piezas.flatMap((tooth) =>
       c.superficies.length
         ? c.superficies.map((surface) => ({ tooth, surface, procId: c.procId, estado: c.estado }))
-        : [{ tooth, surface: null, procId: c.procId, estado: c.estado }]
-    )
+        : [{ tooth, surface: null, procId: c.procId, estado: c.estado }],
+    ),
   );
 }

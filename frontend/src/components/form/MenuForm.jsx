@@ -13,8 +13,12 @@ import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 const menuSchema = Yup.object().shape({
   nombre: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE),
   path: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.PATH),
-  idCategoria: Yup.number().typeError(VALIDATION_MESSAGES.FORMAT.CATEGORIA_NUMERICA).required(VALIDATION_MESSAGES.REQUIRED.CATEGORIA),
-  orden: Yup.number().typeError(VALIDATION_MESSAGES.FORMAT.ORDEN_NUMERICO).required(VALIDATION_MESSAGES.REQUIRED.ORDEN),
+  idCategoria: Yup.number()
+    .typeError(VALIDATION_MESSAGES.FORMAT.CATEGORIA_NUMERICA)
+    .required(VALIDATION_MESSAGES.REQUIRED.CATEGORIA),
+  orden: Yup.number()
+    .typeError(VALIDATION_MESSAGES.FORMAT.ORDEN_NUMERICO)
+    .required(VALIDATION_MESSAGES.REQUIRED.ORDEN),
 });
 
 const MenuForm = ({ menu }) => {
@@ -24,7 +28,12 @@ const MenuForm = ({ menu }) => {
   const navigate = useNavigate();
 
   const handleOnSubmit = (values, { setSubmitting, resetForm }) => {
-    const payload = { ...values, activo: checked, idCategoria: Number(values.idCategoria), orden: Number(values.orden) };
+    const payload = {
+      ...values,
+      activo: checked,
+      idCategoria: Number(values.idCategoria),
+      orden: Number(values.orden),
+    };
     if (!values.idMenu) {
       dispatch(registrarMenu(payload))
         .unwrap()
@@ -34,7 +43,10 @@ const MenuForm = ({ menu }) => {
           navigate("/dashboard/listar-menu");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
       dispatch(modificarMenu(payload))
@@ -45,7 +57,10 @@ const MenuForm = ({ menu }) => {
           navigate("/dashboard/listar-menu");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
     setSubmitting(false);
@@ -89,11 +104,7 @@ const MenuForm = ({ menu }) => {
                   className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                   name="nombre"
                 />
-                <ErrorMessage
-                  name="nombre"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div className="my-3">
                 <label htmlFor="idCategoria" className="uppercase text-gray-600 block font-bold">
@@ -129,11 +140,7 @@ const MenuForm = ({ menu }) => {
                   className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                   name="orden"
                 />
-                <ErrorMessage
-                  name="orden"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="orden" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div className="my-3">
                 <label htmlFor="path" className="uppercase text-gray-600 block font-bold">
@@ -146,11 +153,7 @@ const MenuForm = ({ menu }) => {
                   className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                   name="path"
                 />
-                <ErrorMessage
-                  name="path"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="path" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div>
                 <button

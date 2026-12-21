@@ -1,4 +1,3 @@
-
 export const Pagination = ({
   totalPosts,
   postsPerPage,
@@ -37,7 +36,7 @@ export const Pagination = ({
             <button
               disabled={disabledNext}
               className="relative block rounded bg-sky-600 py-1.5 px-3 text-sm text-neutral-600 transition-all duration-300 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-700 dark:hover:text-white"
-              onClick={ handleNext}
+              onClick={handleNext}
             >
               <span aria-hidden="true">&raquo;</span>
             </button>
@@ -47,5 +46,3 @@ export const Pagination = ({
     </div>
   );
 };
-
-

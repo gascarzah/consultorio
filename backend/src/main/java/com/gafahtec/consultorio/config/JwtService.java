@@ -3,6 +3,7 @@ package com.gafahtec.consultorio.config;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 import javax.crypto.SecretKey;
@@ -28,6 +29,14 @@ public class JwtService {
   @Value("${application.security.jwt.refresh-token.expiration}")
   private long refreshExpiration;
 
+  public long getJwtExpiration() {
+    return jwtExpiration;
+  }
+
+  public long getRefreshExpiration() {
+    return refreshExpiration;
+  }
+
   public String extractUsername(String token) {
     return extractClaim(token, Claims::getSubject);
   }
@@ -48,12 +57,6 @@ public class JwtService {
     return buildToken(extraClaims, userDetails, jwtExpiration);
   }
 
-  public String generateRefreshToken(
-      UserDetails userDetails
-  ) {
-    return buildToken(new HashMap<>(), userDetails, refreshExpiration);
-  }
-
   private String buildToken(
           Map<String, Object> extraClaims,
           UserDetails userDetails,
@@ -65,6 +68,8 @@ public class JwtService {
             .builder()
             .claims(extraClaims)
             .subject(userDetails.getUsername())
+            // Sin id único, dos logins en el mismo segundo dan el mismo JWT y chocan con token.token UNIQUE.
+            .id(UUID.randomUUID().toString())
             .issuedAt(new Date(System.currentTimeMillis()))
             .expiration(new Date(System.currentTimeMillis() + expiration))
             .signWith(getSignInKey(), Jwts.SIG.HS256)

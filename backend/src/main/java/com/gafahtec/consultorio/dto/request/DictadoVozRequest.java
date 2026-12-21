@@ -45,10 +45,29 @@ public class DictadoVozRequest {
 	@PositiveOrZero(message = "tiempoProcesoSeg no puede ser negativo")
 	private Double tiempoProcesoSeg;
 
+	@PositiveOrZero(message = "tiempoTotalSeg no puede ser negativo")
+	@DecimalMax(value = "3600.0", message = "tiempoTotalSeg no es válido")
+	private Double tiempoTotalSeg;
+
 	@PositiveOrZero(message = "caracteres no puede ser negativo")
 	private Integer caracteres;
 
 	@DecimalMin(value = "0.0", message = "confianza debe estar entre 0 y 1")
 	@DecimalMax(value = "1.0", message = "confianza debe estar entre 0 y 1")
 	private Double confianza;
+
+	/** Corrección manual de un dictado ya registrado: solo números, nunca el texto. */
+	@Getter
+	@Setter
+	@NoArgsConstructor
+	@AllArgsConstructor
+	public static class Correccion {
+
+		@NotNull(message = "caracteresCorregidos es obligatorio")
+		@PositiveOrZero(message = "caracteresCorregidos no puede ser negativo")
+		private Integer caracteresCorregidos;
+
+		@PositiveOrZero(message = "caracteresFinales no puede ser negativo")
+		private Integer caracteresFinales;
+	}
 }

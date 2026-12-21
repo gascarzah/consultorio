@@ -5,7 +5,6 @@ import com.gafahtec.consultorio.dto.response.CitaResponse;
 import com.gafahtec.consultorio.dto.response.CitadosResponse;
 import com.gafahtec.consultorio.dto.response.DoctorDisponibleResponse;
 import com.gafahtec.consultorio.exception.ResourceNotFoundException;
-import com.gafahtec.consultorio.model.consultorio.Cita;
 import com.gafahtec.consultorio.service.ICitaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -180,21 +179,6 @@ public class CitaController {
         }
 
         return ResponseEntity.ok(paginas);
-    }
-
-    @Operation(summary = "Listar citas por fecha paginadas", description = "Devuelve las citas de una fecha específica paginadas.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
-            @ApiResponse(responseCode = "204", description = "Sin contenido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
-    @GetMapping("/pageable/{fecha}")
-    public ResponseEntity<List<Cita>> listarPageablePorFecha(Pageable pageable,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "3") int size,
-            @PathVariable String fecha) {
-        var obj = iCitaService.listarPorFecha(fecha);
-        return new ResponseEntity<>(obj, HttpStatus.OK);
     }
 
     @Operation(summary = "Listar citas por rango de fechas", description = "Devuelve las citas entre dos fechas (yyyy-MM-dd, inclusive) para la agenda. Limitado a la empresa del usuario; máximo 100 días.")

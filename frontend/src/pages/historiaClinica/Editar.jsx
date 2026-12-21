@@ -1,7 +1,7 @@
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import {HistoriaClinicaForm} from "../../components";
+import { HistoriaClinicaForm } from "../../components";
 
 import { useDispatch } from "react-redux";
 import { getHistoriaClinica } from "../../slices/historiaClinicaSlice";

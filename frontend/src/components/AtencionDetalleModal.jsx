@@ -71,9 +71,7 @@ export const AtencionDetalleModal = ({
 
         <div>
           <h2 className="text-sm font-semibold uppercase text-gray-500">Motivo</h2>
-          <p className="mt-1 whitespace-pre-wrap text-gray-800">
-            {motivoText || "Sin registro"}
-          </p>
+          <p className="mt-1 whitespace-pre-wrap text-gray-800">{motivoText || "Sin registro"}</p>
         </div>
 
         <div>
@@ -85,9 +83,7 @@ export const AtencionDetalleModal = ({
 
         <div>
           <h2 className="text-sm font-semibold uppercase text-gray-500">Informe</h2>
-          <p className="mt-1 whitespace-pre-wrap text-gray-800">
-            {informeText || "Sin registro"}
-          </p>
+          <p className="mt-1 whitespace-pre-wrap text-gray-800">{informeText || "Sin registro"}</p>
         </div>
 
         <button

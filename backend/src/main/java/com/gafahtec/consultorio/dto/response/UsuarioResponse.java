@@ -1,4 +1,4 @@
-package com.gafahtec.consultorio.dto.request;
+package com.gafahtec.consultorio.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

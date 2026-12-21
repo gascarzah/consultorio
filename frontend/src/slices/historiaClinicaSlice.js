@@ -1,5 +1,5 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import historiaclinicaAxios from '../config/axios';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import historiaclinicaAxios from "../config/axios";
 
 const initialState = {
   loading: false,
@@ -15,47 +15,47 @@ const initialState = {
 
 const getErrorMessage = (error) => {
   const data = error?.response?.data;
-  if (typeof data === 'string' && data.trim()) return data;
+  if (typeof data === "string" && data.trim()) return data;
   if (data?.message) return data.message;
-  if (typeof data === 'object' && data !== null) {
+  if (typeof data === "object" && data !== null) {
     return data.error || data.title || JSON.stringify(data);
   }
-  return error?.message || 'Error desconocido';
+  return error?.message || "Error desconocido";
 };
 
 const emptyPage = { content: [], totalElements: 0, first: true, last: true, number: 0 };
 
 export const registrarHistoriaClinica = createAsyncThunk(
-  'registrarHistoriaClinica',
+  "registrarHistoriaClinica",
   async (values, { rejectWithValue }) => {
     try {
       const { idHistoriaClinica, ...rest } = values || {};
       const payload =
-        idHistoriaClinica === '' || idHistoriaClinica == null
+        idHistoriaClinica === "" || idHistoriaClinica == null
           ? rest
           : { ...rest, idHistoriaClinica };
-      const { data } = await historiaclinicaAxios.post('/historiasClinicas', payload);
+      const { data } = await historiaclinicaAxios.post("/historiasClinicas", payload);
       return data;
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 export const modificarHistoriaClinica = createAsyncThunk(
-  'modificarHistoriaClinica',
+  "modificarHistoriaClinica",
   async (values, { rejectWithValue }) => {
     try {
-      const { data } = await historiaclinicaAxios.put('/historiasClinicas', values);
+      const { data } = await historiaclinicaAxios.put("/historiasClinicas", values);
       return data;
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 export const getHistoriaClinica = createAsyncThunk(
-  'getHistoriaClinica',
+  "getHistoriaClinica",
   async (id, { rejectWithValue }) => {
     try {
       const { data } = await historiaclinicaAxios.get(`/historiasClinicas/${id}`);
@@ -63,11 +63,11 @@ export const getHistoriaClinica = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 export const getHistoriaClinicas = createAsyncThunk(
-  'getHistoriaClinicas',
+  "getHistoriaClinicas",
   async (_, { rejectWithValue }) => {
     try {
       const response = await historiaclinicaAxios.get(`/historiasClinicas`);
@@ -76,11 +76,11 @@ export const getHistoriaClinicas = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 export const getHistoriaClinicasPaginado = createAsyncThunk(
-  'getHistoriaClinicasPaginado',
+  "getHistoriaClinicasPaginado",
   async (values, { rejectWithValue }) => {
     try {
       const params = {
@@ -98,11 +98,11 @@ export const getHistoriaClinicasPaginado = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 export const eliminarHistoriaClinica = createAsyncThunk(
-  'eliminarHistoriaClinica',
+  "eliminarHistoriaClinica",
   async (id, { rejectWithValue }) => {
     try {
       await historiaclinicaAxios.delete(`/historiasClinicas/${id}`);
@@ -110,11 +110,11 @@ export const eliminarHistoriaClinica = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }
-  }
+  },
 );
 
 const historiaClinicaSlice = createSlice({
-  name: 'historiaClinica',
+  name: "historiaClinica",
   initialState,
   reducers: { resetState: () => initialState },
   extraReducers(builder) {
@@ -125,12 +125,12 @@ const historiaClinicaSlice = createSlice({
       .addCase(registrarHistoriaClinica.fulfilled, (state) => {
         state.loading = false;
         state.code = 201;
-        state.message = 'Historia clínica registrada';
+        state.message = "Historia clínica registrada";
       })
       .addCase(registrarHistoriaClinica.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 400;
-        state.message = typeof payload === 'string' ? payload : payload?.message;
+        state.message = typeof payload === "string" ? payload : payload?.message;
       })
       .addCase(modificarHistoriaClinica.pending, (state) => {
         state.loading = true;
@@ -138,34 +138,34 @@ const historiaClinicaSlice = createSlice({
       .addCase(modificarHistoriaClinica.fulfilled, (state) => {
         state.loading = false;
         state.code = 200;
-        state.message = 'Historia clínica modificada';
+        state.message = "Historia clínica modificada";
       })
       .addCase(modificarHistoriaClinica.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 400;
-        state.message = typeof payload === 'string' ? payload : payload?.message;
+        state.message = typeof payload === "string" ? payload : payload?.message;
       })
       .addCase(getHistoriaClinica.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = 200;
-        state.message = 'HistoriaClinica encontrado';
+        state.message = "HistoriaClinica encontrado";
         state.historiaClinica = payload;
       })
       .addCase(getHistoriaClinica.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 404;
-        state.message = typeof payload === 'string' ? payload : payload?.message;
+        state.message = typeof payload === "string" ? payload : payload?.message;
       })
       .addCase(getHistoriaClinicas.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = 200;
-        state.message = 'HistoriaClinicas encontrados';
+        state.message = "HistoriaClinicas encontrados";
         state.historiaClinicas = payload || [];
       })
       .addCase(getHistoriaClinicas.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 400;
-        state.message = typeof payload === 'string' ? payload : payload?.message;
+        state.message = typeof payload === "string" ? payload : payload?.message;
       })
       .addCase(getHistoriaClinicasPaginado.pending, (state) => {
         state.loading = true;
@@ -173,7 +173,7 @@ const historiaClinicaSlice = createSlice({
       .addCase(getHistoriaClinicasPaginado.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = 200;
-        state.message = 'HistoriaClinicas encontrados';
+        state.message = "HistoriaClinicas encontrados";
         state.historiaClinicas = payload?.content || [];
         state.total = payload?.totalElements || 0;
         state.prev = payload?.first;
@@ -183,7 +183,7 @@ const historiaClinicaSlice = createSlice({
       .addCase(getHistoriaClinicasPaginado.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 400;
-        state.message = typeof payload === 'string' ? payload : payload?.message;
+        state.message = typeof payload === "string" ? payload : payload?.message;
         state.historiaClinicas = [];
         state.total = 0;
       })
@@ -193,17 +193,17 @@ const historiaClinicaSlice = createSlice({
       .addCase(eliminarHistoriaClinica.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.code = 200;
-        state.message = 'Historia clínica eliminada';
+        state.message = "Historia clínica eliminada";
         state.historiaClinicas = state.historiaClinicas.filter(
-          (historia) => historia.idHistoriaClinica !== payload
+          (historia) => historia.idHistoriaClinica !== payload,
         );
       })
       .addCase(eliminarHistoriaClinica.rejected, (state, { payload }) => {
         state.loading = false;
         state.code = 500;
         state.message =
-          (typeof payload === 'string' ? payload : payload?.message) ||
-          'No se pudo eliminar la historia clínica';
+          (typeof payload === "string" ? payload : payload?.message) ||
+          "No se pudo eliminar la historia clínica";
       });
   },
 });

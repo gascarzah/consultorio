@@ -1,10 +1,11 @@
-import { Outlet, Navigate, useNavigate, Link, useLocation } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar } from '../components/Sidebar';
-import { useEffect, useState, useRef } from 'react';
-import { loadAuthProfile, logout } from '../slices/authSlice';
-import { getUsuario } from '../slices/usuarioSlice';
-import { getPageTitle } from '../utils/pageTitles';
+import { Outlet, Navigate, useNavigate, Link, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Sidebar } from "../components/Sidebar";
+import { useEffect, useState, useRef } from "react";
+import { loadAuthProfile, logout } from "../slices/authSlice";
+import { getUsuario } from "../slices/usuarioSlice";
+import { cerrarSesionEnServidor } from "../slices/sessionSlice";
+import { getPageTitle } from "../utils/pageTitles";
 
 const RutaProtegida = () => {
   const { logged, email, rol, loading } = useSelector((state) => state.auth);
@@ -18,15 +19,16 @@ const RutaProtegida = () => {
   const pageTitle = getPageTitle(location.pathname);
 
   const getInitials = (emailValue) => {
-    if (!emailValue) return 'U';
-    const parts = emailValue.split('@')[0].split('.');
+    if (!emailValue) return "U";
+    const parts = emailValue.split("@")[0].split(".");
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
     return emailValue[0].toUpperCase();
   };
 
-  const handleCerrarSesion = () => {
+  const handleCerrarSesion = async () => {
+    await cerrarSesionEnServidor();
     dispatch(logout());
     localStorage.removeItem("token");
     navigate("/");
@@ -46,9 +48,9 @@ const RutaProtegida = () => {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -67,20 +69,17 @@ const RutaProtegida = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Sidebar
-        isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen((prev) => !prev)}
-      />
+      <Sidebar isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen((prev) => !prev)} />
 
-      <main className={`transition-all duration-300 ease-in-out ${isSidebarOpen ? 'ml-64' : 'ml-20'}`}>
+      <main
+        className={`transition-all duration-300 ease-in-out ${isSidebarOpen ? "ml-64" : "ml-20"}`}
+      >
         <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
           <div className="px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-14">
               <div>
                 <p className="text-xs text-gray-500 leading-none mb-0.5">Consultorio</p>
-                <h1 className="text-lg font-semibold text-gray-900 leading-tight">
-                  {pageTitle}
-                </h1>
+                <h1 className="text-lg font-semibold text-gray-900 leading-tight">{pageTitle}</h1>
               </div>
 
               <div className="relative" ref={dropdownRef}>
@@ -93,15 +92,19 @@ const RutaProtegida = () => {
                     {getInitials(userEmail)}
                   </div>
                   <span className="text-sm font-medium text-gray-700 hidden sm:inline">
-                    {userEmail || 'Usuario'}
+                    {userEmail || "Usuario"}
                   </span>
                   <svg
-                    className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`}
+                    className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isProfileOpen ? "rotate-180" : ""}`}
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
                     fill="currentColor"
                   >
-                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                    <path
+                      fillRule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </button>
 

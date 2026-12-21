@@ -1,0 +1,4 @@
+# Scripts que corren en Linux (Docker/CI): siempre LF, aunque Windows use core.autocrlf=true.
+gradlew text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf

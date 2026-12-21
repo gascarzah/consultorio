@@ -16,13 +16,9 @@ const OlvidePassword = () => {
         email: email.trim(),
       });
       setDone(true);
-      toast.success(
-        data.message || "Si el correo existe, recibirá instrucciones."
-      );
+      toast.success(data.message || "Si el correo existe, recibirá instrucciones.");
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || "No se pudo enviar la solicitud."
-      );
+      toast.error(err.response?.data?.message || "No se pudo enviar la solicitud.");
     } finally {
       setLoading(false);
     }
@@ -30,26 +26,17 @@ const OlvidePassword = () => {
 
   return (
     <>
-      <h1 className="text-sky-600 font-black text-6xl capitalize">
-        Recupera tu acceso
-      </h1>
+      <h1 className="text-sky-600 font-black text-6xl capitalize">Recupera tu acceso</h1>
 
-      <form
-        className="my-10 bg-white shadow rounded p-10"
-        onSubmit={handleSubmit}
-      >
+      <form className="my-10 bg-white shadow rounded p-10" onSubmit={handleSubmit}>
         {done ? (
           <p className="text-gray-600 text-sm">
-            Si el correo está registrado, recibirá un enlace para restablecer
-            su contraseña.
+            Si el correo está registrado, recibirá un enlace para restablecer su contraseña.
           </p>
         ) : (
           <>
             <div className="my-5">
-              <label
-                htmlFor="email"
-                className="uppercase text-gray-600 block font-bold"
-              >
+              <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
                 Email
               </label>
               <input
@@ -73,10 +60,7 @@ const OlvidePassword = () => {
         )}
       </form>
       <nav className="lg:flex lg:justify-between">
-        <Link
-          to="/"
-          className="block text-center my-5 text-slate-500 uppercase text-sm"
-        >
+        <Link to="/" className="block text-center my-5 text-slate-500 uppercase text-sm">
           Ya tienes una cuenta? Inicia Sesion
         </Link>
       </nav>

@@ -10,10 +10,7 @@ import { InputText } from "primereact/inputtext";
 import { Tag } from "primereact/tag";
 import { toast } from "react-toastify";
 import { SweetDelete } from "../../utils";
-import {
-  eliminarCategoriaMenu,
-  getCategoriasMenuPaginado,
-} from "../../slices/categoriaMenuSlice";
+import { eliminarCategoriaMenu, getCategoriasMenuPaginado } from "../../slices/categoriaMenuSlice";
 
 const ListarCategoriaMenu = () => {
   const { categoriasMenu, total, loading } = useSelector((state) => state.categoriaMenu);
@@ -30,7 +27,7 @@ const ListarCategoriaMenu = () => {
         page: currentPage,
         size: itemsPerPage,
         ...(searchTerm?.trim() ? { search: searchTerm.trim() } : {}),
-      })
+      }),
     );
   }, [dispatch, currentPage, itemsPerPage, searchTerm]);
 
@@ -54,7 +51,7 @@ const ListarCategoriaMenu = () => {
         page: currentPage,
         size: itemsPerPage,
         ...(searchTerm?.trim() ? { search: searchTerm.trim() } : {}),
-      })
+      }),
     );
   };
 
@@ -84,9 +81,18 @@ const ListarCategoriaMenu = () => {
           </div>
           <div className="flex gap-2">
             <Link to="agregar-categoria-menu">
-              <Button icon="pi pi-plus" className="p-button-sm p-button-success" tooltip="Agregar Categoría" />
+              <Button
+                icon="pi pi-plus"
+                className="p-button-sm p-button-success"
+                tooltip="Agregar Categoría"
+              />
             </Link>
-            <Button icon="pi pi-refresh" className="p-button-sm p-button-outlined" tooltip="Actualizar" onClick={recargar} />
+            <Button
+              icon="pi pi-refresh"
+              className="p-button-sm p-button-outlined"
+              tooltip="Actualizar"
+              onClick={recargar}
+            />
           </div>
         </div>
       </div>
@@ -124,7 +130,10 @@ const ListarCategoriaMenu = () => {
           body={(rowData) => (
             <div className="flex gap-2">
               <Link to={`editar-categoria-menu/${rowData?.idCategoria}`}>
-                <Button icon="pi pi-pencil" className="p-button-sm p-button-text p-button-warning" />
+                <Button
+                  icon="pi pi-pencil"
+                  className="p-button-sm p-button-text p-button-warning"
+                />
               </Link>
               <Button
                 icon="pi pi-trash"

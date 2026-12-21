@@ -31,6 +31,10 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Dictado: servicio "whisper" (perfil opcional "voz") o whisper-service en el host
+      # (VOZ_URL=http://host.docker.internal:8001). Sin servicio, /voz/transcribir responde 503.
+      VOZ_URL: ${VOZ_URL:-http://whisper:8001}
+      VOZ_API_KEY: ${VOZ_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,6 +62,30 @@ services:
     networks:
       - consultorio-net
 
+  # Opcional: docker compose -f docker-compose.prod.yml --env-file .env.prod --profile voz up -d --build
+  # Nunca publicar su puerto: el audio clínico no debe salir de la red interna.
+  whisper:
+    build:
+      context: ./whisper-service
+    container_name: consultorio-whisper-prod
+    profiles: ["voz"]
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_API_KEY: ${VOZ_API_KEY:-}
+    expose:
+      - "8001"
+    volumes:
+      - whisper_models_prod:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request,sys; r=json.load(urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4)); sys.exit(0 if r.get('estado')=='ok' else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    restart: unless-stopped
+    networks:
+      - consultorio-net
+
   proxy:
     image: nginx:1.27-alpine
     container_name: consultorio-proxy-prod
@@ -76,6 +104,7 @@ services:
 
 volumes:
   postgres_data_prod:
+  whisper_models_prod:
 
 networks:
   consultorio-net:

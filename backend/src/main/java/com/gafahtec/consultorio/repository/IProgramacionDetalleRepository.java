@@ -23,15 +23,6 @@ public interface IProgramacionDetalleRepository extends IGenericRepository<Progr
   @Query("SELECT pd FROM ProgramacionDetalle pd WHERE  pd.empleado.numeroDocumento = :numeroDocumento and pd.empleado.empresa.idEmpresa = :idEmpresa and pd.activo = :activo order by pd.fecha asc")
   List<ProgramacionDetalle> findByEmpleadoAndEstado(String numeroDocumento, Integer idEmpresa, Boolean activo);
 
-  // @Query("SELECT new
-  // com.gafahtec.consultorio.dto.response.ProgramacionDetalleResponse"
-  // + "(pd.idProgramacionDetalle, pd.fecha, pd.diaSemana, pd.numeroDiaSemana,
-  // pd.estado, pd.empleado, pd.programacion, count(c.idCita ) ) "
-  // + "FROM Cita c join cita.programacionDetalle pd group by
-  // pd.idProgramacionDetalle, pd.fecha, pd.diaSemana, pd.numeroDiaSemana,
-  // pd.empleado, pd.programacion ")
-  // Page<ProgramacionDetalleResponse> listarPageable(Pageable pageable);
-
   @Query("Select p from ProgramacionDetalle p  where  p.activo = true ")
   Page<ProgramacionDetalle> listarProgramacionDetalleActivoPageable(Pageable pageable);
 
@@ -60,18 +51,12 @@ public interface IProgramacionDetalleRepository extends IGenericRepository<Progr
       Pageable pageable);
 
   @Query("SELECT pp FROM ProgramacionDetalle pp WHERE pp.activo = true")
-  // @Query("SELECT pp FROM ProgramacionDetalle pp WHERE pp.empleado.idEmpleado =
-  // :idMedico and pp.estado = :estado and pp.numeroDiaSemana = :numeroDiaSemana")
   List<ProgramacionDetalle> citasPendientes(@Param("idMedico") Integer idMedico, @Param("estado") Boolean estado,
       @Param("numeroDiaSemana") Integer numeroDiaSemana);
 
   List<ProgramacionDetalle> findByActivo(Boolean activo);
 
   @Query("SELECT pp FROM ProgramacionDetalle pp WHERE pp.activo = true")
-  // @Query("SELECT pd FROM ProgramacionDetalle pd join pd.empleado emp join
-  // pd.programacion prog where emp.idEmpleado = :idMedico and
-  // prog.strFechaInicial = :strFechaInicial and prog.strFechaFinal
-  // =:strFechaFinal")
   List<ProgramacionDetalle> verificaProgramacion(@Param("idMedico") Integer idMedico,
       @Param("strFechaInicial") String strFechaInicial, @Param("strFechaFinal") String strFechaFinal);
 

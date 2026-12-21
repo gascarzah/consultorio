@@ -17,9 +17,17 @@ import { getHorariosDisponibles } from "../../slices/horarioSlice";
 import { getHistoriaClinicas } from "../../slices/historiaClinicaSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
 
-import { LISTAR_CITA, MENSAJE_GUARDADO_EXITOSO, MENSAJE_MODIFICADO_EXITOSO, SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
-import Calendar from 'react-calendar';
-import 'react-calendar/dist/Calendar.css';
+import {
+  LISTAR_CITA,
+  MENSAJE_GUARDADO_EXITOSO,
+  MENSAJE_MODIFICADO_EXITOSO,
+  SWEET_GUARDO,
+  SWEET_MODIFICO,
+  SWEET_SUCESS,
+  SweetCrud,
+} from "../../utils";
+import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 
@@ -34,21 +42,12 @@ export const CitaForm = ({ cita }) => {
   const { email } = useSelector((state) => state.auth);
   const { user } = useSelector((state) => state.usuario);
   const { empleados } = useSelector((state) => state.empleado);
-  
-  // Debug: Log de la cita recibida
-
-  // Debug: useEffect para monitorear cambios en la cita
-  useEffect(() => {
-    if (cita?.idCita) {
-    }
-  }, [cita]);
-  
 
   const [dias, setDias] = useState([]);
   const [listaCitas, setListaCitas] = useState([]);
   const [listaHorarios, setListaHorarios] = useState([]);
   const [listaEmpleados, setListaEmpleados] = useState([]);
-  
+
   const [handleSelectHistoriaClinica, setHandleSelectHistoriaClinica] = useState([]);
   const [clienteQuery, setClienteQuery] = useState("");
   const dispatch = useDispatch();
@@ -59,8 +58,12 @@ export const CitaForm = ({ cita }) => {
   const prefillFecha = cita?.idCita ? null : searchParams.get("fecha");
   const prefillHora = cita?.idCita ? null : searchParams.get("hora");
   const prefillMedico = cita?.idCita ? null : searchParams.get("medico");
-  const [prefill, setPrefill] = useState({ numeroDocumento: "", idProgramacionDetalle: "", idHorario: "" });
-  
+  const [prefill, setPrefill] = useState({
+    numeroDocumento: "",
+    idProgramacionDetalle: "",
+    idHorario: "",
+  });
+
   const [listaHistoriaClinicas, setListaHistoriaClinicas] = useState([]);
   const [value, onChange] = useState(new Date());
 
@@ -94,8 +97,7 @@ export const CitaForm = ({ cita }) => {
     if (email) {
       dispatch(getUsuario(email))
         .unwrap()
-        .then((resultado) => {
-        })
+        .then((resultado) => {})
         .catch((error) => {
           console.error("Error al obtener datos del usuario:", error);
           toast.error(VALIDATION_MESSAGES.ERROR.ERROR_OBTENER_USUARIO);
@@ -119,25 +121,30 @@ export const CitaForm = ({ cita }) => {
     }
   }, [user?.idEmpresa, dispatch]);
 
-  const cargarHorariosDisponibles = useCallback((idProgramacionDetalle) => {
-    if (!idProgramacionDetalle || !user?.idEmpresa) {
-      setListaHorarios([]);
-      return;
-    }
-    dispatch(getHorariosDisponibles({
-      idProgramacionDetalle,
-      idEmpresa: user.idEmpresa,
-    }))
-      .unwrap()
-      .then((resultado) => {
-        setListaHorarios(normalizeToArray(resultado));
-      })
-      .catch((errores) => {
-        console.error("Error al obtener horarios:", errores);
+  const cargarHorariosDisponibles = useCallback(
+    (idProgramacionDetalle) => {
+      if (!idProgramacionDetalle || !user?.idEmpresa) {
         setListaHorarios([]);
-        toast.error(errores.message || VALIDATION_MESSAGES.ERROR.ERROR_OBTENER_HORARIOS);
-      });
-  }, [dispatch, user?.idEmpresa]);
+        return;
+      }
+      dispatch(
+        getHorariosDisponibles({
+          idProgramacionDetalle,
+          idEmpresa: user.idEmpresa,
+        }),
+      )
+        .unwrap()
+        .then((resultado) => {
+          setListaHorarios(normalizeToArray(resultado));
+        })
+        .catch((errores) => {
+          console.error("Error al obtener horarios:", errores);
+          setListaHorarios([]);
+          toast.error(errores.message || VALIDATION_MESSAGES.ERROR.ERROR_OBTENER_HORARIOS);
+        });
+    },
+    [dispatch, user?.idEmpresa],
+  );
 
   const getHistoriasClinicas = useCallback(() => {
     dispatch(getHistoriaClinicas())
@@ -164,28 +171,31 @@ export const CitaForm = ({ cita }) => {
     getHistoriasClinicas();
   }, [getHistoriasClinicas]);
 
-  const handleProgramacionDetallada = useCallback((numeroDocumento) => {
-    if (numeroDocumento) {
-      dispatch(
-        getProgramacionDetalles({
-          numeroDocumento: numeroDocumento,
-          idEmpresa: user.idEmpresa,
-        })
-      )
-        .unwrap()
-        .then((resultado) => {
-          setDias(normalizeToArray(resultado));
-          setListaCitas([]);
-        })
-        .catch((errores) => {
-          setListaCitas([]);
-          setDias([]);
-        });
-    } else {
-      setListaCitas([]);
-      setDias([]);
-    }
-  }, [dispatch, user?.idEmpresa]);
+  const handleProgramacionDetallada = useCallback(
+    (numeroDocumento) => {
+      if (numeroDocumento) {
+        dispatch(
+          getProgramacionDetalles({
+            numeroDocumento: numeroDocumento,
+            idEmpresa: user.idEmpresa,
+          }),
+        )
+          .unwrap()
+          .then((resultado) => {
+            setDias(normalizeToArray(resultado));
+            setListaCitas([]);
+          })
+          .catch((errores) => {
+            setListaCitas([]);
+            setDias([]);
+          });
+      } else {
+        setListaCitas([]);
+        setDias([]);
+      }
+    },
+    [dispatch, user?.idEmpresa],
+  );
   useEffect(() => {
     if (!cita?.idCita || !user?.idEmpresa) return;
 
@@ -210,7 +220,7 @@ export const CitaForm = ({ cita }) => {
     cita?.programacionDetalle?.idProgramacionDetalle,
     handleProgramacionDetallada,
     cargarHorariosDisponibles,
-    user?.idEmpresa
+    user?.idEmpresa,
   ]);
 
   // Precarga desde la agenda, paso 1: médico -> sus días programados.
@@ -233,16 +243,16 @@ export const CitaForm = ({ cita }) => {
   useEffect(() => {
     if (!prefillHora || !prefill.idProgramacionDetalle || prefill.idHorario) return;
     const bloque = normalizeToArray(listaHorarios).find((h) =>
-      (h.descripcion || "").trim().startsWith(prefillHora)
+      (h.descripcion || "").trim().startsWith(prefillHora),
     );
     if (bloque) {
       setPrefill((p) => ({ ...p, idHorario: String(bloque.idHorario) }));
     }
   }, [listaHorarios, prefillHora, prefill.idProgramacionDetalle, prefill.idHorario]);
 
-
   const handleSubmit = (values, resetForm) => {
-    const idHistoriaClinicaSeleccionada = values.idHistoriaClinica || handleSelectHistoriaClinica?.id;
+    const idHistoriaClinicaSeleccionada =
+      values.idHistoriaClinica || handleSelectHistoriaClinica?.id;
     if (!idHistoriaClinicaSeleccionada) {
       toast.error(VALIDATION_MESSAGES.ERROR.CLIENTE_LISTA);
       return;
@@ -254,29 +264,25 @@ export const CitaForm = ({ cita }) => {
           ...values,
           idHistoriaClinica: idHistoriaClinicaSeleccionada,
           atendido: false,
-        })
+        }),
       )
         .unwrap()
         .then((resultado) => {
-          SweetCrud(SWEET_MODIFICO,SWEET_SUCESS)
+          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
           navigate(LISTAR_CITA);
         })
-        .catch((errores) => {
-          
-        });
+        .catch((errores) => {});
     } else {
-
       const valores = {
         ...values,
         idHistoriaClinica: idHistoriaClinicaSeleccionada,
         atendido: false,
       };
 
-
       dispatch(registrarCita(valores))
         .unwrap()
         .then((resultado) => {
-          SweetCrud(SWEET_GUARDO,SWEET_SUCESS) 
+          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
           navigate(LISTAR_CITA);
         })
         .catch((errores) => {
@@ -296,8 +302,7 @@ export const CitaForm = ({ cita }) => {
         .then((resultado) => {
           setListaCitas(resultado);
         })
-        .catch((errores) => {
-        });
+        .catch((errores) => {});
     } else {
       setListaCitas([]);
     }
@@ -329,9 +334,7 @@ export const CitaForm = ({ cita }) => {
     const normalized = query.trim().toLowerCase();
     const match =
       listaHistoriaClinicas.find((item) => item.name === query) ||
-      listaHistoriaClinicas.find(
-        (item) => (item.name || "").trim().toLowerCase() === normalized
-      );
+      listaHistoriaClinicas.find((item) => (item.name || "").trim().toLowerCase() === normalized);
     if (match) {
       setHandleSelectHistoriaClinica(match);
       setFieldValue("idHistoriaClinica", match.id || "");
@@ -353,9 +356,6 @@ export const CitaForm = ({ cita }) => {
           idHorario: cita?.horario?.idHorario ?? prefill.idHorario,
           idHistoriaClinica: cita?.historiaClinica?.idHistoriaClinica ?? "",
         }}
-        // Debug: Log de initialValues
-        onInit={(values) => {
-        }}
         enableReinitialize={true}
         onSubmit={(values, { resetForm }) => {
           handleSubmit(values, resetForm);
@@ -363,10 +363,8 @@ export const CitaForm = ({ cita }) => {
         validationSchema={nuevaCitaSchema}
       >
         {({ errors, touched, values, handleChange, setFieldValue }) => {
-          // Debug: Log de values en render
-          
           return (
-            <Form className="my-10 bg-white shadow rounded p-10 w-2/5 flex flex-col "> 
+            <Form className="my-10 bg-white shadow rounded p-10 w-2/5 flex flex-col ">
               <div className="my-3">
                 <label
                   htmlFor="numeroDocumento"
@@ -389,11 +387,15 @@ export const CitaForm = ({ cita }) => {
                   <option value="" label="Selecciona medico">
                     Selecciona un Medico
                   </option>
-                  {medicoActual && !empleadosList.some((e) => e.numeroDocumento === medicoActual.numeroDocumento) && (
-                    <option value={medicoActual.numeroDocumento}>
-                      {medicoActual.apellidoPaterno} {medicoActual.apellidoMaterno}, {medicoActual.nombres}
-                    </option>
-                  )}
+                  {medicoActual &&
+                    !empleadosList.some(
+                      (e) => e.numeroDocumento === medicoActual.numeroDocumento,
+                    ) && (
+                      <option value={medicoActual.numeroDocumento}>
+                        {medicoActual.apellidoPaterno} {medicoActual.apellidoMaterno},{" "}
+                        {medicoActual.nombres}
+                      </option>
+                    )}
                   {empleadosList.length > 0 &&
                     empleadosList.map((empleado, index) => {
                       return (
@@ -401,9 +403,7 @@ export const CitaForm = ({ cita }) => {
                           key={`medico-${index}-${empleado.numeroDocumento}`}
                           value={empleado.numeroDocumento}
                         >
-                          {empleado.apellidoPaterno}{" "}
-                          {empleado.apellidoMaterno},{" "}
-                          {empleado.nombres}
+                          {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
                         </option>
                       );
                     })}
@@ -415,9 +415,9 @@ export const CitaForm = ({ cita }) => {
                 />
               </div>
 
-                  {/* <div className="my-3">
+              {/* <div className="my-3">
                   <Calendar onChange={onChange} value={value} minDate={value} /> */}
-                  {/* </div> */}
+              {/* </div> */}
 
               <div className="my-3">
                 <label
@@ -443,11 +443,18 @@ export const CitaForm = ({ cita }) => {
                   <option value="" label="Selecciona dia">
                     Selecciona un Dia
                   </option>
-                  {diaActual && !diasList.some((d) => d.idProgramacionDetalle === diaActual.idProgramacionDetalle) && (
-                    <option value={diaActual.idProgramacionDetalle}>
-                      {diaActual.diaSemana} ({diaActual.fecha ? diaActual.fecha.split("-").reverse().join("/") : "Sin fecha"})
-                    </option>
-                  )}
+                  {diaActual &&
+                    !diasList.some(
+                      (d) => d.idProgramacionDetalle === diaActual.idProgramacionDetalle,
+                    ) && (
+                      <option value={diaActual.idProgramacionDetalle}>
+                        {diaActual.diaSemana} (
+                        {diaActual.fecha
+                          ? diaActual.fecha.split("-").reverse().join("/")
+                          : "Sin fecha"}
+                        )
+                      </option>
+                    )}
                   {diasList.length > 0 &&
                     diasList.map((item, index) => {
                       const fechaFormateada = item.fecha
@@ -471,10 +478,7 @@ export const CitaForm = ({ cita }) => {
               </div>
 
               <div className="my-3">
-                <label
-                  htmlFor="idHorario"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="idHorario" className="uppercase text-gray-600 block font-bold">
                   Horario
                 </label>
                 <Field
@@ -508,15 +512,11 @@ export const CitaForm = ({ cita }) => {
               </div>
 
               <div className="my-3">
-                <label
-                  htmlFor="cliente"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="cliente" className="uppercase text-gray-600 block font-bold">
                   Cliente
                 </label>
 
                 {cita?.idCita ? (
-                  
                   <div className="my-3">
                     <select
                       name="idHistoriaClinica"
@@ -528,13 +528,10 @@ export const CitaForm = ({ cita }) => {
                       className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                     >
                       <option value="">Selecciona un cliente</option>
-                      
+
                       {listaHistoriaClinicas?.map((item, index) => {
                         return (
-                          <option
-                            key={item.id}
-                            value={item.id}
-                          >
+                          <option key={item.id} value={item.id}>
                             {item.name}
                           </option>
                         );
@@ -547,32 +544,30 @@ export const CitaForm = ({ cita }) => {
                       <input
                         type="text"
                         value={clienteQuery}
-                        onChange={(e) =>
-                          handleClienteQueryChange(e.target.value, setFieldValue)
-                        }
+                        onChange={(e) => handleClienteQueryChange(e.target.value, setFieldValue)}
                         placeholder="Buscar por apellido, nombre o documento..."
                         autoComplete="off"
                         className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
                       />
                       {sugerenciasCliente.length > 0 &&
                         fold(clienteQuery) !== fold(handleSelectHistoriaClinica?.name) && (
-                        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-                          {sugerenciasCliente.map((item) => (
-                            <li key={item.id}>
-                              <button
-                                type="button"
-                                className="w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-sky-50"
-                                onClick={() => elegirCliente(item, setFieldValue)}
-                              >
-                                {item.name}
-                                {item.documento ? (
-                                  <span className="ml-2 text-gray-500">{item.documento}</span>
-                                ) : null}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                          <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                            {sugerenciasCliente.map((item) => (
+                              <li key={item.id}>
+                                <button
+                                  type="button"
+                                  className="w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-sky-50"
+                                  onClick={() => elegirCliente(item, setFieldValue)}
+                                >
+                                  {item.name}
+                                  {item.documento ? (
+                                    <span className="ml-2 text-gray-500">{item.documento}</span>
+                                  ) : null}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                     </div>
                     <Field type="hidden" name="idHistoriaClinica" />
                   </>
@@ -598,5 +593,3 @@ export const CitaForm = ({ cita }) => {
     </>
   );
 };
-
-

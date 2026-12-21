@@ -1,10 +1,11 @@
 package com.gafahtec.consultorio.controller;
 
 import com.gafahtec.consultorio.dto.request.DiasPorEmpleadoRequest;
+import com.gafahtec.consultorio.dto.response.DiasPorEmpleadoResponse;
 import com.gafahtec.consultorio.model.auth.Empleado;
 import com.gafahtec.consultorio.model.consultorio.DiasPorEmpleado;
 import com.gafahtec.consultorio.repository.IEmpleadoRepository;
-import com.gafahtec.consultorio.service.DiasPorEmpleadoService;
+import com.gafahtec.consultorio.service.IDiasPorEmpleadoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -24,7 +25,7 @@ import java.util.List;
 @Tag(name = "DiasPorEmpleado", description = "Operaciones sobre los días asignados a empleados")
 public class DiasPorEmpleadoController {
 
-    private final DiasPorEmpleadoService diasPorEmpleadoService;
+    private final IDiasPorEmpleadoService diasPorEmpleadoService;
     private final IEmpleadoRepository empleadoRepository;
 
     @Operation(summary = "Registrar días por empleado", description = "Registra los días asignados a un empleado.")
@@ -34,7 +35,7 @@ public class DiasPorEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
-    public ResponseEntity<DiasPorEmpleado> registrarDias(@RequestBody DiasPorEmpleadoRequest request) {
+    public ResponseEntity<DiasPorEmpleadoResponse> registrarDias(@RequestBody DiasPorEmpleadoRequest request) {
         Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
                 .orElseThrow(() -> new EntityNotFoundException("Empleado no encontrado"));
 
@@ -53,7 +54,7 @@ public class DiasPorEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/{idEmpleado}")
-    public ResponseEntity<List<DiasPorEmpleado>> obtenerPorEmpleado(@PathVariable Integer idEmpleado) {
+    public ResponseEntity<List<DiasPorEmpleadoResponse>> obtenerPorEmpleado(@PathVariable Integer idEmpleado) {
         return ResponseEntity.ok(diasPorEmpleadoService.listarPorEmpleado(idEmpleado));
     }
 
@@ -63,8 +64,8 @@ public class DiasPorEmpleadoController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping
-    public ResponseEntity<List<DiasPorEmpleado>> empleadosPorEmpresa(@RequestParam("idEmpresa") Integer idEmpresa) {
-        List<DiasPorEmpleado> lista = diasPorEmpleadoService.empleadosPorEmpresa(idEmpresa);
+    public ResponseEntity<List<DiasPorEmpleadoResponse>> empleadosPorEmpresa(@RequestParam("idEmpresa") Integer idEmpresa) {
+        List<DiasPorEmpleadoResponse> lista = diasPorEmpleadoService.empleadosPorEmpresa(idEmpresa);
         return ResponseEntity.ok(lista);
     }
 }

@@ -18,6 +18,14 @@ export async function registrarDictado(datos) {
   return data;
 }
 
+/**
+ * Corrección manual de un dictado (HU045): solo números ({ caracteresCorregidos, caracteresFinales }),
+ * nunca el texto. Mejor esfuerzo, igual que registrarDictado.
+ */
+export async function registrarCorreccionDictado(idDictadoVoz, medicion) {
+  await clienteAxios.patch(`/voz/dictados/${idDictadoVoz}/correccion`, medicion, { timeout: 8000 });
+}
+
 /** Métricas de uso del dictado (HU045). Fechas "YYYY-MM-DD"; sin fechas = últimos 30 días. */
 export async function obtenerMetricasVoz({ desde, hasta } = {}) {
   const { data } = await clienteAxios.get("/voz/metricas", { params: { desde, hasta } });

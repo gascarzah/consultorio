@@ -36,7 +36,10 @@ const CategoriaMenuForm = ({ categoriaMenu }) => {
           navigate("/dashboard/listar-categoria-menu");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
+          );
         });
     } else {
       dispatch(modificarCategoriaMenu(payload))
@@ -47,7 +50,10 @@ const CategoriaMenuForm = ({ categoriaMenu }) => {
           navigate("/dashboard/listar-categoria-menu");
         })
         .catch((errores) => {
-          SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR);
+          SweetCrud(
+            VALIDATION_MESSAGES.ERROR.TITULO,
+            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
+          );
         });
     }
     setSubmitting(false);

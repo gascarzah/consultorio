@@ -1,7 +1,13 @@
 import { useEffect } from "react";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import { LISTAR_HISTORIA_CLINICA, SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import {
+  LISTAR_HISTORIA_CLINICA,
+  SWEET_GUARDO,
+  SWEET_MODIFICO,
+  SWEET_SUCESS,
+  SweetCrud,
+} from "../../utils";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
@@ -119,11 +125,9 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
 
     try {
       const page = await dispatch(
-        getHistoriaClinicasPaginado({ page: 0, size: 5, search: doc })
+        getHistoriaClinicasPaginado({ page: 0, size: 5, search: doc }),
       ).unwrap();
-      const match =
-        page?.content?.find((h) => h.numeroDocumento === doc) ||
-        page?.content?.[0];
+      const match = page?.content?.find((h) => h.numeroDocumento === doc) || page?.content?.[0];
       if (!match) {
         toast.info(VALIDATION_MESSAGES.ERROR.HISTORIA_NO_ENCONTRADA);
         return;
@@ -167,13 +171,16 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
       {({ values, setFieldValue, setValues }) => (
         <Form className="bg-white shadow-sm border border-gray-200 rounded-lg p-6 md:p-8 w-full">
           <p className="text-sm text-gray-500 mb-6">
-            Obligatorios: tipo y número de documento, nombres, apellido paterno y celular.
-            Puede dictar por voz los campos clínicos.
+            Obligatorios: tipo y número de documento, nombres, apellido paterno y celular. Puede
+            dictar por voz los campos clínicos.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {values.idHistoriaClinica ? (
               <div className="my-3">
-                <label htmlFor="idHistoriaClinica" className="uppercase text-gray-600 block font-bold">
+                <label
+                  htmlFor="idHistoriaClinica"
+                  className="uppercase text-gray-600 block font-bold"
+                >
                   Historia Clínica
                 </label>
                 <Field
@@ -202,7 +209,11 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
                   </option>
                 ))}
               </Field>
-              <ErrorMessage name="tipoDocumento" component="div" className="text-red-500 text-sm mt-1" />
+              <ErrorMessage
+                name="tipoDocumento"
+                component="div"
+                className="text-red-500 text-sm mt-1"
+              />
             </div>
 
             <div className="my-3">
@@ -226,7 +237,11 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
                   🔍
                 </button>
               </div>
-              <ErrorMessage name="numeroDocumento" component="div" className="text-red-500 text-sm mt-1" />
+              <ErrorMessage
+                name="numeroDocumento"
+                component="div"
+                className="text-red-500 text-sm mt-1"
+              />
             </div>
 
             {[
@@ -270,7 +285,11 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
           <div className="mt-5">
             <input
               type="submit"
-              value={values.idHistoriaClinica ? "Actualizar historia clínica" : "Registrar historia clínica"}
+              value={
+                values.idHistoriaClinica
+                  ? "Actualizar historia clínica"
+                  : "Registrar historia clínica"
+              }
               className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
             />
           </div>

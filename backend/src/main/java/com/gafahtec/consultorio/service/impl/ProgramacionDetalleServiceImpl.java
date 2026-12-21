@@ -8,9 +8,11 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -163,7 +165,6 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 		Set<Empleado> hsetEmpleado = new HashSet<>();
 		List<Boolean> listDias = new ArrayList<>();
 
-		// Crear lista para 7 días de la semana (lunes a domingo)
 		for (int i = 0; i < 7; i++) {
 			listDias.add(false);
 		}
@@ -172,8 +173,6 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 			hsetEmpleado.add(pd.getEmpleado());
 
 			if (pd.getActivo()) {
-				// numeroDiaSemana va de 1 a 7 (lunes a domingo)
-				// Convertir a índice de 0 a 6
 				int indice = pd.getNumeroDiaSemana() - 1;
 				if (indice >= 0 && indice < 7) {
 					listDias.set(indice, true);
@@ -368,9 +367,17 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 		LocalDate hoy = LocalDate.now();
 		LocalDate fechaLimite = hoy.plusMonths(2);
 		List<Programacion> programacionesActivas = iProgramacionRepository.findByActivo(true);
-		var empleadosPorEmpresa = iDiasPorEmpleadoRepository.findByEmpresa(2);
-		log.info("empleadosPorEmpresa ", empleadosPorEmpresa);
+		// Los días de cada empleado se leen de la empresa de CADA programación (antes era siempre la 2).
+		Map<Integer, List<DiasPorEmpleado>> diasPorEmpresa = new HashMap<>();
 		for (Programacion prog : programacionesActivas) {
+			Integer idEmpresaProg = prog.getIdEmpresa();
+			if (idEmpresaProg == null) {
+				log.warn("Programación {} sin empresa: se omite en la generación automática",
+						prog.getIdProgramacion());
+				continue;
+			}
+			var empleadosPorEmpresa = diasPorEmpresa.computeIfAbsent(idEmpresaProg,
+					iDiasPorEmpleadoRepository::findByEmpresa);
 			LocalDate fechaInicio = prog.getFechaInicial()
 					.toInstant()
 					.atZone(ZoneId.systemDefault())

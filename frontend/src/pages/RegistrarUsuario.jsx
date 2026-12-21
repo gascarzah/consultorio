@@ -25,7 +25,7 @@ const nuevoUsuarioSchema = Yup.object().shape({
     .min(6, VALIDATION_MESSAGES.FORMAT.PASSWORD_MIN)
     .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD),
   password2: Yup.string()
-    .oneOf([Yup.ref('password'), null], VALIDATION_MESSAGES.PASSWORD.DEBEN_COINCIDIR)
+    .oneOf([Yup.ref("password"), null], VALIDATION_MESSAGES.PASSWORD.DEBEN_COINCIDIR)
     .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_CONFIRMACION),
   idRol: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.ROL),
   idEmpresa: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA),
@@ -37,7 +37,7 @@ const RegistrarUsuario = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  
+
   useEffect(() => {
     dispatch(getRoles());
     dispatch(getEmpresas());
@@ -48,7 +48,7 @@ const RegistrarUsuario = () => {
       .unwrap()
       .then((resultado) => {
         dispatch(resetState());
-        toast.success(resultado?.message || 'Cuenta creada correctamente');
+        toast.success(resultado?.message || "Cuenta creada correctamente");
         resetForm();
         navigate("/");
       })
@@ -59,9 +59,7 @@ const RegistrarUsuario = () => {
 
   return (
     <>
-      <h1 className="text-sky-600 font-black text-6xl capitalize text-center">
-        Crea cuenta
-      </h1>
+      <h1 className="text-sky-600 font-black text-6xl capitalize text-center">Crea cuenta</h1>
 
       <Formik
         initialValues={{
@@ -86,10 +84,7 @@ const RegistrarUsuario = () => {
           return (
             <Form className="my-10 bg-white shadow rounded p-10 ">
               <div className="my-5">
-                <label
-                  htmlFor="nombre"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
                   Nombre
                 </label>
                 <Field
@@ -167,10 +162,7 @@ const RegistrarUsuario = () => {
                 />
               </div>
               <div className="my-5">
-                <label
-                  htmlFor="email"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
                   Email
                 </label>
                 <Field
@@ -180,17 +172,10 @@ const RegistrarUsuario = () => {
                   className="w-full mt-3 p-3 border rounded-xl bg-gray-50 "
                   name={"email"}
                 />
-                <ErrorMessage
-                  name="email"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div className="my-5">
-                <label
-                  htmlFor="password"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="password" className="uppercase text-gray-600 block font-bold">
                   Password
                 </label>
                 <Field
@@ -207,10 +192,7 @@ const RegistrarUsuario = () => {
                 />
               </div>
               <div className="my-5">
-                <label
-                  htmlFor="password2"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="password2" className="uppercase text-gray-600 block font-bold">
                   Password
                 </label>
                 <Field
@@ -228,10 +210,7 @@ const RegistrarUsuario = () => {
               </div>
 
               <div className="my-5">
-                <label
-                  htmlFor="idRol"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="idRol" className="uppercase text-gray-600 block font-bold">
                   Rol
                 </label>
                 <select
@@ -253,17 +232,10 @@ const RegistrarUsuario = () => {
                     );
                   })}
                 </select>
-                <ErrorMessage
-                  name="idRol"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
+                <ErrorMessage name="idRol" component="div" className="text-red-500 text-sm mt-1" />
               </div>
               <div className="my-5">
-                <label
-                  htmlFor="idEmpresa"
-                  className="uppercase text-gray-600 block font-bold"
-                >
+                <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
                   Empresa
                 </label>
                 <select
@@ -306,10 +278,7 @@ const RegistrarUsuario = () => {
       </Formik>
 
       <nav>
-        <Link
-          to="/"
-          className="block text-center my-5 text-slate-500 uppercase text-sm"
-        >
+        <Link to="/" className="block text-center my-5 text-slate-500 uppercase text-sm">
           Ya tienes una cuenta? Inicia Sesion
         </Link>
       </nav>

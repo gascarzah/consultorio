@@ -12,7 +12,10 @@ import { getCita, getHistorialCitas, editarCita } from "../../slices/citaSlice";
 import { modificarHistoriaClinica } from "../../slices/historiaClinicaSlice";
 import { ITEMS_POR_PAGINA } from "../../utils";
 import { Odontograma } from "../../components/Odontograma/Odontograma";
-import { downloadConsultaInformeDocx } from "../../utils/downloadConsultaInformeDocx";
+import {
+  downloadConsultaInformeDocx,
+  nombreMedicoDeCita,
+} from "../../utils/downloadConsultaInformeDocx";
 
 const buildHistoriaClinicaPayload = (hc, { motivo, diagnostico, informe }) => {
   if (!hc?.idHistoriaClinica) return null;
@@ -93,13 +96,13 @@ const AgregarConsulta = () => {
     consulta: true,
     odontograma: false,
     informe: false,
-    historial: false
+    historial: false,
   });
 
   const toggleSection = (section) => {
-    setOpenSections(prev => ({
+    setOpenSections((prev) => ({
       ...prev,
-      [section]: !prev[section]
+      [section]: !prev[section],
     }));
   };
 
@@ -125,7 +128,7 @@ const AgregarConsulta = () => {
         numeroDocumento: docNum,
         page: currentPage,
         size: itemsPerPage,
-      })
+      }),
     );
   }, [dispatch, docNum, currentPage, itemsPerPage]);
 
@@ -152,10 +155,9 @@ const AgregarConsulta = () => {
       await downloadConsultaInformeDocx({
         paciente: paciente || "Paciente",
         documento: hc?.numeroDocumento || docNum || "",
-        fecha: cita?.fechaAtencion || cita?.programacionDetalle?.fecha || dayjs().format("YYYY-MM-DD"),
-        medico: cita?.empleado
-          ? [cita.empleado.nombres, cita.empleado.apellidoPaterno].filter(Boolean).join(" ")
-          : "",
+        fecha:
+          cita?.fechaAtencion || cita?.programacionDetalle?.fecha || dayjs().format("YYYY-MM-DD"),
+        medico: nombreMedicoDeCita(cita),
         motivo: motivoDraft || cita?.motivo || "",
         diagnostico: diagnosticoDraft || cita?.diagnostico || "",
         informe: informeText,
@@ -171,7 +173,12 @@ const AgregarConsulta = () => {
 
   const handleSubmit = (values) => {
     const c = values.cita;
-    if (!c?.idCita || !c?.historiaClinica?.idHistoriaClinica || !c?.horario?.idHorario || !c?.programacionDetalle?.idProgramacionDetalle) {
+    if (
+      !c?.idCita ||
+      !c?.historiaClinica?.idHistoriaClinica ||
+      !c?.horario?.idHorario ||
+      !c?.programacionDetalle?.idProgramacionDetalle
+    ) {
       toast.error(VALIDATION_MESSAGES.ERROR.CONSULTA_DATOS_FALTANTES);
       return;
     }
@@ -188,7 +195,7 @@ const AgregarConsulta = () => {
         motivo: values.motivo?.trim() || null,
         diagnostico: values.diagnostico?.trim() || null,
         atendido: true,
-      })
+      }),
     )
       .unwrap()
       .then(async (resultado) => {
@@ -209,10 +216,10 @@ const AgregarConsulta = () => {
           }
         }
         toast.success(
-          resultado.message
-            || (isEditing
+          resultado.message ||
+            (isEditing
               ? VALIDATION_MESSAGES.SUCCESS.CONSULTA_ACTUALIZADA
-              : VALIDATION_MESSAGES.SUCCESS.CONSULTA_REGISTRADA)
+              : VALIDATION_MESSAGES.SUCCESS.CONSULTA_REGISTRADA),
         );
         navigate("/dashboard/listar-consulta");
       })
@@ -243,7 +250,7 @@ const AgregarConsulta = () => {
         numeroDocumento: docNum,
         page: pagina,
         size: itemsPerPage,
-      })
+      }),
     );
   };
 
@@ -261,8 +268,12 @@ const AgregarConsulta = () => {
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-900">
           <h2 className="text-lg font-semibold mb-2">Faltan datos en la URL</h2>
           <p className="mb-4">
-            Para registrar una consulta debe abrir esta pantalla desde la lista de consultas del día o el dashboard,
-            con la ruta <code className="text-sm bg-white px-1 rounded">/dashboard/agregar-consulta/&lt;idCita&gt;/&lt;numeroDocumento&gt;</code>.
+            Para registrar una consulta debe abrir esta pantalla desde la lista de consultas del día
+            o el dashboard, con la ruta{" "}
+            <code className="text-sm bg-white px-1 rounded">
+              /dashboard/agregar-consulta/&lt;idCita&gt;/&lt;numeroDocumento&gt;
+            </code>
+            .
           </p>
           <Link
             to="/dashboard/listar-consulta"
@@ -282,23 +293,30 @@ const AgregarConsulta = () => {
         <div className="mb-4">
           <button
             type="button"
-            onClick={() => toggleSection('consulta')}
+            onClick={() => toggleSection("consulta")}
             className="w-full bg-white p-4 flex justify-between items-center rounded-lg shadow-md hover:bg-gray-50 transition-colors"
           >
             <span className="text-lg font-semibold text-gray-800">
               {isEditing ? "Editar consulta" : "Datos de la consulta"}
             </span>
             <svg
-              className={`w-6 h-6 transform transition-transform ${openSections.consulta ? 'rotate-180' : ''}`}
+              className={`w-6 h-6 transform transition-transform ${openSections.consulta ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
-          
-          <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.consulta ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+
+          <div
+            className={`mt-2 transition-all duration-200 ease-in-out ${openSections.consulta ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
+          >
             <div className="bg-white shadow-lg rounded-lg p-6">
               <Formik
                 initialValues={{
@@ -345,12 +363,15 @@ const AgregarConsulta = () => {
                         >
                           Nombre Completo
                         </label>
-                        <Field
+                        <input
                           id="nombres"
                           type="text"
                           className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent bg-gray-50"
-                          name="nombres"
+                          value={[values.nombres, values.apellidoPaterno, values.apellidoMaterno]
+                            .filter(Boolean)
+                            .join(" ")}
                           disabled={true}
+                          readOnly
                         />
                         {errors.nombres && touched.nombres && (
                           <div className="text-red-500 text-sm mt-1">{errors.nombres}</div>
@@ -420,21 +441,28 @@ const AgregarConsulta = () => {
         {/* Acordeón de Odontograma */}
         <div className="mb-4">
           <button
-            onClick={() => toggleSection('odontograma')}
+            onClick={() => toggleSection("odontograma")}
             className="w-full bg-white p-4 flex justify-between items-center rounded-lg shadow-md hover:bg-gray-50 transition-colors"
           >
             <h2 className="text-xl font-semibold text-gray-800">Odontograma</h2>
             <svg
-              className={`w-6 h-6 transform transition-transform ${openSections.odontograma ? 'rotate-180' : ''}`}
+              className={`w-6 h-6 transform transition-transform ${openSections.odontograma ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
-          
-          <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.odontograma ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+
+          <div
+            className={`mt-2 transition-all duration-200 ease-in-out ${openSections.odontograma ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
+          >
             <div className="bg-white shadow-lg rounded-lg p-3">
               <Odontograma
                 idHistoriaClinica={cita?.historiaClinica?.idHistoriaClinica ?? null}
@@ -447,21 +475,28 @@ const AgregarConsulta = () => {
         {/* Acordeón de Informe */}
         <div className="mb-4">
           <button
-            onClick={() => toggleSection('informe')}
+            onClick={() => toggleSection("informe")}
             className="w-full bg-white p-4 flex justify-between items-center rounded-lg shadow-md hover:bg-gray-50 transition-colors"
           >
             <h2 className="text-xl font-semibold text-gray-800">Informe</h2>
             <svg
-              className={`w-6 h-6 transform transition-transform ${openSections.informe ? 'rotate-180' : ''}`}
+              className={`w-6 h-6 transform transition-transform ${openSections.informe ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
-          
-          <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.informe ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+
+          <div
+            className={`mt-2 transition-all duration-200 ease-in-out ${openSections.informe ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
+          >
             <div className="bg-white shadow-lg rounded-lg p-6 space-y-4">
               <VoiceDictationField
                 id="informe-consulta"
@@ -487,36 +522,55 @@ const AgregarConsulta = () => {
         {/* Acordeón de Historial */}
         <div className="mb-4">
           <button
-            onClick={() => toggleSection('historial')}
+            onClick={() => toggleSection("historial")}
             className="w-full bg-white p-4 flex justify-between items-center rounded-lg shadow-md hover:bg-gray-50 transition-colors"
           >
             <h2 className="text-xl font-semibold text-gray-800">Historial de Consultas</h2>
             <svg
-              className={`w-6 h-6 transform transition-transform ${openSections.historial ? 'rotate-180' : ''}`}
+              className={`w-6 h-6 transform transition-transform ${openSections.historial ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
-          
-          <div className={`mt-2 transition-all duration-200 ease-in-out ${openSections.historial ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+
+          <div
+            className={`mt-2 transition-all duration-200 ease-in-out ${openSections.historial ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
+          >
             <div className="bg-white shadow-lg rounded-lg p-6">
               <div className="overflow-hidden rounded-lg border border-gray-200">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                      >
                         Fecha
                       </th>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                      >
                         Motivo
                       </th>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                      >
                         Informe
                       </th>
-                      <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                      >
                         Ver
                       </th>
                     </tr>
@@ -532,10 +586,16 @@ const AgregarConsulta = () => {
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-800">
                               {fecha ? dayjs(fecha).format("DD/MM/YYYY") : "—"}
                             </td>
-                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate" title={motivoPreview}>
+                            <td
+                              className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate"
+                              title={motivoPreview}
+                            >
                               {motivoPreview || "—"}
                             </td>
-                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate" title={informePreview}>
+                            <td
+                              className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate"
+                              title={informePreview}
+                            >
                               {informePreview || "—"}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-right">
@@ -552,7 +612,10 @@ const AgregarConsulta = () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={4} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td
+                          colSpan={4}
+                          className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center"
+                        >
                           No hay consultas registradas
                         </td>
                       </tr>
@@ -601,15 +664,8 @@ const AgregarConsulta = () => {
             ]
               .filter(Boolean)
               .join(" ")}
-            documento={
-              historialDetalle?.historiaClinica?.numeroDocumento || docNum || ""
-            }
-            medico={[
-              historialDetalle?.empleado?.nombres,
-              historialDetalle?.empleado?.apellidoPaterno,
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            documento={historialDetalle?.historiaClinica?.numeroDocumento || docNum || ""}
+            medico={nombreMedicoDeCita(historialDetalle)}
             onClose={closeModal}
           />
         </Dialog>

@@ -117,6 +117,7 @@ public class CitaServiceImpl implements ICitaService {
 						.programacionDetalle(programacionDetalle)
 						.horario(horario)
 						.atendido(Constants.ACTIVO)
+						.activo(Constants.ACTIVO)
 						.build());
 			}
 		}
@@ -130,19 +131,6 @@ public class CitaServiceImpl implements ICitaService {
 		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
 		return limitarAlMedico(iCitaRepository.findByProgramacionDetalleOrderByCita(idProgramacionDetalle))
 				.stream().map(this::entityToResponse).toList();
-	}
-
-	@Override
-	public Integer eliminar(Integer idCita, Integer idHorario, Integer idProgramacionDetalle) {
-		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
-		loadAndAuthorizeCita(idCita);
-		return iCitaRepository.eliminar(idCita, idHorario, idProgramacionDetalle);
-	}
-
-	@Override
-	public Integer updateAtencion(Integer idCita) {
-		loadAndAuthorizeCita(idCita);
-		return iCitaRepository.updateAtencion(idCita);
 	}
 
 	@Override
@@ -185,9 +173,9 @@ public class CitaServiceImpl implements ICitaService {
 		return page.map(this::entityToResponse);
 	}
 
+	/** Solo para el Scheduler: corre sin usuario autenticado, por eso no valida empresa. */
 	@Override
 	public List<Cita> listarNoAtendidos(Integer idProgramacionDetalle, Boolean atendido) {
-		assertCanAccessProgramacionDetalle(idProgramacionDetalle);
 		return iCitaRepository.getNoAtendidos(idProgramacionDetalle, atendido);
 	}
 
@@ -202,6 +190,7 @@ public class CitaServiceImpl implements ICitaService {
 						.idProgramacionDetalle(request.getIdProgramacionDetalle()).build())
 				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(request.getIdHistoriaClinica()).build())
 				.atendido(Constants.DESATENDIDO)
+				.activo(Constants.ACTIVO)
 				.build());
 		return entityToResponse(obj);
 	}
@@ -226,6 +215,7 @@ public class CitaServiceImpl implements ICitaService {
 				.informe(request.getInforme())
 				.motivo(request.getMotivo())
 				.diagnostico(request.getDiagnostico())
+				.activo(Constants.ACTIVO)
 				.build());
 		return entityToResponse(obj);
 	}
@@ -250,18 +240,16 @@ public class CitaServiceImpl implements ICitaService {
 	@Override
 	public void eliminar(Integer id) {
 		var cita = loadAndAuthorizeCita(id);
-		iCitaRepository.delete(cita);
+		// Los huecos generados por registrarHorarios nacen con atendido=true y sin paciente.
+		if (Boolean.TRUE.equals(cita.getAtendido()) && cita.getHistoriaClinica() != null) {
+			throw new IllegalArgumentException("No se puede anular una cita ya atendida");
+		}
+		cita.setActivo(Boolean.FALSE);
+		iCitaRepository.save(cita);
 	}
 
 	public Cita modificarToEntity(Cita request) {
 		return iCitaRepository.save(request);
-	}
-
-	@Override
-	public List<Cita> listarPorFecha(String fecha) {
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		LocalDate date = LocalDate.parse(fecha.trim(), formatter);
-		return citasDelDiaSegunEmpresa(date);
 	}
 
 	private static final long MAX_DIAS_RANGO_AGENDA = 100;
