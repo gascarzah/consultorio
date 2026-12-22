@@ -56,8 +56,11 @@ public class ProgramacionServiceImpl implements IProgramacionService {
         if (currentUserService.mustReturnEmptyLists()) {
             return Page.empty(pageable);
         }
-        currentUserService.assertCanAccessEmpresa(idEmpresa);
-        return iProgramacionRepository.listarProgramacionPageable(idEmpresa, pageable).map(this::entityToResponse);
+        Integer empresa = currentUserService.empresaParaListado(idEmpresa);
+        if (currentUserService.isSuperUser()) {
+            return iProgramacionRepository.listarParaSuper(empresa, "", pageable).map(this::entityToResponse);
+        }
+        return iProgramacionRepository.listarProgramacionPageable(empresa, pageable).map(this::entityToResponse);
     }
 
     @Override
@@ -65,8 +68,11 @@ public class ProgramacionServiceImpl implements IProgramacionService {
         if (currentUserService.mustReturnEmptyLists()) {
             return Page.empty(pageable);
         }
-        currentUserService.assertCanAccessEmpresa(idEmpresa);
-        return iProgramacionRepository.buscarProgramaciones(idEmpresa, search, pageable).map(this::entityToResponse);
+        Integer empresa = currentUserService.empresaParaListado(idEmpresa);
+        if (currentUserService.isSuperUser()) {
+            return iProgramacionRepository.listarParaSuper(empresa, search, pageable).map(this::entityToResponse);
+        }
+        return iProgramacionRepository.buscarProgramaciones(empresa, search, pageable).map(this::entityToResponse);
     }
 
 

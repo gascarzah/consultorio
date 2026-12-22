@@ -51,7 +51,7 @@ public class CitaController {
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    @Operation(summary = "Citas del día por empresa", description = "Lista las citas de hoy para la empresa (no por un empleado concreto). ADMIN/médicos: empresa del usuario autenticado; SUPER: idEmpresa solicitada.")
+    @Operation(summary = "Citas del día por empresa", description = "Lista las citas de hoy para la empresa (no por un empleado concreto). ADMIN/médicos: empresa del usuario autenticado; SUPER: idEmpresa solicitada. Con desde/hasta (yyyy-MM-dd, máx. 100 días) lista ese rango y con soloPendientes=true solo las no atendidas.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
             @ApiResponse(responseCode = "204", description = "Sin contenido"),
@@ -59,8 +59,12 @@ public class CitaController {
     })
     @GetMapping("/listaCitados")
     public ResponseEntity<List<CitaResponse>> listaCitados(
-            @RequestParam(value = "idEmpresa", required = false) Integer idEmpresa) throws ResourceNotFoundException {
-        var lista = iCitaService.listaCitados(idEmpresa);
+            @RequestParam(value = "idEmpresa", required = false) Integer idEmpresa,
+            @RequestParam(value = "desde", required = false) String desde,
+            @RequestParam(value = "hasta", required = false) String hasta,
+            @RequestParam(value = "soloPendientes", defaultValue = "false") boolean soloPendientes)
+            throws ResourceNotFoundException {
+        var lista = iCitaService.listaCitados(idEmpresa, desde, hasta, soloPendientes);
         return ResponseEntity.ok(lista);
     }
 

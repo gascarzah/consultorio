@@ -50,7 +50,9 @@ public class CitaServiceImpl implements ICitaService {
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
 		Page<Cita> citas;
-		if (idEmpresa != null && idMedico != null) {
+		if (currentUserService.isSuperUser()) {
+			citas = iCitaRepository.listarParaSuper(idEmpresa, "", sortedPageable);
+		} else if (idEmpresa != null && idMedico != null) {
 			citas = iCitaRepository.listarActivasPorEmpresaYEmpleado(idEmpresa, idMedico, sortedPageable);
 		} else if (idEmpresa != null) {
 			citas = iCitaRepository.listarActivasPorEmpresa(idEmpresa, sortedPageable);
@@ -86,7 +88,9 @@ public class CitaServiceImpl implements ICitaService {
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
 		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
 		Page<Cita> citas;
-		if (idEmpresa != null && idMedico != null) {
+		if (currentUserService.isSuperUser()) {
+			citas = iCitaRepository.listarParaSuper(idEmpresa, search, sortedPageable);
+		} else if (idEmpresa != null && idMedico != null) {
 			citas = iCitaRepository.buscarCitasPorEmpresaYEmpleado(search, idEmpresa, idMedico, sortedPageable);
 		} else if (idEmpresa != null) {
 			citas = iCitaRepository.buscarCitasPorEmpresa(search, idEmpresa, sortedPageable);
@@ -135,10 +139,10 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public List<CitaResponse> listaCitados(Integer idEmpresaSolicitada) {
-		Integer idEmpresa = resolverIdEmpresaListaCitados(idEmpresaSolicitada);
-		if (idEmpresa == null) {
+		if (currentUserService.mustReturnEmptyLists()) {
 			return Collections.emptyList();
 		}
+		Integer idEmpresa = currentUserService.empresaParaListado(idEmpresaSolicitada);
 		LocalDate fechaActual = LocalDate.now();
 		DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 		String fechaFormateada = fechaActual.format(formato);
@@ -147,18 +151,27 @@ public class CitaServiceImpl implements ICitaService {
 				.stream().map(this::entityToResponse).toList();
 	}
 
-	private Integer resolverIdEmpresaListaCitados(Integer idEmpresaSolicitada) {
+	@Override
+	public List<CitaResponse> listaCitados(Integer idEmpresaSolicitada, String desde, String hasta,
+			boolean soloPendientes) {
+		if ((desde == null || desde.isBlank()) && (hasta == null || hasta.isBlank()) && !soloPendientes) {
+			return listaCitados(idEmpresaSolicitada);
+		}
+		LocalDate hoy = LocalDate.now();
+		LocalDate fechaDesde = (desde == null || desde.isBlank()) ? hoy : LocalDate.parse(desde.trim());
+		LocalDate fechaHasta = (hasta == null || hasta.isBlank()) ? hoy : LocalDate.parse(hasta.trim());
+		if (fechaHasta.isBefore(fechaDesde)) {
+			throw new IllegalArgumentException("'hasta' no puede ser anterior a 'desde'");
+		}
+		if (java.time.temporal.ChronoUnit.DAYS.between(fechaDesde, fechaHasta) > MAX_DIAS_RANGO_AGENDA) {
+			throw new IllegalArgumentException("El rango no puede superar " + MAX_DIAS_RANGO_AGENDA + " días");
+		}
 		if (currentUserService.mustReturnEmptyLists()) {
-			return null;
+			return Collections.emptyList();
 		}
-		if (currentUserService.isSuperUser()) {
-			return idEmpresaSolicitada;
-		}
-		Integer restringida = currentUserService.getEmpresaRestringidaParaAdmin();
-		if (restringida != null) {
-			return restringida;
-		}
-		return idEmpresaSolicitada;
+		Integer idEmpresa = currentUserService.empresaParaListado(idEmpresaSolicitada);
+		return limitarAlMedico(iCitaRepository.listaCitadosPorRango(idEmpresa, fechaDesde, fechaHasta, soloPendientes))
+				.stream().map(this::entityToResponse).toList();
 	}
 
 	@Override
@@ -298,6 +311,7 @@ public class CitaServiceImpl implements ICitaService {
 							.idCita(c.getIdCita())
 							.numeroDocumento(hc != null ? hc.getNumeroDocumento() : null)
 							.idHistoriaClinica(hc != null ? hc.getIdHistoriaClinica() : null)
+							.atendido(Boolean.TRUE.equals(c.getAtendido()))
 							.build();
 					list.add(citado);
 
@@ -360,6 +374,12 @@ public class CitaServiceImpl implements ICitaService {
 						"Programación detalle no encontrada: " + idProgramacionDetalle));
 		if (detalle.getProgramacion() != null) {
 			currentUserService.assertCanAccessEmpresa(detalle.getProgramacion().getIdEmpresa());
+		}
+		// Un médico solo agenda y consulta en su propia programación.
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idMedico != null && (detalle.getEmpleado() == null
+				|| !idMedico.equals(detalle.getEmpleado().getIdEmpleado()))) {
+			throw new IllegalArgumentException("Solo puede gestionar citas de su propia agenda");
 		}
 	}
 

@@ -159,11 +159,11 @@ const empleadoSlice = createSlice({
         state.loading = false;
         state.code = 200; // Código de éxito
         state.message = "Empleados cargados con éxito";
-        state.empleados = payload.content || [];
-        state.total = payload.totalElements || 0;
-        state.prev = payload.first;
-        state.next = payload.last;
-        state.numberPage = payload.number;
+        state.empleados = payload?.content || [];
+        state.total = payload?.totalElements || 0;
+        state.prev = payload?.first;
+        state.next = payload?.last;
+        state.numberPage = payload?.number ?? 0;
       })
       .addCase(getEmpleadosPaginado.rejected, (state, { payload }) => {
         state.loading = false;

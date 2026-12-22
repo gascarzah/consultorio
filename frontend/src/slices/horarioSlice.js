@@ -133,11 +133,11 @@ const horarioSlice = createSlice({
         state.loading = false;
         state.code = 201;
         state.message = "se encontro";
-        state.horarios = payload.content;
-        state.total = payload.totalElements;
-        state.prev = payload.first;
-        state.next = payload.last;
-        state.numberPage = payload.number;
+        state.horarios = payload?.content || [];
+        state.total = payload?.totalElements || 0;
+        state.prev = payload?.first;
+        state.next = payload?.last;
+        state.numberPage = payload?.number ?? 0;
       })
       .addCase(getHorariosPaginado.rejected, (state, { payload }) => {
         state.loading = false;

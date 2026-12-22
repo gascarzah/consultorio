@@ -2,6 +2,7 @@ import axios from "axios";
 import dayjs from "dayjs";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "react-toastify";
+import { getEmpresaFiltro, HEADER_EMPRESA } from "../utils/empresaFiltro";
 
 const baseURL =
   import.meta.env.VITE_API_URL?.replace(/\/?$/, "/") || "http://localhost:8080/consultorio/";
@@ -31,6 +32,10 @@ clienteAxios.interceptors.request.use(
       }
 
       request.headers.Authorization = `Bearer ${token}`;
+      const empresaFiltro = getEmpresaFiltro();
+      if (empresaFiltro && !request.sinFiltroEmpresa) {
+        request.headers[HEADER_EMPRESA] = empresaFiltro;
+      }
     } catch {
       localStorage.removeItem("token");
       return Promise.reject(new Error("Invalid token"));

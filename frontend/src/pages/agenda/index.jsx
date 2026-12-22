@@ -98,12 +98,13 @@ const Agenda = () => {
   }, [email, dispatch]);
 
   useEffect(() => {
-    if (!user?.idEmpresa) return;
+    // El médico tiene el filtro fijo y el backend le niega esta lista (403): no la pidas.
+    if (!user?.idEmpresa || esMedico) return;
     dispatch(getOdontologosPorEmpresa(user.idEmpresa))
       .unwrap()
       .then((lista) => setMedicos(Array.isArray(lista) ? lista : []))
       .catch(() => setMedicos([]));
-  }, [user?.idEmpresa, dispatch]);
+  }, [user?.idEmpresa, esMedico, dispatch]);
 
   // FullCalendar avisa cada vez que cambia el rango visible (vista, mes, semana, día).
   const cargarRango = useCallback(

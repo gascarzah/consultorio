@@ -92,7 +92,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
             Select c from Cita c
             join ProgramacionDetalle pd on c.programacionDetalle.idProgramacionDetalle = pd.idProgramacionDetalle
             join pd.empleado e
-      where COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
+      where (:idEmpresa IS NULL OR COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa)
         and (pd.strFecha = :strFecha or pd.fecha = :fechaDia)
              and (c.activo IS NULL OR c.activo = true)
              and (pd.activo IS NULL OR pd.activo = true)
@@ -101,6 +101,28 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
              """)
   List<Cita> listaCitadosPorEmpresa(@Param("idEmpresa") Integer idEmpresa, @Param("strFecha") String strFecha,
       @Param("fechaDia") LocalDate fechaDia);
+
+  /**
+   * Consultas (citas con paciente) entre dos fechas, inclusive. El cron desactiva los días ya pasados
+   * ({@code pd.activo = false}), así que los pasados se aceptan aunque estén desactivados; una cita anulada
+   * ({@code c.activo = false}) sigue fuera. Con {@code soloPendientes} solo las no atendidas.
+   */
+  @Query("""
+      Select c from Cita c
+      join c.programacionDetalle pd
+      join pd.empleado e
+      join c.historiaClinica h
+      where (:idEmpresa IS NULL OR COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa)
+        and pd.fecha between :desde and :hasta
+        and (:soloPendientes = false OR c.atendido IS NULL OR c.atendido = false)
+        and (c.activo IS NULL OR c.activo = true)
+        and (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
+        and (e.activo IS NULL OR e.activo = true)
+        and (h.activo IS NULL OR h.activo = true)
+      order by pd.fecha, c.idCita
+      """)
+  List<Cita> listaCitadosPorRango(@Param("idEmpresa") Integer idEmpresa, @Param("desde") LocalDate desde,
+      @Param("hasta") LocalDate hasta, @Param("soloPendientes") boolean soloPendientes);
 
   @Query("Select c from Cita c join c.historiaClinica cl where cl.numeroDocumento = :numeroDocumento and c.atendido = true and (c.activo IS NULL OR c.activo = true) and cl.activo = true")
   Page<Cita> listaHistorialCitaCliente(String numeroDocumento, Pageable pageable);
@@ -244,4 +266,30 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       """)
   Page<Cita> buscarCitasPorEmpresaYEmpleado(@Param("search") String search, @Param("idEmpresa") Integer idEmpresa,
       @Param("idEmpleado") Integer idEmpleado, Pageable pageable);
+
+  /**
+   * SUPER: como {@link #listarActivasPorEmpresa} pero incluye las citas de días pasados (el cron desactiva
+   * el día); las citas anuladas siguen fuera. {@code idEmpresa} null = todas; {@code search} vacío = sin búsqueda.
+   */
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      LEFT JOIN c.historiaClinica h
+      WHERE (c.activo IS NULL OR c.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
+      AND (e.activo IS NULL OR e.activo = true)
+      AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
+      AND (:idEmpresa IS NULL OR COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa)
+      AND (:search = '' OR
+          LOWER(COALESCE(h.nombres, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(COALESCE(h.apellidoPaterno, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(COALESCE(h.apellidoMaterno, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(COALESCE(h.telefono, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(COALESCE(h.celular, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+          LOWER(COALESCE(h.email, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+      )
+      """)
+  Page<Cita> listarParaSuper(@Param("idEmpresa") Integer idEmpresa, @Param("search") String search,
+      Pageable pageable);
 }

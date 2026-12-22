@@ -16,6 +16,8 @@ import { InputText } from "primereact/inputtext";
 
 const ListarCita = () => {
   const { citas, total, loading } = useSelector((state) => state.cita);
+  // El médico solo ve sus citas, así que Doctor y Especialidad serían siempre los suyos.
+  const esMedico = Boolean(useSelector((state) => state.usuario.user)?.esMedico);
   const [listCitas, setListCitas] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(0);
@@ -251,26 +253,40 @@ const ListarCita = () => {
               return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin cliente";
             }}
           ></Column>
-          <Column
-            field="doctor"
-            header="Doctor"
-            body={(rowData) => {
-              const apellidoPaterno = rowData?.programacionDetalle?.empleado?.apellidoPaterno || "";
-              const apellidoMaterno = rowData?.programacionDetalle?.empleado?.apellidoMaterno || "";
-              const nombres = rowData?.programacionDetalle?.empleado?.nombres || "";
-              return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin doctor";
-            }}
-          ></Column>
-          <Column
-            field="especialidad"
-            header="Especialidad"
-            body={(rowData) =>
-              rowData?.programacionDetalle?.empleado?.tipoEmpleado?.nombre || "Sin especialidad"
-            }
-          ></Column>
+          {!esMedico && (
+            <Column
+              field="doctor"
+              header="Doctor"
+              body={(rowData) => {
+                const apellidoPaterno =
+                  rowData?.programacionDetalle?.empleado?.apellidoPaterno || "";
+                const apellidoMaterno =
+                  rowData?.programacionDetalle?.empleado?.apellidoMaterno || "";
+                const nombres = rowData?.programacionDetalle?.empleado?.nombres || "";
+                return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin doctor";
+              }}
+            ></Column>
+          )}
+          {!esMedico && (
+            <Column
+              field="especialidad"
+              header="Especialidad"
+              body={(rowData) =>
+                rowData?.programacionDetalle?.empleado?.tipoEmpleado?.nombre || "Sin especialidad"
+              }
+            ></Column>
+          )}
           <Column
             header="Estado"
-            body={() => <Tag value="Programada" severity="info" icon="pi pi-calendar" />}
+            body={(rowData) => {
+              // Los huecos de la agenda nacen "atendidos" y sin paciente: están libres.
+              if (!rowData?.historiaClinica) return <Tag value="Libre" severity="secondary" />;
+              return rowData?.atendido ? (
+                <Tag value="Atendida" severity="success" icon="pi pi-check" />
+              ) : (
+                <Tag value="Programada" severity="info" icon="pi pi-calendar" />
+              );
+            }}
           ></Column>
           <Column
             header="Acciones"

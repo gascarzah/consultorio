@@ -41,6 +41,22 @@ public interface IProgramacionRepository extends IGenericRepository<Programacion
             """)
     Page<Programacion> buscarProgramaciones(@Param("idEmpresa") Integer idEmpresa, @Param("search") String search, Pageable pageable);
 
+    /**
+     * SUPER: activas más las semanas ya pasadas (el cron las desactiva; una semana pasada y además
+     * eliminada también aparece). {@code idEmpresa} null = todas; {@code search} vacío = sin búsqueda.
+     */
+    @Query("""
+            SELECT p FROM Programacion p
+            WHERE (p.activo = true OR p.fechaFinal < CURRENT_DATE)
+            AND (:idEmpresa IS NULL OR p.idEmpresa = :idEmpresa)
+            AND (:search = ''
+                OR CAST(p.idProgramacion AS string) LIKE CONCAT('%', :search, '%')
+                OR LOWER(COALESCE(p.rango, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+            )
+            """)
+    Page<Programacion> listarParaSuper(@Param("idEmpresa") Integer idEmpresa, @Param("search") String search,
+            Pageable pageable);
+
     @Query("SELECT p FROM Programacion p WHERE p.activo = :activo ORDER BY p.fechaInicial, p.fechaFinal ")
     List<Programacion> findByActivoOrderByFechaInicial(@Param("activo") Boolean activo);
 

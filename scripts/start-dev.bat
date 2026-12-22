@@ -21,15 +21,29 @@ if not exist "frontend\node_modules" (
   cd ..
 )
 
-echo Iniciando backend y frontend...
+if not exist "whisper-service\.venv\Scripts\python.exe" (
+  if exist "whisper-service\instalar.bat" (
+    echo [start-dev] Instalando dependencias de whisper-service por primera vez...
+    call "whisper-service\instalar.bat"
+  )
+)
+
+REM Gradle 8.12 no soporta Java 25: si no hay JAVA_HOME, usar un JDK 21 instalado.
+if not defined JAVA_HOME (
+  for /d %%D in ("C:\Program Files\Java\jdk-21*" "C:\Program Files\Eclipse Adoptium\jdk-21*") do set "JAVA_HOME=%%~D"
+)
+echo [start-dev] Java del backend: %JAVA_HOME%
+echo [start-dev] Arrancando backend (Spring Boot, puerto 8080)...
 start "Consultorio Backend" cmd /k "cd /d \"%ROOT%\backend\" && gradlew.bat bootRun"
+echo [start-dev] Arrancando frontend (Vite, puerto 5173)...
 start "Consultorio Frontend" cmd /k "cd /d \"%ROOT%\frontend\" && npm run dev"
 
 REM Dictado por voz local: solo si ya se ejecuto whisper-service\instalar.bat
 if exist "whisper-service\.venv\Scripts\python.exe" (
+  echo [start-dev] Arrancando whisper ^(dictado por voz, puerto 8001^)...
   start "Consultorio Whisper" cmd /k "cd /d \"%ROOT%\whisper-service\" && iniciar.bat"
 ) else (
-  echo AVISO: whisper-service no esta instalado ^(ejecute whisper-service\instalar.bat para el dictado por voz^).
+  echo [start-dev] AVISO: whisper-service no esta instalado ^(ejecute whisper-service\instalar.bat para el dictado por voz^).
 )
 
 echo.

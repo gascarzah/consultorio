@@ -124,11 +124,11 @@ const empresaSlice = createSlice({
         state.loading = false;
         state.code = 201;
         state.message = "se encontro";
-        state.empresas = payload.content || [];
-        state.total = payload.totalElements || 0;
-        state.prev = payload.first;
-        state.next = payload.last;
-        state.numberPage = payload.number;
+        state.empresas = payload?.content || [];
+        state.total = payload?.totalElements || 0;
+        state.prev = payload?.first;
+        state.next = payload?.last;
+        state.numberPage = payload?.number ?? 0;
       })
       .addCase(getEmpresasPaginado.rejected, (state, { payload }) => {
         state.loading = false;

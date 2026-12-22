@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import clienteAxios from "../config/axios";
 import { jwtDecode } from "jwt-decode";
+import { setEmpresaFiltro } from "../utils/empresaFiltro";
 
 const clearedAuthState = () => ({
   loading: false,
@@ -116,6 +117,7 @@ const authSlice = createSlice({
     headerResetState: () => clearedAuthState(),
     logout: () => {
       localStorage.removeItem("token");
+      setEmpresaFiltro("");
       return clearedAuthState();
     },
     setRol: (state, action) => {

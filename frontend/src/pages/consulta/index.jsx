@@ -1,5 +1,5 @@
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -29,8 +29,52 @@ function format(inputDate) {
   return `${date}/${month}/${year}`;
 }
 
+const DIAS_PENDIENTES_ATRAS = 30;
+const MAX_DIAS_RANGO = 100;
+
+function fechaLocalISO(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function sumarDias(dias) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d;
+}
+
+function formatoFechaISO(iso) {
+  return iso ? iso.split("-").reverse().join("/") : "—";
+}
+
+// Parámetros que se mandan al backend según la vista; sin parámetros = solo hoy.
+function parametrosVista(vista, desde, hasta) {
+  if (vista === "pendientes") {
+    return {
+      desde: fechaLocalISO(sumarDias(-DIAS_PENDIENTES_ATRAS)),
+      hasta: fechaLocalISO(sumarDias(-1)),
+      soloPendientes: true,
+    };
+  }
+  if (vista === "rango") return { desde, hasta };
+  return {};
+}
+
+function errorDeRango(desde, hasta) {
+  if (!desde || !hasta) return "Elige las dos fechas.";
+  if (hasta < desde) return "La fecha final no puede ser anterior a la inicial.";
+  const dias = (new Date(`${hasta}T00:00:00`) - new Date(`${desde}T00:00:00`)) / 86400000;
+  if (dias > MAX_DIAS_RANGO) return `El rango no puede superar ${MAX_DIAS_RANGO} días.`;
+  return "";
+}
+
 const ListarConsulta = () => {
   const [globalFilter, setGlobalFilter] = useState("");
+  const [vista, setVista] = useState("hoy");
+  const [desde, setDesde] = useState(() => fechaLocalISO(sumarDias(-7)));
+  const [hasta, setHasta] = useState(() => fechaLocalISO());
 
   const { user } = useSelector((state) => state.usuario);
   const { email } = useSelector((state) => state.auth);
@@ -45,13 +89,7 @@ const ListarConsulta = () => {
       dispatch(getUsuario(email))
         .unwrap()
         .then((resultado) => {
-          if (resultado?.empleado?.empresa?.idEmpresa) {
-            dispatch(
-              getListaCitados({
-                idEmpresa: resultado.empleado.empresa.idEmpresa,
-              }),
-            );
-          } else {
+          if (!resultado?.empleado?.empresa?.idEmpresa) {
             console.error("Falta empresa del usuario");
             toast.error(
               "No se encontró la empresa del usuario. Debe estar vinculado a un empleado con empresa.",
@@ -65,11 +103,23 @@ const ListarConsulta = () => {
     }
   }, [email, dispatch]);
 
-  const recargarConsultas = () => {
-    if (user?.idEmpresa) {
-      dispatch(getListaCitados({ idEmpresa: user.idEmpresa }));
+  const mensajeRango = vista === "rango" ? errorDeRango(desde, hasta) : "";
+
+  const recargarConsultas = useCallback(() => {
+    if (!user?.idEmpresa) return;
+    if (mensajeRango) {
+      dispatch(resetState());
+      return;
     }
-  };
+    dispatch(
+      getListaCitados({ idEmpresa: user.idEmpresa, ...parametrosVista(vista, desde, hasta) }),
+    );
+  }, [dispatch, user?.idEmpresa, vista, desde, hasta, mensajeRango]);
+
+  // Carga al entrar y cada vez que cambia la vista o el rango.
+  useEffect(() => {
+    recargarConsultas();
+  }, [recargarConsultas]);
 
   // Regla de negocio definida: "Borrar" en consultas anula la cita asociada.
   const handleEliminarConsulta = (rowData) => {
@@ -87,7 +137,49 @@ const ListarConsulta = () => {
 
   return (
     <Card className="shadow-sm border border-gray-200">
-      <div className="flex justify-end items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            Ver
+            <select
+              value={vista}
+              onChange={(e) => setVista(e.target.value)}
+              className="p-2 border rounded-lg bg-gray-50 text-sm"
+              aria-label="Vista de consultas"
+            >
+              <option value="hoy">Hoy</option>
+              <option value="pendientes">
+                Pendientes de días anteriores (últimos {DIAS_PENDIENTES_ATRAS} días)
+              </option>
+              <option value="rango">Rango de fechas</option>
+            </select>
+          </label>
+          {vista === "rango" && (
+            <>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                Desde
+                <input
+                  type="date"
+                  value={desde}
+                  max={hasta || undefined}
+                  onChange={(e) => setDesde(e.target.value)}
+                  className="p-2 border rounded-lg bg-gray-50 text-sm"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                Hasta
+                <input
+                  type="date"
+                  value={hasta}
+                  min={desde || undefined}
+                  onChange={(e) => setHasta(e.target.value)}
+                  className="p-2 border rounded-lg bg-gray-50 text-sm"
+                />
+              </label>
+              {mensajeRango && <span className="text-sm text-red-600">{mensajeRango}</span>}
+            </>
+          )}
+        </div>
         <div className="text-sm text-gray-600 font-medium">
           {weekday[new Date().getDay()]} {format(new Date())}
         </div>
@@ -184,7 +276,11 @@ const ListarConsulta = () => {
         emptyMessage={
           globalFilter
             ? "No se encontraron resultados para la búsqueda."
-            : "No hay consultas programadas para hoy"
+            : vista === "pendientes"
+              ? "No hay consultas pendientes de días anteriores"
+              : vista === "rango"
+                ? "No hay consultas en ese rango de fechas"
+                : "No hay consultas programadas para hoy"
         }
         globalFilter={globalFilter}
         globalFilterFields={[
@@ -199,6 +295,12 @@ const ListarConsulta = () => {
         ]}
         loading={loading}
       >
+        {vista !== "hoy" && (
+          <Column
+            header="Fecha"
+            body={(rowData) => formatoFechaISO(rowData?.programacionDetalle?.fecha)}
+          ></Column>
+        )}
         <Column
           field="horario"
           header="Horario"
@@ -237,15 +339,22 @@ const ListarConsulta = () => {
         ></Column>
         <Column
           header="Estado"
-          body={(rowData) => (
-            <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                rowData?.atendido ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
-              }`}
-            >
-              {rowData?.atendido ? "Atendido" : "Pendiente"}
-            </span>
-          )}
+          body={(rowData) => {
+            const fecha = rowData?.programacionDetalle?.fecha;
+            const sinAtender = !rowData?.atendido && fecha && fecha < fechaLocalISO();
+            const estilo = rowData?.atendido
+              ? "bg-green-100 text-green-800"
+              : sinAtender
+                ? "bg-red-100 text-red-800"
+                : "bg-yellow-100 text-yellow-800";
+            return (
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${estilo}`}
+              >
+                {rowData?.atendido ? "Atendido" : sinAtender ? "Sin atender" : "Pendiente"}
+              </span>
+            );
+          }}
         ></Column>
         <Column
           header="Acciones"

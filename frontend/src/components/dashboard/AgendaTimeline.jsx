@@ -65,7 +65,7 @@ function aplanar(listado) {
   return { medicos, eventos };
 }
 
-export const AgendaTimeline = ({ listado = [], fecha }) => {
+export const AgendaTimeline = ({ listado = [], fecha, soloPropias = false }) => {
   const { medicos, eventos } = aplanar(listado);
   const hoy = fechaLocalISO();
   const esHoy = !fecha || fecha === hoy;
@@ -94,9 +94,11 @@ export const AgendaTimeline = ({ listado = [], fecha }) => {
     <div>
       <p className="mb-3 text-sm text-gray-600">
         {esHoy ? "Hoy" : etiquetaFecha(fecha)}
-        {medicos.length > 0
-          ? ` · ${medicos.length} médico${medicos.length === 1 ? "" : "s"} con citas`
-          : " · sin citas en esta fecha"}
+        {medicos.length === 0
+          ? " · sin citas en esta fecha"
+          : soloPropias
+            ? ""
+            : ` · ${medicos.length} médico${medicos.length === 1 ? "" : "s"} con citas`}
       </p>
 
       {medicos.length > 1 && (

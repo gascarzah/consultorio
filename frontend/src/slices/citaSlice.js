@@ -32,6 +32,9 @@ export const getListaCitados = createAsyncThunk(
       const { data } = await clienteAxios.get("/citas/listaCitados", {
         params: {
           idEmpresa: values.idEmpresa,
+          desde: values.desde,
+          hasta: values.hasta,
+          soloPendientes: values.soloPendientes,
         },
       });
       return data;

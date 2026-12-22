@@ -83,4 +83,23 @@ public interface IProgramacionDetalleRepository extends IGenericRepository<Progr
       )
       """)
   Page<ProgramacionDetalle> buscarProgramacionesDetalle(@Param("search") String search, Pageable pageable);
+
+  /**
+   * SUPER: activos más los días ya pasados (el cron los desactiva; un día pasado y además eliminado
+   * también aparece). {@code idEmpresa} null = todas; {@code search} vacío = sin búsqueda.
+   */
+  @Query("""
+      SELECT pd FROM ProgramacionDetalle pd
+      JOIN pd.empleado e
+      WHERE (pd.activo = true OR pd.fecha < CURRENT_DATE)
+      AND (:idEmpresa IS NULL OR e.empresa.idEmpresa = :idEmpresa)
+      AND (:search = '' OR
+      	LOWER(COALESCE(e.nombres, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+      	LOWER(COALESCE(e.apellidoPaterno, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+      	LOWER(COALESCE(e.apellidoMaterno, '')) LIKE LOWER(CONCAT('%', :search, '%')) OR
+      	LOWER(COALESCE(e.numeroDocumento, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+      )
+      """)
+  Page<ProgramacionDetalle> listarParaSuper(@Param("idEmpresa") Integer idEmpresa, @Param("search") String search,
+      Pageable pageable);
 }

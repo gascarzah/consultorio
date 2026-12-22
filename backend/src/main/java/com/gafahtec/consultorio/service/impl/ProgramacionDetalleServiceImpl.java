@@ -114,6 +114,10 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 			return Page.empty(pageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (currentUserService.isSuperUser()) {
+			return iProgramacionDetalleRepository.listarParaSuper(idEmpresa, "", pageable)
+					.map(this::addTotalentityToResponse);
+		}
 		Page<ProgramacionDetalle> page = (idEmpresa != null)
 				? iProgramacionDetalleRepository.listarActivosPorEmpresa(idEmpresa, pageable)
 				: iProgramacionDetalleRepository.listarProgramacionDetalleActivoPageable(pageable);
@@ -126,6 +130,10 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 			return Page.empty(pageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		if (currentUserService.isSuperUser()) {
+			return iProgramacionDetalleRepository.listarParaSuper(idEmpresa, search, pageable)
+					.map(this::addTotalentityToResponse);
+		}
 		Page<ProgramacionDetalle> programaciones = (idEmpresa != null)
 				? iProgramacionDetalleRepository.buscarProgramacionesDetallePorEmpresa(search, idEmpresa, pageable)
 				: iProgramacionDetalleRepository.buscarProgramacionesDetalle(search, pageable);

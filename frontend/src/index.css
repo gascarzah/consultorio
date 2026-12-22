@@ -593,3 +593,45 @@
 .agenda-calendar .fc-timegrid-slot-minor {
   border-top-style: none;
 }
+
+/* Agenda: misma paleta azul que las tablas de PrimeReact (cabecera #0ea5e9, hover #0284c7, activo #0369a1). */
+.agenda-calendar .fc {
+  --fc-button-bg-color: #0ea5e9;
+  --fc-button-border-color: #0ea5e9;
+  --fc-button-hover-bg-color: #0284c7;
+  --fc-button-hover-border-color: #0284c7;
+  --fc-button-active-bg-color: #0369a1;
+  --fc-button-active-border-color: #0369a1;
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: #f0f9ff;
+  --fc-non-business-color: #f8fafc;
+  --fc-now-indicator-color: #0369a1;
+}
+
+.agenda-calendar .fc .fc-toolbar-title {
+  color: #0c4a6e;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.agenda-calendar .fc .fc-button-primary:focus {
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3);
+}
+
+.agenda-calendar .fc .fc-col-header-cell {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+}
+
+.agenda-calendar .fc .fc-col-header-cell-cushion {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.agenda-calendar .fc .fc-timegrid-slot-label-cushion,
+.agenda-calendar .fc .fc-daygrid-day-number {
+  color: #475569;
+}

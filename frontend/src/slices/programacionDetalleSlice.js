@@ -178,11 +178,11 @@ const programacionDetalleSlice = createSlice({
         state.loading = false;
         state.code = 201;
         state.message = "Se encontraron los datos";
-        state.programacionesDetalle = payload.content;
-        state.total = payload.totalElements;
-        state.prev = payload.first;
-        state.next = payload.last;
-        state.numberPage = payload.number;
+        state.programacionesDetalle = payload?.content || [];
+        state.total = payload?.totalElements || 0;
+        state.prev = payload?.first;
+        state.next = payload?.last;
+        state.numberPage = payload?.number ?? 0;
       })
       .addCase(getProgramacionesDetallePaginado.rejected, (state, { payload }) => {
         state.loading = false;

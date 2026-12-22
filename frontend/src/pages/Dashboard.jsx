@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, memo, useCallback } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { PageContainer } from "../components/PageContainer";
 import { AgendaTimeline } from "../components";
@@ -29,6 +29,8 @@ const Dashboard = () => {
   const [listadoCitasHoy, setListadoCitasHoy] = useState([]);
   const [fechaAgenda, setFechaAgenda] = useState(() => fechaLocalISO());
   const dispatch = useDispatch();
+  // El backend ya devuelve solo las citas del médico; las métricas por médico de la clínica no aplican.
+  const esMedico = Boolean(useSelector((state) => state.usuario.user)?.esMedico);
 
   const getCitasHoy = useCallback(
     (today) => {
@@ -87,28 +89,17 @@ const Dashboard = () => {
     return (totalCitasDia / totalMedicosDia).toFixed(1);
   }, [totalCitasDia, totalMedicosDia]);
 
-  const stats = useMemo(
+  const totalAtendidas = useMemo(
+    () =>
+      listadoCitasHoy.reduce(
+        (acc, grupo) => acc + grupo.citados.filter((c) => c.atendido).length,
+        0,
+      ),
+    [listadoCitasHoy],
+  );
+
+  const medicosStats = useMemo(
     () => [
-      {
-        title: esHoy ? "Citas Hoy" : "Citas del día",
-        value: totalCitasDia,
-        icon: (
-          <svg
-            className="h-6 w-6 text-sky-600"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-            />
-          </svg>
-        ),
-        color: "bg-sky-50",
-      },
       {
         title: "Médicos del Día",
         value: totalMedicosDia,
@@ -170,7 +161,83 @@ const Dashboard = () => {
         color: "bg-purple-50",
       },
     ],
-    [esHoy, totalCitasDia, totalMedicosDia, medicosConAgenda, promedioCitasPorMedico],
+    [totalMedicosDia, medicosConAgenda, promedioCitasPorMedico],
+  );
+
+  const stats = useMemo(
+    () => [
+      {
+        title: esMedico
+          ? esHoy
+            ? "Mis citas hoy"
+            : "Mis citas del día"
+          : esHoy
+            ? "Citas Hoy"
+            : "Citas del día",
+        value: totalCitasDia,
+        icon: (
+          <svg
+            className="h-6 w-6 text-sky-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+        ),
+        color: "bg-sky-50",
+      },
+      ...(esMedico
+        ? [
+            {
+              title: "Atendidas",
+              value: totalAtendidas,
+              icon: (
+                <svg
+                  className="h-6 w-6 text-green-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              ),
+              color: "bg-green-50",
+            },
+            {
+              title: "Pendientes",
+              value: totalCitasDia - totalAtendidas,
+              icon: (
+                <svg
+                  className="h-6 w-6 text-yellow-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              ),
+              color: "bg-yellow-50",
+            },
+          ]
+        : medicosStats),
+    ],
+    [esMedico, esHoy, totalCitasDia, totalAtendidas, medicosStats],
   );
 
   return (
@@ -197,14 +264,18 @@ const Dashboard = () => {
     >
       <div className="space-y-6">
         {/* Estadísticas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${esMedico ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
+        >
           {stats.map((stat, index) => (
             <DashboardCard key={index} {...stat} />
           ))}
         </div>
 
         {/* Acceso Rápido */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${esMedico ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
+        >
           <Link
             to="/dashboard/listar-agenda"
             className="card hover:shadow-lg transition-shadow duration-300 cursor-pointer"
@@ -232,32 +303,34 @@ const Dashboard = () => {
             </div>
           </Link>
 
-          <Link
-            to="/dashboard/odontograma"
-            className="card hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-          >
-            <div className="card-body flex items-center space-x-4 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <div className="p-3 rounded-full bg-blue-100">
-                <svg
-                  className="h-8 w-8 text-blue-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+          {!esMedico && (
+            <Link
+              to="/dashboard/odontograma"
+              className="card hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+            >
+              <div className="card-body flex items-center space-x-4 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <div className="p-3 rounded-full bg-blue-100">
+                  <svg
+                    className="h-8 w-8 text-blue-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-lg font-semibold text-gray-900">Odontograma</p>
+                  <p className="text-sm text-gray-600">Registro dental profesional</p>
+                </div>
               </div>
-              <div>
-                <p className="text-lg font-semibold text-gray-900">Odontograma</p>
-                <p className="text-sm text-gray-600">Registro dental profesional</p>
-              </div>
-            </div>
-          </Link>
+            </Link>
+          )}
 
           <Link
             to="/dashboard/listar-historia-clinica"
@@ -354,7 +427,11 @@ const Dashboard = () => {
                 </div>
               </div>
               <div className="card-body">
-                <AgendaTimeline listado={listadoCitasHoy} fecha={fechaAgenda} />
+                <AgendaTimeline
+                  listado={listadoCitasHoy}
+                  fecha={fechaAgenda}
+                  soloPropias={esMedico}
+                />
               </div>
             </div>
           </div>

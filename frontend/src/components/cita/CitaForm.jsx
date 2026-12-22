@@ -42,6 +42,7 @@ export const CitaForm = ({ cita }) => {
   const { email } = useSelector((state) => state.auth);
   const { user } = useSelector((state) => state.usuario);
   const { empleados } = useSelector((state) => state.empleado);
+  const esMedico = Boolean(user?.esMedico && user?.numeroDocumento);
 
   const [dias, setDias] = useState([]);
   const [listaCitas, setListaCitas] = useState([]);
@@ -106,6 +107,11 @@ export const CitaForm = ({ cita }) => {
   }, [email, dispatch]);
 
   useEffect(() => {
+    // El médico solo agenda en su propia agenda: no puede listar al resto de odontólogos (403).
+    if (esMedico) {
+      setListaEmpleados([{ numeroDocumento: user.numeroDocumento, etiqueta: user.nombreCompleto }]);
+      return;
+    }
     if (user?.idEmpresa) {
       dispatch(getOdontologosPorEmpresa(user.idEmpresa))
         .unwrap()
@@ -119,7 +125,7 @@ export const CitaForm = ({ cita }) => {
         });
     } else {
     }
-  }, [user?.idEmpresa, dispatch]);
+  }, [user?.idEmpresa, esMedico, user?.numeroDocumento, user?.nombreCompleto, dispatch]);
 
   const cargarHorariosDisponibles = useCallback(
     (idProgramacionDetalle) => {
@@ -221,6 +227,20 @@ export const CitaForm = ({ cita }) => {
     handleProgramacionDetallada,
     cargarHorariosDisponibles,
     user?.idEmpresa,
+  ]);
+
+  // El médico agenda siempre en su propia agenda: queda preseleccionado.
+  useEffect(() => {
+    if (!esMedico || cita?.idCita || prefillMedico || !user?.idEmpresa) return;
+    setPrefill((p) => ({ ...p, numeroDocumento: user.numeroDocumento }));
+    handleProgramacionDetallada(user.numeroDocumento);
+  }, [
+    esMedico,
+    cita?.idCita,
+    prefillMedico,
+    user?.idEmpresa,
+    user?.numeroDocumento,
+    handleProgramacionDetallada,
   ]);
 
   // Precarga desde la agenda, paso 1: médico -> sus días programados.
@@ -377,7 +397,8 @@ export const CitaForm = ({ cita }) => {
                   id="numeroDocumento"
                   name="numeroDocumento"
                   value={values.numeroDocumento}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:opacity-70"
+                  disabled={esMedico}
                   onChange={async (e) => {
                     const { value } = e.target;
                     setFieldValue("numeroDocumento", value);
@@ -403,7 +424,8 @@ export const CitaForm = ({ cita }) => {
                           key={`medico-${index}-${empleado.numeroDocumento}`}
                           value={empleado.numeroDocumento}
                         >
-                          {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
+                          {empleado.etiqueta ??
+                            `${empleado.apellidoPaterno} ${empleado.apellidoMaterno}, ${empleado.nombres}`}
                         </option>
                       );
                     })}

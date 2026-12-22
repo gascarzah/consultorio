@@ -15,4 +15,5 @@ public class CitadosResponse {
     private Integer idCita;
     private String numeroDocumento;
     private Integer idHistoriaClinica;
+    private Boolean atendido;
 }

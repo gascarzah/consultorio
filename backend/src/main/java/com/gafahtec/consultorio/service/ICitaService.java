@@ -26,6 +26,11 @@ public interface ICitaService extends ICRUD<CitaRequest, CitaResponse, Integer> 
 
     List<CitaResponse> listaCitados(Integer idEmpresa);
 
+    /**
+     * Consultas entre {@code desde} y {@code hasta} (yyyy-MM-dd, inclusive); con ambos en null equivale a las de hoy.
+     */
+    List<CitaResponse> listaCitados(Integer idEmpresa, String desde, String hasta, boolean soloPendientes);
+
     Page<CitaResponse> listaHistorialCitaCliente(String numeroDocumento, Pageable paging);
 
     List<Cita> listarNoAtendidos(Integer idProgramacionDetalle, Boolean noAtendidos);

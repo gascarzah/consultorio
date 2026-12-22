@@ -60,6 +60,13 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 			return List.of();
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idEmpresa != null && idMedico != null) {
+			return iHistoriaClinicaRepository
+					.buscarPacientesDeMedico("", idEmpresa, idMedico, Pageable.unpaged()).stream()
+					.map(this::entityToResponse)
+					.toList();
+		}
 		if (idEmpresa != null) {
 			return iHistoriaClinicaRepository.findByActivoTrueAndEmpresaIdEmpresa(idEmpresa).stream()
 					.map(this::entityToResponse)
@@ -89,6 +96,11 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 			return Page.empty(pageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idEmpresa != null && idMedico != null) {
+			return iHistoriaClinicaRepository.buscarPacientesDeMedico("", idEmpresa, idMedico, pageable)
+					.map(this::entityToResponse);
+		}
 		Page<HistoriaClinica> page = (idEmpresa != null)
 				? iHistoriaClinicaRepository.findByActivoTrueAndEmpresaIdEmpresa(idEmpresa, pageable)
 				: iHistoriaClinicaRepository.findByActivoTrue(pageable);
@@ -101,6 +113,11 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 			return Page.empty(pageable);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idEmpresa != null && idMedico != null) {
+			return iHistoriaClinicaRepository.buscarPacientesDeMedico(search, idEmpresa, idMedico, pageable)
+					.map(this::entityToResponse);
+		}
 		Page<HistoriaClinica> historias = (idEmpresa != null)
 				? iHistoriaClinicaRepository.buscarHistoriasClinicasPorEmpresa(search, idEmpresa, pageable)
 				: iHistoriaClinicaRepository.buscarHistoriasClinicas(search, pageable);
@@ -113,6 +130,11 @@ public class HistoriaClinicaServiceImpl implements IHistoriaClinicaService {
 				.orElseThrow(() -> new EntityNotFoundException("Historia clínica no encontrada con ID: " + id));
 		if (historiaClinica.getEmpresa() != null) {
 			currentUserService.assertCanAccessEmpresa(historiaClinica.getEmpresa().getIdEmpresa());
+		}
+		// Un médico solo accede a sus pacientes (con cita activa con él).
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idMedico != null && !iHistoriaClinicaRepository.esPacienteDeMedico(id, idMedico)) {
+			throw new EntityNotFoundException("Historia clínica no encontrada con ID: " + id);
 		}
 		return historiaClinica;
 	}
