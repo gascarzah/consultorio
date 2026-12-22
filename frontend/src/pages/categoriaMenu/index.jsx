@@ -83,14 +83,15 @@ const ListarCategoriaMenu = () => {
             <Link to="agregar-categoria-menu">
               <Button
                 icon="pi pi-plus"
-                className="p-button-sm p-button-success"
-                tooltip="Agregar Categoría"
+                className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                label="Agregar Categoría"
               />
             </Link>
             <Button
               icon="pi pi-refresh"
               className="p-button-sm p-button-outlined"
               tooltip="Actualizar"
+              aria-label="Actualizar"
               onClick={recargar}
             />
           </div>

@@ -139,14 +139,15 @@ const ListarMenu = () => {
               <Link to={"agregar-menu"}>
                 <Button
                   icon="pi pi-plus"
-                  className="p-button-sm p-button-success"
-                  tooltip="Agregar Menú"
+                  className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                  label="Agregar Menú"
                 />
               </Link>
               <Button
                 icon="pi pi-refresh"
                 className="p-button-sm p-button-outlined"
                 tooltip="Actualizar"
+                aria-label="Actualizar"
                 onClick={() => {
                   dispatch(
                     getMenusPaginado({
@@ -155,11 +156,6 @@ const ListarMenu = () => {
                     }),
                   );
                 }}
-              />
-              <Button
-                icon="pi pi-download"
-                className="p-button-sm p-button-outlined"
-                tooltip="Exportar"
               />
             </div>
           </div>

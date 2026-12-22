@@ -177,6 +177,8 @@ export const Sidebar = ({ isOpen, onToggle, movilOpen = false, onCerrarMovil }) 
                     to={to}
                     end={to === "/dashboard"}
                     onClick={onCerrarMovil}
+                    title={expandido ? undefined : item.menu.nombre}
+                    aria-label={item.menu.nombre}
                     className={({ isActive }) =>
                       `flex items-center px-3 py-2 text-sm rounded-md transition-colors duration-200 border-l-4 ${
                         isActive

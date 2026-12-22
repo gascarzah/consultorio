@@ -20,8 +20,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -197,6 +199,7 @@ public class CitaServiceImpl implements ICitaService {
 		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
 		assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
 		assertCanAccessHorario(request.getIdHorario());
+		assertHorarioLibre(request.getIdProgramacionDetalle(), request.getIdHorario(), null);
 		var obj = iCitaRepository.save(Cita.builder()
 				.horario(Horario.builder().idHorario(request.getIdHorario()).build())
 				.programacionDetalle(ProgramacionDetalle.builder()
@@ -210,13 +213,22 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public CitaResponse modificar(CitaRequest request) {
-		loadAndAuthorizeCita(request.getIdCita());
+		var actual = loadAndAuthorizeCita(request.getIdCita());
+		if (!currentUserService.puedeAtenderCitas()) {
+			if (Boolean.TRUE.equals(actual.getAtendido()) && actual.getHistoriaClinica() != null) {
+				throw new IllegalArgumentException("No se puede modificar una cita ya atendida");
+			}
+			if (traeDatosDeAtencion(request)) {
+				throw new AccessDeniedException("Solo el médico puede atender la cita");
+			}
+		}
 		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
 		if (request.getIdHistoriaClinica() != null) {
 			assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
 		}
 		if (request.getIdHorario() != null) {
 			assertCanAccessHorario(request.getIdHorario());
+			assertHorarioLibre(request.getIdProgramacionDetalle(), request.getIdHorario(), request.getIdCita());
 		}
 		var obj = iCitaRepository.save(Cita.builder()
 				.idCita(request.getIdCita())
@@ -381,6 +393,20 @@ public class CitaServiceImpl implements ICitaService {
 				|| !idMedico.equals(detalle.getEmpleado().getIdEmpleado()))) {
 			throw new IllegalArgumentException("Solo puede gestionar citas de su propia agenda");
 		}
+	}
+
+	private void assertHorarioLibre(Integer idProgramacionDetalle, Integer idHorario, Integer idCitaPropia) {
+		if (iCitaRepository.horarioOcupado(idProgramacionDetalle, idHorario,
+				idCitaPropia != null ? idCitaPropia : 0)) {
+			throw new IllegalArgumentException("El horario ya está reservado");
+		}
+	}
+
+	private static boolean traeDatosDeAtencion(CitaRequest request) {
+		return Boolean.TRUE.equals(request.getAtendido())
+				|| StringUtils.hasText(request.getInforme())
+				|| StringUtils.hasText(request.getMotivo())
+				|| StringUtils.hasText(request.getDiagnostico());
 	}
 
 	private void assertCanAccessHistoriaClinica(Integer idHistoriaClinica) {

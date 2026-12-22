@@ -259,12 +259,8 @@ const ListarConsulta = () => {
               icon="pi pi-refresh"
               className="p-button-sm p-button-outlined"
               tooltip="Actualizar"
+              aria-label="Actualizar"
               onClick={() => recargarConsultas()}
-            />
-            <Button
-              icon="pi pi-download"
-              className="p-button-sm p-button-outlined"
-              tooltip="Exportar"
             />
           </div>
         </div>

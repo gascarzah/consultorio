@@ -147,20 +147,16 @@ const ListarProgramacion = () => {
               <Link to={"agregar-programacion"}>
                 <Button
                   icon="pi pi-plus"
-                  className="p-button-sm p-button-success"
-                  tooltip="Generar Programación"
+                  className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                  label="Generar Programación"
                 />
               </Link>
               <Button
                 icon="pi pi-refresh"
                 className="p-button-sm p-button-outlined"
                 tooltip="Actualizar"
+                aria-label="Actualizar"
                 onClick={recargarProgramaciones}
-              />
-              <Button
-                icon="pi pi-download"
-                className="p-button-sm p-button-outlined"
-                tooltip="Exportar"
               />
             </div>
           </div>

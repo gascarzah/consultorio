@@ -62,7 +62,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       LEFT JOIN c.historiaClinica h
       WHERE c.idCita = :id
       AND (c.activo IS NULL OR c.activo = true)
-      AND (pd.activo IS NULL OR pd.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
       """)
@@ -75,7 +75,7 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
       LEFT JOIN c.historiaClinica h
       WHERE c.idCita = :id
       AND (c.activo IS NULL OR c.activo = true)
-      AND (pd.activo IS NULL OR pd.activo = true)
+      AND (pd.activo IS NULL OR pd.activo = true OR pd.fecha < CURRENT_DATE)
       AND (e.activo IS NULL OR e.activo = true)
       AND (h IS NULL OR h.activo IS NULL OR h.activo = true)
       AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa) = :idEmpresa
@@ -146,6 +146,16 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
 
   @Query("Select count(c) from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and (c.activo IS NULL OR c.activo = true) and pd.activo = true")
   Integer getTotalCitas(@Param("idProgramacionDetalle") Integer idProgramacionDetalle);
+
+  @Query("""
+      Select count(c) > 0 from Cita c
+      where c.programacionDetalle.idProgramacionDetalle = :idProgramacionDetalle
+        and c.horario.idHorario = :idHorario
+        and (c.activo IS NULL OR c.activo = true)
+        and c.idCita <> :idCitaExcluida
+      """)
+  boolean horarioOcupado(@Param("idProgramacionDetalle") Integer idProgramacionDetalle,
+      @Param("idHorario") Integer idHorario, @Param("idCitaExcluida") Integer idCitaExcluida);
 
   @Query("Select c from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and c.atendido = :atendido and (c.activo IS NULL OR c.activo = true) and pd.activo = true")
   List<Cita> getNoAtendidos(Integer idProgramacionDetalle, Boolean atendido);

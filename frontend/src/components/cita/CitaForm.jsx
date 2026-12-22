@@ -287,7 +287,9 @@ export const CitaForm = ({ cita }) => {
           SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
           navigate(LISTAR_CITA);
         })
-        .catch((errores) => {});
+        .catch((errores) => {
+          toast.error(errores.message);
+        });
     } else {
       const valores = {
         ...values,

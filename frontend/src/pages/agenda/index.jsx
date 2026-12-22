@@ -72,7 +72,16 @@ const citaAEvento = (cita) => {
   };
 };
 
+// Bajo 640px siete columnas no caben: se abre en vista Día y la semana usa "L 21".
+const esPantallaAngosta = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches;
+
+const VISTAS_ANGOSTAS = {
+  timeGridWeek: { dayHeaderFormat: { weekday: "narrow", day: "numeric" } },
+};
+
 const Agenda = () => {
+  const [angosta] = useState(esPantallaAngosta);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const calendarRef = useRef(null);
@@ -253,7 +262,8 @@ const Agenda = () => {
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           locale={esLocale}
-          initialView="timeGridWeek"
+          initialView={angosta ? "timeGridDay" : "timeGridWeek"}
+          views={angosta ? VISTAS_ANGOSTAS : undefined}
           headerToolbar={{
             left: "prev,next today",
             center: "title",

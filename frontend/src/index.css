@@ -619,6 +619,16 @@
   .agenda-calendar .fc .fc-toolbar-title {
     font-size: 1.1rem;
   }
+
+  .agenda-calendar .fc .fc-col-header-cell-cushion {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding: 2px 0;
+  }
+
+  .agenda-calendar .fc .fc-timegrid-event .fc-event-main {
+    font-size: 10px;
+  }
 }
 
 .agenda-calendar .fc .fc-toolbar-title {

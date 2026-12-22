@@ -42,6 +42,13 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/editar-empresa"), title: "Editar empresa" },
   { test: (p) => p.includes("/agregar-empresa"), title: "Agregar empresa" },
   { test: (p) => p.includes("/listar-empresa"), title: "Empresas" },
+  {
+    test: (p) =>
+      p.includes("/listar-rol-menu") ||
+      p.includes("/rol-menu") ||
+      p.includes("/mantenimiento-rol-menu"),
+    title: "Menús por rol",
+  },
   { test: (p) => p.includes("/editar-rol"), title: "Editar rol" },
   { test: (p) => p.includes("/agregar-rol"), title: "Agregar rol" },
   { test: (p) => p.includes("/listar-rol"), title: "Roles" },
@@ -51,10 +58,6 @@ const PAGE_TITLES = [
   { test: (p) => p.includes("/editar-categoria-menu"), title: "Editar categoría de menú" },
   { test: (p) => p.includes("/agregar-categoria-menu"), title: "Agregar categoría de menú" },
   { test: (p) => p.includes("/listar-categoria-menu"), title: "Categorías de menú" },
-  {
-    test: (p) => p.includes("/rol-menu") || p.includes("/mantenimiento-rol-menu"),
-    title: "Menús por rol",
-  },
   { test: (p) => p.includes("/odontograma"), title: "Odontograma" },
 ];
 

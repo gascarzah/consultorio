@@ -154,14 +154,15 @@ const ListarTipoEmpleado = () => {
               <Link to={"agregar-tipo-empleado"}>
                 <Button
                   icon="pi pi-plus"
-                  className="p-button-sm p-button-success"
-                  tooltip="Agregar Tipo de Empleado"
+                  className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                  label="Agregar Tipo de Empleado"
                 />
               </Link>
               <Button
                 icon="pi pi-refresh"
                 className="p-button-sm p-button-outlined"
                 tooltip="Actualizar"
+                aria-label="Actualizar"
                 onClick={() => {
                   dispatch(
                     getTipoEmpleadosPaginado({
@@ -170,11 +171,6 @@ const ListarTipoEmpleado = () => {
                     }),
                   );
                 }}
-              />
-              <Button
-                icon="pi pi-download"
-                className="p-button-sm p-button-outlined"
-                tooltip="Exportar"
               />
             </div>
           </div>

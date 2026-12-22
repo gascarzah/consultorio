@@ -146,14 +146,15 @@ const ListarProgramacionDetalle = () => {
               <Link to={"agregar-programacion-detalle"}>
                 <Button
                   icon="pi pi-plus"
-                  className="p-button-sm p-button-success"
-                  tooltip="Generar Programación Detalle"
+                  className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                  label="Generar Programación Detalle"
                 />
               </Link>
               <Button
                 icon="pi pi-refresh"
                 className="p-button-sm p-button-outlined"
                 tooltip="Actualizar"
+                aria-label="Actualizar"
                 onClick={() => {
                   dispatch(
                     getProgramacionesDetallePaginado({
@@ -162,11 +163,6 @@ const ListarProgramacionDetalle = () => {
                     }),
                   );
                 }}
-              />
-              <Button
-                icon="pi pi-download"
-                className="p-button-sm p-button-outlined"
-                tooltip="Exportar"
               />
             </div>
           </div>

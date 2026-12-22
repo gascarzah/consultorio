@@ -125,11 +125,11 @@ const MantenimientoRolMenu = () => {
             <button
               type="button"
               onClick={checkAllHandler}
-              className="relative block rounded bg-sky-600 py-1.5 px-3 text-sm text-neutral-600 transition-all duration-300 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-700 dark:hover:text-white"
+              className="relative block rounded bg-sky-600 py-1.5 px-3 text-sm text-white transition-colors duration-300 hover:bg-sky-700"
             >
-              {rolMenus && rolMenus.length === selectedItems.length
-                ? "DesSeleccionar Todos"
-                : "Seleccionar Todos"}
+              {rolMenus?.length > 0 && rolMenus.length === selectedItems.length
+                ? "Desmarcar todos"
+                : "Marcar todos"}
             </button>
           </div>
 

@@ -140,14 +140,15 @@ const ListarHorario = () => {
               <Link to={"agregar-horario"}>
                 <Button
                   icon="pi pi-plus"
-                  className="p-button-sm p-button-success"
-                  tooltip="Agregar Horario"
+                  className="p-button-sm p-button-success bg-green-600 hover:bg-green-700 text-white"
+                  label="Agregar Horario"
                 />
               </Link>
               <Button
                 icon="pi pi-refresh"
                 className="p-button-sm p-button-outlined"
                 tooltip="Actualizar"
+                aria-label="Actualizar"
                 onClick={() => {
                   dispatch(
                     getHorariosPaginado({
@@ -156,11 +157,6 @@ const ListarHorario = () => {
                     }),
                   );
                 }}
-              />
-              <Button
-                icon="pi pi-download"
-                className="p-button-sm p-button-outlined"
-                tooltip="Exportar"
               />
             </div>
           </div>

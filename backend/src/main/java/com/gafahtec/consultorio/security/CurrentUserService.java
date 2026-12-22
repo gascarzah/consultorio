@@ -119,6 +119,11 @@ public class CurrentUserService {
 		return esMedico ? usuario.getEmpleado().getIdEmpleado() : null;
 	}
 
+	/** Atender una cita (marcarla atendida, motivo, diagnóstico, informe): médico, SUPER o ADMIN. */
+	public boolean puedeAtenderCitas() {
+		return isSuperUser() || hasAuthority("ADMIN") || getEmpleadoRestringidoParaMedico() != null;
+	}
+
 	/**
 	 * True si el usuario no es SUPER y no tiene empresa: no debe ver datos de ninguna clínica.
 	 */

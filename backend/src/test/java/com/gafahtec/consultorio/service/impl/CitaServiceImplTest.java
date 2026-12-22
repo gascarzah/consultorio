@@ -147,4 +147,96 @@ class CitaServiceImplTest {
 		verify(citaRepo).save(captor.capture());
 		assertTrue(captor.getValue().getActivo());
 	}
+
+	@Test
+	void registrarRechazaHorarioYaReservado() {
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder().idProgramacionDetalle(10).build()));
+		when(hcRepo.findById(20)).thenReturn(Optional.of(HistoriaClinica.builder().idHistoriaClinica(20).build()));
+		when(horarioRepo.findById(30)).thenReturn(Optional.of(Horario.builder().idHorario(30).idEmpresa(1).build()));
+		when(citaRepo.horarioOcupado(10, 30, 0)).thenReturn(true);
+
+		CitaRequest req = new CitaRequest();
+		req.setIdProgramacionDetalle(10);
+		req.setIdHistoriaClinica(20);
+		req.setIdHorario(30);
+
+		var ex = assertThrows(IllegalArgumentException.class, () -> service.registrar(req));
+		assertEquals("El horario ya está reservado", ex.getMessage());
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	private Cita citaDe(boolean atendida) {
+		return Cita.builder()
+				.idCita(42)
+				.programacionDetalle(ProgramacionDetalle.builder().idProgramacionDetalle(10).build())
+				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(20).build())
+				.atendido(atendida)
+				.activo(true)
+				.build();
+	}
+
+	private CitaRequest pedidoModificar(Boolean atendido, String diagnostico) {
+		CitaRequest req = new CitaRequest();
+		req.setIdCita(42);
+		req.setIdProgramacionDetalle(10);
+		req.setIdHistoriaClinica(20);
+		req.setIdHorario(30);
+		req.setAtendido(atendido);
+		req.setDiagnostico(diagnostico);
+		return req;
+	}
+
+	@Test
+	void secretariaNoPuedeAtenderCita() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(false)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(false);
+
+		assertThrows(org.springframework.security.access.AccessDeniedException.class,
+				() -> service.modificar(pedidoModificar(true, "Caries")));
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	@Test
+	void secretariaNoPuedeModificarCitaAtendida() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(true)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(false);
+
+		var ex = assertThrows(IllegalArgumentException.class,
+				() -> service.modificar(pedidoModificar(false, null)));
+		assertEquals("No se puede modificar una cita ya atendida", ex.getMessage());
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	@Test
+	void secretariaPuedeReprogramarCitaNoAtendida() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(false)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(false);
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder().idProgramacionDetalle(10).build()));
+		when(hcRepo.findById(20)).thenReturn(Optional.of(HistoriaClinica.builder().idHistoriaClinica(20).build()));
+		when(horarioRepo.findById(30)).thenReturn(Optional.of(Horario.builder().idHorario(30).idEmpresa(1).build()));
+		when(citaRepo.save(any(Cita.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		service.modificar(pedidoModificar(false, null));
+
+		verify(citaRepo).horarioOcupado(10, 30, 42);
+		verify(citaRepo).save(any(Cita.class));
+	}
+
+	@Test
+	void medicoPuedeAtenderSuCita() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(false)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(true);
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder().idProgramacionDetalle(10).build()));
+		when(hcRepo.findById(20)).thenReturn(Optional.of(HistoriaClinica.builder().idHistoriaClinica(20).build()));
+		when(horarioRepo.findById(30)).thenReturn(Optional.of(Horario.builder().idHorario(30).idEmpresa(1).build()));
+		when(citaRepo.save(any(Cita.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		var r = service.modificar(pedidoModificar(true, "Caries"));
+
+		assertTrue(r.getAtendido());
+	}
 }
