@@ -1,6 +1,6 @@
 package com.gafahtec.consultorio.model.consultorio;
 
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import com.gafahtec.consultorio.model.Auditoria;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
@@ -14,9 +14,8 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 @ToString
-@EntityListeners(AuditingEntityListener.class)
 @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
-public class Cita {
+public class Cita extends Auditoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,4 +50,8 @@ public class Cita {
     @Column(nullable = false)
     @Builder.Default
     private Boolean activo = true;
+
+    /** Motivo indicado al anular la cita (HU020). */
+    @Column(name = "motivo_cancelacion", length = 500)
+    private String motivoCancelacion;
 }

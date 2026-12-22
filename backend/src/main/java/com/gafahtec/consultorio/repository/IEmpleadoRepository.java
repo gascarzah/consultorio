@@ -17,6 +17,11 @@ public interface IEmpleadoRepository extends IGenericRepository<Empleado, Intege
 
 	Set<Empleado> findByEmpresa(Empresa empresa);
 
+	boolean existsByEmpresa_IdEmpresaAndNumeroDocumento(Integer idEmpresa, String numeroDocumento);
+
+	boolean existsByEmpresa_IdEmpresaAndNumeroDocumentoAndIdEmpleadoNot(Integer idEmpresa, String numeroDocumento,
+			Integer idEmpleado);
+
 	@Query("SELECT emp FROM Empleado  emp  ")
 	List<Empleado> findByRol(@Param("idRol") Integer idRol);
 

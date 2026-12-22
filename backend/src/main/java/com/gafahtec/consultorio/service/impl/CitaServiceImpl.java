@@ -182,9 +182,18 @@ public class CitaServiceImpl implements ICitaService {
 			return Page.empty(paging);
 		}
 		Integer idEmpresa = currentUserService.getEmpresaRestringidaParaAdmin();
-		Page<Cita> page = (idEmpresa != null)
-				? iCitaRepository.listaHistorialCitaClientePorEmpresa(numeroDocumento, idEmpresa, paging)
-				: iCitaRepository.listaHistorialCitaCliente(numeroDocumento, paging);
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		Page<Cita> page;
+		if (idMedico != null && idEmpresa != null) {
+			page = iCitaRepository.listaHistorialCitaClientePorEmpresaYEmpleado(numeroDocumento, idEmpresa, idMedico,
+					paging);
+		} else if (idMedico != null) {
+			page = iCitaRepository.listaHistorialCitaClientePorEmpleado(numeroDocumento, idMedico, paging);
+		} else if (idEmpresa != null) {
+			page = iCitaRepository.listaHistorialCitaClientePorEmpresa(numeroDocumento, idEmpresa, paging);
+		} else {
+			page = iCitaRepository.listaHistorialCitaCliente(numeroDocumento, paging);
+		}
 		return page.map(this::entityToResponse);
 	}
 
@@ -241,6 +250,7 @@ public class CitaServiceImpl implements ICitaService {
 				.motivo(request.getMotivo())
 				.diagnostico(request.getDiagnostico())
 				.activo(Constants.ACTIVO)
+				.motivoCancelacion(actual.getMotivoCancelacion())
 				.build());
 		return entityToResponse(obj);
 	}
@@ -264,11 +274,24 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public void eliminar(Integer id) {
+		eliminar(id, null);
+	}
+
+	@Override
+	public void eliminar(Integer id, String motivo) {
 		var cita = loadAndAuthorizeCita(id);
 		// Los huecos generados por registrarHorarios nacen con atendido=true y sin paciente.
 		if (Boolean.TRUE.equals(cita.getAtendido()) && cita.getHistoriaClinica() != null) {
 			throw new IllegalArgumentException("No se puede anular una cita ya atendida");
 		}
+		String motivoLimpio = motivo == null ? "" : motivo.trim();
+		if (cita.getHistoriaClinica() != null && motivoLimpio.isEmpty()) {
+			throw new IllegalArgumentException("Debe indicar el motivo de cancelación");
+		}
+		if (motivoLimpio.length() > 500) {
+			throw new IllegalArgumentException("El motivo de cancelación no puede superar 500 caracteres");
+		}
+		cita.setMotivoCancelacion(motivoLimpio.isEmpty() ? null : motivoLimpio);
 		cita.setActivo(Boolean.FALSE);
 		iCitaRepository.save(cita);
 	}

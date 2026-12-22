@@ -1,9 +1,9 @@
 package com.gafahtec.consultorio.model.consultorio;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.gafahtec.consultorio.model.auth.Empresa;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import jakarta.persistence.*;
 
 import lombok.*;
@@ -19,10 +19,9 @@ import java.util.Set;
 @NoArgsConstructor
 @Builder
 @ToString(exclude = {"citas"})
-@EqualsAndHashCode(exclude = {"citas"})
-@EntityListeners(AuditingEntityListener.class)
+@EqualsAndHashCode(callSuper = false, exclude = {"citas"})
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class HistoriaClinica {
+public class HistoriaClinica extends Auditoria {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

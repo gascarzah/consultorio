@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.consultorio;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.gafahtec.consultorio.model.auth.Empleado;
 import com.gafahtec.consultorio.util.IntegerSetToJsonConverter;
@@ -16,7 +17,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class DiasPorEmpleado {
+public class DiasPorEmpleado extends Auditoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

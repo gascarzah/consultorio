@@ -100,7 +100,8 @@ function EmpleadoFormInner({
           id="numeroDocumento"
           type="text"
           placeholder="Número de Documento"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+          disabled={Boolean(empleado?.idEmpleado)}
+          className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:bg-gray-100"
           name="numeroDocumento"
         />
         <ErrorMessage

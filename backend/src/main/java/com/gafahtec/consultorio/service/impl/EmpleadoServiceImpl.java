@@ -4,9 +4,12 @@ import com.gafahtec.consultorio.dto.request.EmpleadoRequest;
 import com.gafahtec.consultorio.dto.response.EmpleadoResponse;
 import com.gafahtec.consultorio.model.auth.Empleado;
 import com.gafahtec.consultorio.model.auth.TipoEmpleado;
+import com.gafahtec.consultorio.model.auth.Usuario;
 import com.gafahtec.consultorio.repository.IEmpleadoRepository;
 import com.gafahtec.consultorio.repository.IEmpresaRepository;
 import com.gafahtec.consultorio.repository.ITipoEmpleadoRepository;
+import com.gafahtec.consultorio.repository.ITokenRepository;
+import com.gafahtec.consultorio.repository.IUsuarioRepository;
 import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.service.IEmpleadoService;
 import jakarta.persistence.EntityNotFoundException;
@@ -31,6 +34,8 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 	private IEmpleadoRepository iEmpleadoRepository;
 	private IEmpresaRepository iEmpresaRepository;
 	private ITipoEmpleadoRepository iTipoEmpleadoRepository;
+	private IUsuarioRepository iUsuarioRepository;
+	private ITokenRepository iTokenRepository;
 	private CurrentUserService currentUserService;
 
 	@Override
@@ -112,6 +117,7 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 
 		TipoEmpleado tipoEmpleado = iTipoEmpleadoRepository.getReferenceById(request.getIdTipoEmpleado());
 
+		assertDocumentoLibre(idEmpresa, request.getNumeroDocumento(), null);
 		var empleado = Empleado.builder()
 				.empresa(empresa)
 				.numeroDocumento(request.getNumeroDocumento())
@@ -142,7 +148,10 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 						() -> new EntityNotFoundException("Empresa no encontrada con ID: " + idEmpresa));
 		TipoEmpleado tipoEmpleado = iTipoEmpleadoRepository.getReferenceById(request.getIdTipoEmpleado());
 		empleadoExistente.setEmpresa(empresa);
-		empleadoExistente.setNumeroDocumento(request.getNumeroDocumento());
+		if (request.getNumeroDocumento() != null
+				&& !request.getNumeroDocumento().equals(empleadoExistente.getNumeroDocumento())) {
+			throw new IllegalArgumentException("No se puede cambiar el documento de identidad");
+		}
 		empleadoExistente.setApellidoMaterno(request.getApellidoMaterno());
 		empleadoExistente.setApellidoPaterno(request.getApellidoPaterno());
 		empleadoExistente.setNombres(request.getNombres());
@@ -190,8 +199,51 @@ public class EmpleadoServiceImpl implements IEmpleadoService {
 		if (empleado.getEmpresa() != null) {
 			currentUserService.assertCanAccessEmpresa(empleado.getEmpresa().getIdEmpresa());
 		}
+		Usuario usuario = iUsuarioRepository.findUsuarioByEmpleado(id);
+		if (usuario != null) {
+			assertNoEsUltimoAdministrador(usuario);
+			var tokens = iTokenRepository.findAllValidTokenByUser(usuario.getIdUsuario());
+			if (!tokens.isEmpty()) {
+				tokens.forEach(token -> {
+					token.setExpired(true);
+					token.setRevoked(true);
+				});
+				iTokenRepository.saveAll(tokens);
+			}
+		}
 		empleado.setActivo(Boolean.FALSE);
 		iEmpleadoRepository.save(empleado);
+	}
+
+	private void assertDocumentoLibre(Integer idEmpresa, String numeroDocumento, Integer idEmpleadoActual) {
+		if (idEmpresa == null || numeroDocumento == null || numeroDocumento.isBlank()) {
+			return;
+		}
+		boolean ocupado = idEmpleadoActual == null
+				? iEmpleadoRepository.existsByEmpresa_IdEmpresaAndNumeroDocumento(idEmpresa, numeroDocumento)
+				: iEmpleadoRepository.existsByEmpresa_IdEmpresaAndNumeroDocumentoAndIdEmpleadoNot(idEmpresa,
+						numeroDocumento, idEmpleadoActual);
+		if (ocupado) {
+			throw new IllegalArgumentException("Ya existe un empleado con ese documento en la empresa");
+		}
+	}
+
+	private void assertNoEsUltimoAdministrador(Usuario usuario) {
+		if (usuario.getRoles() == null) {
+			return;
+		}
+		boolean esSuper = usuario.getRoles().stream().anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
+		boolean esAdmin = usuario.getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getNombre()));
+		if (esSuper && iUsuarioRepository.contarActivosPorRol("SUPER") <= 1) {
+			throw new IllegalArgumentException("No se puede desactivar al último SUPER");
+		}
+		Integer idEmpresa = usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null
+				? usuario.getEmpleado().getEmpresa().getIdEmpresa()
+				: null;
+		if (esAdmin && idEmpresa != null
+				&& iUsuarioRepository.contarActivosPorRolYEmpresa("ADMIN", idEmpresa) <= 1) {
+			throw new IllegalArgumentException("No se puede desactivar al último administrador de la empresa");
+		}
 	}
 
 	private EmpleadoResponse entityToResponse(Empleado entity) {

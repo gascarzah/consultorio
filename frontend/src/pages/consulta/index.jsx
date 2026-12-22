@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { eliminarCita, getListaCitados, resetState } from "../../slices/citaSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
-import { SweetDelete } from "../../utils";
+import { SweetCancelCita } from "../../utils";
 
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
@@ -124,9 +124,9 @@ const ListarConsulta = () => {
   // Regla de negocio definida: "Borrar" en consultas anula la cita asociada.
   const handleEliminarConsulta = (rowData) => {
     if (!rowData?.idCita) return;
-    SweetDelete(rowData.idCita, async () => {
+    SweetCancelCita(rowData.idCita, async (_id, motivo) => {
       try {
-        await dispatch(eliminarCita({ idCita: rowData.idCita })).unwrap();
+        await dispatch(eliminarCita({ idCita: rowData.idCita, motivo })).unwrap();
         recargarConsultas();
       } catch (error) {
         toast.error(error?.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_ELIMINAR);
@@ -139,12 +139,12 @@ const ListarConsulta = () => {
     <Card className="shadow-sm border border-gray-200">
       <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex w-full min-w-0 flex-col gap-2 text-sm text-gray-700 sm:w-auto sm:flex-row sm:items-center">
             Ver
             <select
               value={vista}
               onChange={(e) => setVista(e.target.value)}
-              className="p-2 border rounded-lg bg-gray-50 text-sm"
+              className="w-full max-w-full min-w-0 p-2 border rounded-lg bg-gray-50 text-sm sm:w-auto"
               aria-label="Vista de consultas"
             >
               <option value="hoy">Hoy</option>
@@ -266,143 +266,145 @@ const ListarConsulta = () => {
         </div>
       </div>
 
-      <DataTable
-        value={citas}
-        className="p-datatable-sm"
-        emptyMessage={
-          globalFilter
-            ? "No se encontraron resultados para la búsqueda."
-            : vista === "pendientes"
-              ? "No hay consultas pendientes de días anteriores"
-              : vista === "rango"
-                ? "No hay consultas en ese rango de fechas"
-                : "No hay consultas programadas para hoy"
-        }
-        globalFilter={globalFilter}
-        globalFilterFields={[
-          "horario.descripcion",
-          "programacionDetalle.empleado.nombres",
-          "programacionDetalle.empleado.apellidoPaterno",
-          "programacionDetalle.empleado.apellidoMaterno",
-          "historiaClinica.nombres",
-          "historiaClinica.apellidoPaterno",
-          "historiaClinica.apellidoMaterno",
-          "historiaClinica.numeroDocumento",
-        ]}
-        loading={loading}
-      >
-        {vista !== "hoy" && (
-          <Column
-            header="Fecha"
-            body={(rowData) => formatoFechaISO(rowData?.programacionDetalle?.fecha)}
-          ></Column>
-        )}
-        <Column
-          field="horario"
-          header="Horario"
-          body={(rowData) => rowData?.horario?.descripcion || "Sin horario"}
-        ></Column>
-        <Column
-          header="Médico"
-          body={(rowData) => {
-            const e = rowData?.programacionDetalle?.empleado;
-            if (!e) return "—";
-            return (
-              `${e.apellidoPaterno ?? ""} ${e.apellidoMaterno ?? ""} ${e.nombres ?? ""}`.trim() ||
-              "—"
-            );
-          }}
-        />
-        <Column
-          field="paciente"
-          header="Paciente"
-          body={(rowData) => (
-            <div className="flex items-center">
-              <div className="flex-shrink-0 h-8 w-8 bg-sky-100 rounded-full flex items-center justify-center">
-                <span className="text-sm font-medium text-sky-800">
-                  {rowData?.historiaClinica?.nombres?.charAt(0) || "?"}
-                </span>
-              </div>
-              <div className="ml-4">
-                <div className="text-sm font-medium text-gray-900">
-                  {rowData?.historiaClinica?.apellidoPaterno}{" "}
-                  {rowData?.historiaClinica?.apellidoMaterno}
-                </div>
-                <div className="text-sm text-gray-500">{rowData?.historiaClinica?.nombres}</div>
-              </div>
-            </div>
+      <div className="overflow-x-auto">
+        <DataTable
+          value={citas}
+          className="p-datatable-sm"
+          emptyMessage={
+            globalFilter
+              ? "No se encontraron resultados para la búsqueda."
+              : vista === "pendientes"
+                ? "No hay consultas pendientes de días anteriores"
+                : vista === "rango"
+                  ? "No hay consultas en ese rango de fechas"
+                  : "No hay consultas programadas para hoy"
+          }
+          globalFilter={globalFilter}
+          globalFilterFields={[
+            "horario.descripcion",
+            "programacionDetalle.empleado.nombres",
+            "programacionDetalle.empleado.apellidoPaterno",
+            "programacionDetalle.empleado.apellidoMaterno",
+            "historiaClinica.nombres",
+            "historiaClinica.apellidoPaterno",
+            "historiaClinica.apellidoMaterno",
+            "historiaClinica.numeroDocumento",
+          ]}
+          loading={loading}
+        >
+          {vista !== "hoy" && (
+            <Column
+              header="Fecha"
+              body={(rowData) => formatoFechaISO(rowData?.programacionDetalle?.fecha)}
+            ></Column>
           )}
-        ></Column>
-        <Column
-          header="Estado"
-          body={(rowData) => {
-            const fecha = rowData?.programacionDetalle?.fecha;
-            const sinAtender = !rowData?.atendido && fecha && fecha < fechaLocalISO();
-            const estilo = rowData?.atendido
-              ? "bg-green-100 text-green-800"
-              : sinAtender
-                ? "bg-red-100 text-red-800"
-                : "bg-yellow-100 text-yellow-800";
-            return (
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${estilo}`}
-              >
-                {rowData?.atendido ? "Atendido" : sinAtender ? "Sin atender" : "Pendiente"}
-              </span>
-            );
-          }}
-        ></Column>
-        <Column
-          header="Acciones"
-          body={(rowData) => {
-            const consultaPath = `/dashboard/agregar-consulta/${rowData?.idCita}/${encodeURIComponent(rowData?.historiaClinica?.numeroDocumento ?? "")}`;
-            return (
-              <div className="flex gap-2">
-                {!rowData?.atendido ? (
-                  <Link
-                    to={consultaPath}
-                    className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                      />
-                    </svg>
-                    Registrar Consulta
-                  </Link>
-                ) : (
-                  <Link
-                    to={consultaPath}
-                    className="inline-flex items-center px-3 py-2 border border-amber-200 text-sm leading-4 font-medium rounded-md text-amber-800 bg-amber-50 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
-                  >
-                    <i className="pi pi-pencil mr-2" />
-                    Editar Consulta
-                  </Link>
-                )}
-                {!rowData?.atendido && (
-                  <button
-                    type="button"
-                    onClick={() => handleEliminarConsulta(rowData)}
-                    className="inline-flex items-center px-3 py-2 border border-red-200 text-sm leading-4 font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100"
-                  >
-                    <i className="pi pi-trash mr-2" />
-                    Borrar
-                  </button>
-                )}
+          <Column
+            field="horario"
+            header="Horario"
+            body={(rowData) => rowData?.horario?.descripcion || "Sin horario"}
+          ></Column>
+          <Column
+            header="Médico"
+            body={(rowData) => {
+              const e = rowData?.programacionDetalle?.empleado;
+              if (!e) return "—";
+              return (
+                `${e.apellidoPaterno ?? ""} ${e.apellidoMaterno ?? ""} ${e.nombres ?? ""}`.trim() ||
+                "—"
+              );
+            }}
+          />
+          <Column
+            field="paciente"
+            header="Paciente"
+            body={(rowData) => (
+              <div className="flex items-center">
+                <div className="flex-shrink-0 h-8 w-8 bg-sky-100 rounded-full flex items-center justify-center">
+                  <span className="text-sm font-medium text-sky-800">
+                    {rowData?.historiaClinica?.nombres?.charAt(0) || "?"}
+                  </span>
+                </div>
+                <div className="ml-4">
+                  <div className="text-sm font-medium text-gray-900">
+                    {rowData?.historiaClinica?.apellidoPaterno}{" "}
+                    {rowData?.historiaClinica?.apellidoMaterno}
+                  </div>
+                  <div className="text-sm text-gray-500">{rowData?.historiaClinica?.nombres}</div>
+                </div>
               </div>
-            );
-          }}
-        ></Column>
-      </DataTable>
+            )}
+          ></Column>
+          <Column
+            header="Estado"
+            body={(rowData) => {
+              const fecha = rowData?.programacionDetalle?.fecha;
+              const sinAtender = !rowData?.atendido && fecha && fecha < fechaLocalISO();
+              const estilo = rowData?.atendido
+                ? "bg-green-100 text-green-800"
+                : sinAtender
+                  ? "bg-red-100 text-red-800"
+                  : "bg-yellow-100 text-yellow-800";
+              return (
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${estilo}`}
+                >
+                  {rowData?.atendido ? "Atendido" : sinAtender ? "Sin atender" : "Pendiente"}
+                </span>
+              );
+            }}
+          ></Column>
+          <Column
+            header="Acciones"
+            body={(rowData) => {
+              const consultaPath = `/dashboard/agregar-consulta/${rowData?.idCita}/${encodeURIComponent(rowData?.historiaClinica?.numeroDocumento ?? "")}`;
+              return (
+                <div className="flex gap-2">
+                  {!rowData?.atendido ? (
+                    <Link
+                      to={consultaPath}
+                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-4 w-4 mr-2"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                        />
+                      </svg>
+                      Registrar Consulta
+                    </Link>
+                  ) : (
+                    <Link
+                      to={consultaPath}
+                      className="inline-flex items-center px-3 py-2 border border-amber-200 text-sm leading-4 font-medium rounded-md text-amber-800 bg-amber-50 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+                    >
+                      <i className="pi pi-pencil mr-2" />
+                      Editar Consulta
+                    </Link>
+                  )}
+                  {!rowData?.atendido && (
+                    <button
+                      type="button"
+                      onClick={() => handleEliminarConsulta(rowData)}
+                      className="inline-flex items-center px-3 py-2 border border-red-200 text-sm leading-4 font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100"
+                    >
+                      <i className="pi pi-trash mr-2" />
+                      Borrar
+                    </button>
+                  )}
+                </div>
+              );
+            }}
+          ></Column>
+        </DataTable>
+      </div>
     </Card>
   );
 };

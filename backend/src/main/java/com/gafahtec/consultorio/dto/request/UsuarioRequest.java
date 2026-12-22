@@ -20,6 +20,6 @@ public class UsuarioRequest {
 	private Integer idEmpresa;
 	private Integer idUsuario;
 	private Integer idEmpleado;
-	/** Opcional; si no se envía, el registro usa la contraseña por defecto de desarrollo. */
+	/** Opcional; si no se envía, el registro genera una contraseña temporal. */
 	private String password;
 }

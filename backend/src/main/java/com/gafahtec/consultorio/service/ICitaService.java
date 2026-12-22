@@ -2,7 +2,6 @@ package com.gafahtec.consultorio.service;
 
 import java.util.List;
 import java.util.Map;
-import java.util.List;
 
 import com.gafahtec.consultorio.dto.response.CitadosResponse;
 import com.gafahtec.consultorio.dto.response.DoctorDisponibleResponse;
@@ -32,6 +31,9 @@ public interface ICitaService extends ICRUD<CitaRequest, CitaResponse, Integer> 
     List<CitaResponse> listaCitados(Integer idEmpresa, String desde, String hasta, boolean soloPendientes);
 
     Page<CitaResponse> listaHistorialCitaCliente(String numeroDocumento, Pageable paging);
+
+    /** Baja lógica; {@code motivo} es obligatorio si la cita tiene paciente. */
+    void eliminar(Integer id, String motivo);
 
     List<Cita> listarNoAtendidos(Integer idProgramacionDetalle, Boolean noAtendidos);
 

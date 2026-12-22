@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { eliminarCita, getCitasPaginado } from "../../slices/citaSlice";
-import { SweetDelete } from "../../utils";
+import { SweetCancelCita } from "../../utils";
 import { toast } from "react-toastify";
 
 import { DataTable } from "primereact/datatable";
@@ -52,9 +52,9 @@ const ListarCita = () => {
 
   const handleEliminar = (rowData) => {
     if (!rowData?.idCita) return;
-    SweetDelete(rowData.idCita, async () => {
+    SweetCancelCita(rowData.idCita, async (_id, motivo) => {
       try {
-        await dispatch(eliminarCita({ idCita: rowData.idCita })).unwrap();
+        await dispatch(eliminarCita({ idCita: rowData.idCita, motivo })).unwrap();
         fetchCitas();
       } catch (error) {
         toast.error(error?.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_ELIMINAR);
@@ -198,116 +198,118 @@ const ListarCita = () => {
           </div>
         </div>
 
-        <DataTable
-          value={listCitas}
-          paginator
-          rows={itemsPerPage}
-          totalRecords={total || 0}
-          lazy={true}
-          onPage={handlePageChange}
-          className="p-datatable-sm"
-          emptyMessage={
-            searchTerm
-              ? `No se encontraron citas que coincidan con "${searchTerm}"`
-              : "No hay citas registradas"
-          }
-          loading={loading}
-          rowsPerPageOptions={[5, 10, 25, 50]}
-          first={currentPage * itemsPerPage}
-          paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
-          currentPageReportTemplate={`Mostrando {first} a {last} de {totalRecords} citas${searchTerm ? ` (filtradas por "${searchTerm}")` : ""}`}
-        >
-          <Column
-            field="dia"
-            header="Día"
-            body={(rowData) => rowData?.programacionDetalle?.diaSemana || "Sin día"}
-          ></Column>
-          <Column
-            field="fecha"
-            header="Fecha"
-            body={(rowData) => {
-              const fecha = rowData?.programacionDetalle?.fecha;
-              if (!fecha) return "Sin fecha";
-
-              // Convertir de yyyy-mm-dd a dd/mm/yyyy
-              const fechaFormateada = fecha.split("-").reverse().join("/");
-              return fechaFormateada;
-            }}
-          ></Column>
-          <Column
-            field="horario"
-            header="Horario"
-            body={(rowData) => rowData?.horario?.descripcion || "Sin horario"}
-          ></Column>
-          <Column
-            field="cliente"
-            header="Cliente"
-            body={(rowData) => {
-              const apellidoPaterno = rowData?.historiaClinica?.apellidoPaterno || "";
-              const apellidoMaterno = rowData?.historiaClinica?.apellidoMaterno || "";
-              const nombres = rowData?.historiaClinica?.nombres || "";
-              return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin cliente";
-            }}
-          ></Column>
-          {!esMedico && (
+        <div className="overflow-x-auto">
+          <DataTable
+            value={listCitas}
+            paginator
+            rows={itemsPerPage}
+            totalRecords={total || 0}
+            lazy={true}
+            onPage={handlePageChange}
+            className="p-datatable-sm"
+            emptyMessage={
+              searchTerm
+                ? `No se encontraron citas que coincidan con "${searchTerm}"`
+                : "No hay citas registradas"
+            }
+            loading={loading}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            first={currentPage * itemsPerPage}
+            paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+            currentPageReportTemplate={`Mostrando {first} a {last} de {totalRecords} citas${searchTerm ? ` (filtradas por "${searchTerm}")` : ""}`}
+          >
             <Column
-              field="doctor"
-              header="Doctor"
+              field="dia"
+              header="Día"
+              body={(rowData) => rowData?.programacionDetalle?.diaSemana || "Sin día"}
+            ></Column>
+            <Column
+              field="fecha"
+              header="Fecha"
               body={(rowData) => {
-                const apellidoPaterno =
-                  rowData?.programacionDetalle?.empleado?.apellidoPaterno || "";
-                const apellidoMaterno =
-                  rowData?.programacionDetalle?.empleado?.apellidoMaterno || "";
-                const nombres = rowData?.programacionDetalle?.empleado?.nombres || "";
-                return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin doctor";
+                const fecha = rowData?.programacionDetalle?.fecha;
+                if (!fecha) return "Sin fecha";
+
+                // Convertir de yyyy-mm-dd a dd/mm/yyyy
+                const fechaFormateada = fecha.split("-").reverse().join("/");
+                return fechaFormateada;
               }}
             ></Column>
-          )}
-          {!esMedico && (
             <Column
-              field="especialidad"
-              header="Especialidad"
-              body={(rowData) =>
-                rowData?.programacionDetalle?.empleado?.tipoEmpleado?.nombre || "Sin especialidad"
-              }
+              field="horario"
+              header="Horario"
+              body={(rowData) => rowData?.horario?.descripcion || "Sin horario"}
             ></Column>
-          )}
-          <Column
-            header="Estado"
-            body={(rowData) => {
-              // Los huecos de la agenda nacen "atendidos" y sin paciente: están libres.
-              if (!rowData?.historiaClinica) return <Tag value="Libre" severity="secondary" />;
-              return rowData?.atendido ? (
-                <Tag value="Atendida" severity="success" icon="pi pi-check" />
-              ) : (
-                <Tag value="Programada" severity="info" icon="pi pi-calendar" />
-              );
-            }}
-          ></Column>
-          <Column
-            header="Acciones"
-            body={(rowData) => {
-              return (
-                <div className="flex gap-2">
-                  <Button
-                    icon="pi pi-pencil"
-                    className="p-button-sm p-button-text p-button-warning"
-                    tooltip="Editar"
-                    tooltipOptions={{ position: "top" }}
-                    onClick={() => handleEditar(rowData)}
-                  />
-                  <Button
-                    icon="pi pi-trash"
-                    className="p-button-sm p-button-text p-button-danger"
-                    tooltip="Eliminar"
-                    tooltipOptions={{ position: "top" }}
-                    onClick={() => handleEliminar(rowData)}
-                  />
-                </div>
-              );
-            }}
-          ></Column>
-        </DataTable>
+            <Column
+              field="cliente"
+              header="Cliente"
+              body={(rowData) => {
+                const apellidoPaterno = rowData?.historiaClinica?.apellidoPaterno || "";
+                const apellidoMaterno = rowData?.historiaClinica?.apellidoMaterno || "";
+                const nombres = rowData?.historiaClinica?.nombres || "";
+                return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin cliente";
+              }}
+            ></Column>
+            {!esMedico && (
+              <Column
+                field="doctor"
+                header="Doctor"
+                body={(rowData) => {
+                  const apellidoPaterno =
+                    rowData?.programacionDetalle?.empleado?.apellidoPaterno || "";
+                  const apellidoMaterno =
+                    rowData?.programacionDetalle?.empleado?.apellidoMaterno || "";
+                  const nombres = rowData?.programacionDetalle?.empleado?.nombres || "";
+                  return `${apellidoPaterno} ${apellidoMaterno} ${nombres}`.trim() || "Sin doctor";
+                }}
+              ></Column>
+            )}
+            {!esMedico && (
+              <Column
+                field="especialidad"
+                header="Especialidad"
+                body={(rowData) =>
+                  rowData?.programacionDetalle?.empleado?.tipoEmpleado?.nombre || "Sin especialidad"
+                }
+              ></Column>
+            )}
+            <Column
+              header="Estado"
+              body={(rowData) => {
+                // Los huecos de la agenda nacen "atendidos" y sin paciente: están libres.
+                if (!rowData?.historiaClinica) return <Tag value="Libre" severity="secondary" />;
+                return rowData?.atendido ? (
+                  <Tag value="Atendida" severity="success" icon="pi pi-check" />
+                ) : (
+                  <Tag value="Programada" severity="info" icon="pi pi-calendar" />
+                );
+              }}
+            ></Column>
+            <Column
+              header="Acciones"
+              body={(rowData) => {
+                return (
+                  <div className="flex gap-2">
+                    <Button
+                      icon="pi pi-pencil"
+                      className="p-button-sm p-button-text p-button-warning"
+                      tooltip="Editar"
+                      tooltipOptions={{ position: "top" }}
+                      onClick={() => handleEditar(rowData)}
+                    />
+                    <Button
+                      icon="pi pi-trash"
+                      className="p-button-sm p-button-text p-button-danger"
+                      tooltip="Eliminar"
+                      tooltipOptions={{ position: "top" }}
+                      onClick={() => handleEliminar(rowData)}
+                    />
+                  </div>
+                );
+              }}
+            ></Column>
+          </DataTable>
+        </div>
       </Card>
     </>
   );

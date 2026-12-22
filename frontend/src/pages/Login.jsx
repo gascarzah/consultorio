@@ -32,8 +32,9 @@ const Login = () => {
       .then(() => {
         navigate("/dashboard");
       })
-      .catch(() => {
-        toast.error(VALIDATION_MESSAGES.ERROR.USUARIO_NO_EXISTE);
+      .catch((error_) => {
+        const message = typeof error_ === "string" ? error_ : error_?.message;
+        toast.error(message || VALIDATION_MESSAGES.ERROR.CREDENCIALES_INVALIDAS);
       });
   };
 

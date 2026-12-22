@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.auth;
 
+import com.gafahtec.consultorio.model.Auditoria;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,7 +17,7 @@ import lombok.*;
 @Builder
 @IdClass(RolMenuPK.class)
 @ToString
-public class RolMenu {
+public class RolMenu extends Auditoria {
 
 	@Id
 	private Menu menu;

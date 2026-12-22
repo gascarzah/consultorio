@@ -75,6 +75,7 @@ public class EmpresaServiceImpl implements IEmpresaService {
 
 	@Override
 	public EmpresaResponse registrar(EmpresaRequest request) {
+		assertNombreLibre(request.getNombre(), null);
 		var entity = new Empresa();
 		BeanUtils.copyProperties(request, entity);
 		entity.setActivo(Boolean.TRUE);
@@ -87,9 +88,22 @@ public class EmpresaServiceImpl implements IEmpresaService {
 		currentUserService.assertCanAccessEmpresa(request.getIdEmpresa());
 		var entity = iEmpresaRepository.findById(request.getIdEmpresa())
 				.orElseThrow(() -> new EntityNotFoundException("Empresa no encontrada con ID: " + request.getIdEmpresa()));
+		assertNombreLibre(request.getNombre(), request.getIdEmpresa());
 		entity.setNombre(request.getNombre());
 		var obj = iEmpresaRepository.save(entity);
 		return entityToResponse(obj);
+	}
+
+	private void assertNombreLibre(String nombre, Integer idEmpresaActual) {
+		if (nombre == null || nombre.isBlank()) {
+			throw new IllegalArgumentException("El nombre de la empresa es obligatorio");
+		}
+		boolean ocupado = idEmpresaActual == null
+				? iEmpresaRepository.existsByNombreIgnoreCase(nombre.trim())
+				: iEmpresaRepository.existsByNombreIgnoreCaseAndIdEmpresaNot(nombre.trim(), idEmpresaActual);
+		if (ocupado) {
+			throw new IllegalArgumentException("Ya existe una empresa con ese nombre");
+		}
 	}
 
 	@Override

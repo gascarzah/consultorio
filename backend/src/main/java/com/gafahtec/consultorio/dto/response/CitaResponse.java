@@ -32,4 +32,6 @@ public class CitaResponse implements Serializable {
 	private String motivo;
 
 	private String diagnostico;
+
+	private String motivoCancelacion;
 }

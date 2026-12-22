@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.service.impl;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
@@ -71,6 +72,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
 				var empleado = iEmpleadoRepository.findById(usuarioRequest.getIdEmpleado())
 						.orElseThrow(() -> new EntityNotFoundException(
 								"Empleado no encontrado con ID: " + usuarioRequest.getIdEmpleado()));
+				assertEmpleadoActivo(empleado);
 				Integer idEmpresaEmpleado = empleado.getEmpresa() != null
 						? empleado.getEmpresa().getIdEmpresa()
 						: null;
@@ -85,14 +87,16 @@ public class UsuarioServiceImpl implements IUsuarioService {
 						.orElseThrow(() -> new EntityNotFoundException(
 								"Rol no encontrado con ID: " + usuarioRequest.getIdRol())));
 
+				var clave = passwordDeAlta(usuarioRequest);
 				var user = Usuario.builder()
 						.email(usuarioRequest.getEmail())
-						.password(encodeRegistrationPassword(usuarioRequest))
+						.password(clave.encoded())
 						.empleado(empleado)
 						.roles(hashRoles)
 						.build();
 
 				var savedUser = iUsuarioRepository.save(user);
+				savedUser.setPasswordTemporal(clave.rawParaMostrar());
 				var jwtToken = jwtService.generateToken(user);
 				saveUserToken(savedUser, jwtToken);
 				return savedUser;
@@ -103,6 +107,12 @@ public class UsuarioServiceImpl implements IUsuarioService {
 					.findById(idEmpresa)
 					.orElseThrow(() -> new EntityNotFoundException(
 							"Empresa no encontrada con ID: " + idEmpresa));
+
+			if (usuarioRequest.getNumeroDocumento() != null && !usuarioRequest.getNumeroDocumento().isBlank()
+					&& iEmpleadoRepository.existsByEmpresa_IdEmpresaAndNumeroDocumento(idEmpresa,
+							usuarioRequest.getNumeroDocumento())) {
+				throw new IllegalArgumentException("Ya existe un empleado con ese documento en la empresa");
+			}
 
 			var empleado = Empleado.builder()
 					.activo(Constants.ACTIVO)
@@ -118,14 +128,16 @@ public class UsuarioServiceImpl implements IUsuarioService {
 			Set<Rol> hashRoles = new HashSet<Rol>();
 			hashRoles.add(iRolRepository.findById(usuarioRequest.getIdRol()).get());
 
+			var clave = passwordDeAlta(usuarioRequest);
 			var user = Usuario.builder()
 
 					.email(usuarioRequest.getEmail())
-					.password(encodeRegistrationPassword(usuarioRequest))
+					.password(clave.encoded())
 					.empleado(savedEmpleado)
 					.roles(hashRoles).build();
 
 			var savedUser = iUsuarioRepository.save(user);
+			savedUser.setPasswordTemporal(clave.rawParaMostrar());
 			var jwtToken = jwtService.generateToken(user);
 			saveUserToken(savedUser, jwtToken);
 
@@ -136,12 +148,32 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	}
 
-	private String encodeRegistrationPassword(UsuarioRequest usuarioRequest) {
+	private record ClaveAlta(String encoded, String rawParaMostrar) {
+	}
+
+	private ClaveAlta passwordDeAlta(UsuarioRequest usuarioRequest) {
 		String password = usuarioRequest.getPassword();
 		if (password != null && !password.isBlank()) {
-			return passwordEncoder.encode(password);
+			return new ClaveAlta(passwordEncoder.encode(password), null);
 		}
-		return passwordEncoder.encode("123456");
+		String temporal = generarPasswordTemporal();
+		return new ClaveAlta(passwordEncoder.encode(temporal), temporal);
+	}
+
+	private static String generarPasswordTemporal() {
+		final String alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+		var random = new SecureRandom();
+		var sb = new StringBuilder(10);
+		for (int i = 0; i < 10; i++) {
+			sb.append(alfabeto.charAt(random.nextInt(alfabeto.length())));
+		}
+		return sb.toString();
+	}
+
+	private static void assertEmpleadoActivo(Empleado empleado) {
+		if (Boolean.FALSE.equals(empleado.getActivo())) {
+			throw new IllegalArgumentException("Solo se puede asociar un empleado activo");
+		}
 	}
 
 	@Override
@@ -265,38 +297,38 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	@Override
 	public Usuario modificarUsuario(UsuarioRequest usuarioRequest) {
-
-		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(usuarioRequest.getIdEmpresa());
-		var empresa = iEmpresaRepository
-				.findById(idEmpresa)
-				.orElseThrow(() -> new EntityNotFoundException(
-						"Empresa no encontrada con ID: " + idEmpresa));
-
-		Set<Rol> hashRoles = new HashSet<>();
-		hashRoles.add(iRolRepository.findById(usuarioRequest.getIdRol()).get());
-
-		var empleado = iEmpleadoRepository.findById(usuarioRequest.getIdEmpleado())
-				.orElseThrow(() -> new EntityNotFoundException(
-						"Empleado no encontrado con ID: " + usuarioRequest.getIdEmpleado()));
-
-		empleado.setNombres(usuarioRequest.getNombres());
-		empleado.setApellidoPaterno(usuarioRequest.getApellidoPaterno());
-		empleado.setApellidoMaterno(usuarioRequest.getApellidoMaterno());
-		empleado.setNumeroDocumento(usuarioRequest.getNumeroDocumento());
-		empleado.setEmpresa(empresa);
-		empleado.setActivo(Constants.ACTIVO);
-
-		iEmpleadoRepository.save(empleado);
-
 		var usuario = iUsuarioRepository.findById(usuarioRequest.getIdUsuario())
 				.orElseThrow(() -> new UsernameNotFoundException(
 						"Usuario no encontrado con email: " + usuarioRequest.getEmail()));
-		usuario.setEmpleado(empleado);
+		if (usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(usuario.getEmpleado().getEmpresa().getIdEmpresa());
+		}
+		Integer idEmpleadoActual = usuario.getEmpleado() != null ? usuario.getEmpleado().getIdEmpleado() : null;
+		if (usuarioRequest.getIdEmpleado() != null && idEmpleadoActual != null
+				&& !usuarioRequest.getIdEmpleado().equals(idEmpleadoActual)) {
+			throw new IllegalArgumentException("No se puede cambiar el empleado asociado");
+		}
+
+		String emailNuevo = EmailUtil.normalizar(usuarioRequest.getEmail());
+		if (emailNuevo == null || emailNuevo.isBlank()) {
+			throw new IllegalArgumentException("El email es obligatorio");
+		}
+		iUsuarioRepository.findByEmail(emailNuevo)
+				.filter(otro -> !otro.getIdUsuario().equals(usuario.getIdUsuario()))
+				.ifPresent(otro -> {
+					throw new IllegalArgumentException("Correo ya se encuentra registrado");
+				});
+
+		Set<Rol> hashRoles = new HashSet<>();
+		hashRoles.add(iRolRepository.findById(usuarioRequest.getIdRol())
+				.orElseThrow(() -> new EntityNotFoundException(
+						"Rol no encontrado con ID: " + usuarioRequest.getIdRol())));
+
+		usuario.setEmail(emailNuevo);
 		usuario.setRoles(hashRoles);
 		var userUpdate = iUsuarioRepository.save(usuario);
-		log.info("usuario grabado {}", userUpdate);
+		log.info("usuario grabado {}", userUpdate.getIdUsuario());
 		return userUpdate;
-
 	}
 
 	@Override
@@ -309,21 +341,24 @@ public class UsuarioServiceImpl implements IUsuarioService {
 		} else {
 			throw new IllegalArgumentException("El empleado no tiene empresa asociada");
 		}
+		assertEmpleadoActivo(empleado);
 		var rol = iRolRepository.findById(request.getIdRol())
 				.orElseThrow(() -> new EntityNotFoundException(
 						"Rol no encontrado con ID: " + request.getIdRol()));
 		Set<Rol> hashRoles = new HashSet<>();
 		hashRoles.add(rol);
 
+		var clave = passwordDeAlta(request);
 		var usuario = Usuario.builder()
 				.email(request.getEmail())
 				.empleado(empleado)
-				.password(passwordEncoder.encode("123456"))
+				.password(clave.encoded())
 				.roles(hashRoles)
 				.build();
 		var newUsuario = iUsuarioRepository.save(usuario);
-
-		return entityToResponse(newUsuario);
+		var response = entityToResponse(newUsuario);
+		response.setPasswordTemporal(clave.rawParaMostrar());
+		return response;
 	}
 
 	@Override
@@ -350,11 +385,30 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	public void eliminar(Integer id) {
 		var usuario = iUsuarioRepository.findById(id)
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con ID: " + id));
+		assertNoEsUltimoAdministrador(usuario);
 		if (usuario.getEmpleado() != null) {
 			usuario.getEmpleado().setActivo(Constants.INACTIVO);
 			iEmpleadoRepository.save(usuario.getEmpleado());
 		}
 		revokeAllUserTokens(usuario);
+	}
+
+	void assertNoEsUltimoAdministrador(Usuario usuario) {
+		if (usuario.getRoles() == null) {
+			return;
+		}
+		boolean esSuper = usuario.getRoles().stream().anyMatch(r -> "SUPER".equalsIgnoreCase(r.getNombre()));
+		boolean esAdmin = usuario.getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getNombre()));
+		if (esSuper && iUsuarioRepository.contarActivosPorRol("SUPER") <= 1) {
+			throw new IllegalArgumentException("No se puede desactivar al último SUPER");
+		}
+		Integer idEmpresa = usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null
+				? usuario.getEmpleado().getEmpresa().getIdEmpresa()
+				: null;
+		if (esAdmin && idEmpresa != null
+				&& iUsuarioRepository.contarActivosPorRolYEmpresa("ADMIN", idEmpresa) <= 1) {
+			throw new IllegalArgumentException("No se puede desactivar al último administrador de la empresa");
+		}
 	}
 
 	private UsuarioResponse entityToResponse(Usuario entity) {

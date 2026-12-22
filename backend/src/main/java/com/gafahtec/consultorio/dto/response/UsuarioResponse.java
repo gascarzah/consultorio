@@ -20,4 +20,6 @@ public class UsuarioResponse {
 	private Integer idRol;
 	private Integer idEmpresa;
 	private Integer idUsuario;
+	/** Solo en el alta: la clave temporal en claro. No se vuelve a mostrar. */
+	private String passwordTemporal;
 }

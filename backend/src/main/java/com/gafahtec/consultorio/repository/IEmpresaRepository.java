@@ -14,6 +14,10 @@ public interface IEmpresaRepository extends IGenericRepository<Empresa, Integer>
 
 	Rol findByNombre(String nombre);
 
+	boolean existsByNombreIgnoreCase(String nombre);
+
+	boolean existsByNombreIgnoreCaseAndIdEmpresaNot(String nombre, Integer idEmpresa);
+
 	@Query("""
 			SELECT e FROM Empresa e
 			WHERE e.nombre IS NOT NULL

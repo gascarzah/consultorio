@@ -71,6 +71,48 @@ class CitaServiceImplTest {
 	}
 
 	@Test
+	void eliminarCitaConPacienteExigeMotivo() {
+		Cita cita = Cita.builder()
+				.idCita(44)
+				.programacionDetalle(ProgramacionDetalle.builder()
+						.idProgramacionDetalle(10)
+						.empleado(Empleado.builder().idEmpleado(5).build())
+						.build())
+				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(20).build())
+				.atendido(false)
+				.activo(true)
+				.build();
+		when(citaRepo.findByIdActivaPorEmpresa(44, 1)).thenReturn(Optional.of(cita));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+
+		var ex = assertThrows(IllegalArgumentException.class, () -> service.eliminar(44, "  "));
+		assertEquals("Debe indicar el motivo de cancelación", ex.getMessage());
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	@Test
+	void eliminarCitaConPacienteGuardaMotivo() {
+		Cita cita = Cita.builder()
+				.idCita(45)
+				.programacionDetalle(ProgramacionDetalle.builder()
+						.idProgramacionDetalle(10)
+						.empleado(Empleado.builder().idEmpleado(5).build())
+						.build())
+				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(20).build())
+				.atendido(false)
+				.activo(true)
+				.build();
+		when(citaRepo.findByIdActivaPorEmpresa(45, 1)).thenReturn(Optional.of(cita));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+
+		service.eliminar(45, "  Paciente reprogramó  ");
+
+		assertFalse(cita.getActivo());
+		assertEquals("Paciente reprogramó", cita.getMotivoCancelacion());
+		verify(citaRepo).save(cita);
+	}
+
+	@Test
 	void eliminarRechazaCitaAtendidaConPaciente() {
 		Cita cita = Cita.builder()
 				.idCita(42)

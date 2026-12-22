@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.consultorio;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,10 +31,10 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString(exclude = { "citas" })
-@EqualsAndHashCode(exclude = { "citas" })
+@EqualsAndHashCode(callSuper = false, exclude = { "citas" })
 @Builder
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class Horario {
+public class Horario extends Auditoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idHorario;

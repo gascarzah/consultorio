@@ -141,4 +141,23 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
 			AND (e.activo IS NULL OR e.activo = true)
 			""")
 	Optional<Usuario> findByIdActivo(@Param("id") Integer id);
+
+	@Query("""
+			SELECT COUNT(DISTINCT u) FROM Usuario u
+			JOIN u.roles r
+			JOIN u.empleado e
+			WHERE UPPER(r.nombre) = UPPER(:rol)
+			AND (e.activo IS NULL OR e.activo = true)
+			""")
+	long contarActivosPorRol(@Param("rol") String rol);
+
+	@Query("""
+			SELECT COUNT(DISTINCT u) FROM Usuario u
+			JOIN u.roles r
+			JOIN u.empleado e
+			WHERE UPPER(r.nombre) = UPPER(:rol)
+			AND (e.activo IS NULL OR e.activo = true)
+			AND e.empresa.idEmpresa = :idEmpresa
+			""")
+	long contarActivosPorRolYEmpresa(@Param("rol") String rol, @Param("idEmpresa") Integer idEmpresa);
 }

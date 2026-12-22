@@ -1,12 +1,10 @@
 package com.gafahtec.consultorio.model.auth;
 
-import java.time.LocalDateTime;
+import com.gafahtec.consultorio.model.Auditoria;
 import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -27,10 +25,9 @@ import lombok.ToString;
 @NoArgsConstructor
 @Builder
 @ToString(exclude = { "empleados" })
-@EqualsAndHashCode(exclude = { "empleados" })
-@EntityListeners(AuditingEntityListener.class)
+@EqualsAndHashCode(callSuper = false, exclude = { "empleados" })
 @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
-public class TipoEmpleado {
+public class TipoEmpleado extends Auditoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,13 +43,6 @@ public class TipoEmpleado {
     @Column(name = "activo", nullable = false)
     @Builder.Default
     private Boolean activo = true;
-
-    @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
-
-    @Column(name = "creado_por", length = 100)
-    private String creadoPor;
 
     @JsonIgnore
     @Builder.Default

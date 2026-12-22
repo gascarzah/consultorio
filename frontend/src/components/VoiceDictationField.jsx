@@ -181,11 +181,10 @@ export const VoiceTextArea = ({
     }
   };
 
+  // El campo sigue activo hasta que llega el texto final; el efecto de `listening` lo desactiva.
   const handleStop = () => {
     try {
       stopListening();
-      setIsActive(false);
-      startedRef.current = false;
     } catch (error) {
       console.error("Error al detener dictado:", error);
       toast.error(VALIDATION_MESSAGES.ERROR.ERROR_DETENER_DICTADO);
@@ -208,7 +207,12 @@ export const VoiceTextArea = ({
   };
 
   const handleManualChange = (event) => {
-    if (isActive) handleStop();
+    if (isActive) {
+      // Lo escrito a mano manda: el resultado de Whisper que aún esté en camino se descarta.
+      handleStop();
+      setIsActive(false);
+      startedRef.current = false;
+    }
     if (typeof onChange === "function") onChange(event.target.value);
   };
 

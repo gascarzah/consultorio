@@ -124,7 +124,16 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
   List<Cita> listaCitadosPorRango(@Param("idEmpresa") Integer idEmpresa, @Param("desde") LocalDate desde,
       @Param("hasta") LocalDate hasta, @Param("soloPendientes") boolean soloPendientes);
 
-  @Query("Select c from Cita c join c.historiaClinica cl where cl.numeroDocumento = :numeroDocumento and c.atendido = true and (c.activo IS NULL OR c.activo = true) and cl.activo = true")
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.historiaClinica cl
+      JOIN c.programacionDetalle pd
+      WHERE cl.numeroDocumento = :numeroDocumento
+        AND c.atendido = true
+        AND (c.activo IS NULL OR c.activo = true)
+        AND cl.activo = true
+      ORDER BY pd.fecha DESC, c.idCita DESC
+      """)
   Page<Cita> listaHistorialCitaCliente(String numeroDocumento, Pageable pageable);
 
   @Query("""
@@ -136,12 +145,48 @@ public interface ICitaRepository extends IGenericRepository<Cita, Integer> {
         AND c.atendido = true
         AND (c.activo IS NULL OR c.activo = true)
         AND cl.activo = true
-        AND (pd.activo IS NULL OR pd.activo = true)
         AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa, cl.empresa.idEmpresa) = :idEmpresa
+      ORDER BY pd.fecha DESC, c.idCita DESC
       """)
   Page<Cita> listaHistorialCitaClientePorEmpresa(
       @Param("numeroDocumento") String numeroDocumento,
       @Param("idEmpresa") Integer idEmpresa,
+      Pageable pageable);
+
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.historiaClinica cl
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE cl.numeroDocumento = :numeroDocumento
+        AND c.atendido = true
+        AND (c.activo IS NULL OR c.activo = true)
+        AND cl.activo = true
+        AND e.idEmpleado = :idEmpleado
+      ORDER BY pd.fecha DESC, c.idCita DESC
+      """)
+  Page<Cita> listaHistorialCitaClientePorEmpleado(
+      @Param("numeroDocumento") String numeroDocumento,
+      @Param("idEmpleado") Integer idEmpleado,
+      Pageable pageable);
+
+  @Query("""
+      SELECT c FROM Cita c
+      JOIN c.historiaClinica cl
+      JOIN c.programacionDetalle pd
+      JOIN pd.empleado e
+      WHERE cl.numeroDocumento = :numeroDocumento
+        AND c.atendido = true
+        AND (c.activo IS NULL OR c.activo = true)
+        AND cl.activo = true
+        AND COALESCE(e.empresa.idEmpresa, pd.programacion.idEmpresa, cl.empresa.idEmpresa) = :idEmpresa
+        AND e.idEmpleado = :idEmpleado
+      ORDER BY pd.fecha DESC, c.idCita DESC
+      """)
+  Page<Cita> listaHistorialCitaClientePorEmpresaYEmpleado(
+      @Param("numeroDocumento") String numeroDocumento,
+      @Param("idEmpresa") Integer idEmpresa,
+      @Param("idEmpleado") Integer idEmpleado,
       Pageable pageable);
 
   @Query("Select count(c) from Cita c join c.programacionDetalle pd where pd.idProgramacionDetalle = :idProgramacionDetalle and (c.activo IS NULL OR c.activo = true) and pd.activo = true")

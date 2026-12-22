@@ -13,6 +13,38 @@ export const SweetCrud = (title, iconOrMessage, text) => {
   });
 };
 
+export const SweetCancelCita = (id, processDelete) => {
+  Swal.fire({
+    title: "¿Anular esta cita?",
+    text: "El horario quedará libre. Indique el motivo.",
+    icon: "warning",
+    input: "textarea",
+    inputPlaceholder: "Motivo de cancelación",
+    inputAttributes: { maxlength: 500, "aria-label": "Motivo de cancelación" },
+    showCancelButton: true,
+    confirmButtonColor: "#0ea5e9",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Anular",
+    cancelButtonText: "Volver",
+    inputValidator: (value) => {
+      if (!value || !String(value).trim()) {
+        return "Debe indicar el motivo de cancelación";
+      }
+      return undefined;
+    },
+  }).then(async (result) => {
+    if (!result.isConfirmed) return;
+    try {
+      const resultado = await processDelete(id, String(result.value || "").trim());
+      if (resultado !== false) {
+        SweetCrud("anuló", SWEET_SUCESS);
+      }
+    } catch (error) {
+      SweetCrud("No se pudo anular", error?.message || "Error al anular");
+    }
+  });
+};
+
 export const SweetDelete = (id, processDelete) => {
   Swal.fire({
     title: "Estas seguro de eliminarlo?",

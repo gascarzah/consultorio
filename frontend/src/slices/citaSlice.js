@@ -102,7 +102,9 @@ export const eliminarCita = createAsyncThunk(
   "eliminarCita",
   async (values, { rejectWithValue }) => {
     try {
-      await clienteAxios.delete(`/citas/${values.idCita}`);
+      await clienteAxios.delete(`/citas/${values.idCita}`, {
+        params: values.motivo ? { motivo: values.motivo } : undefined,
+      });
       return { status: 204, message: "Cita eliminada" };
     } catch (error) {
       console.error("Error en eliminarCita:", error);

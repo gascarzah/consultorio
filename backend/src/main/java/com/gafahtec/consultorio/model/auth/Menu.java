@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.auth;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,7 +18,7 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 @ToString
-public class Menu {
+public class Menu extends Auditoria {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer idMenu;

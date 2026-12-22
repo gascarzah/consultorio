@@ -62,6 +62,7 @@ export const VALIDATION_MESSAGES = {
     TITULO: "Error",
     PASSWORD_CORTO: "La contraseña es muy corta, debe tener al menos 6 caracteres",
     USUARIO_NO_EXISTE: "El usuario no existe",
+    CREDENCIALES_INVALIDAS: "Email o contraseña incorrectos",
     ERROR_CONEXION: "Error de conexión. Verifique su internet",
     ERROR_SERVIDOR: "Error del servidor. Intente más tarde",
     ERROR_OBTENER_DATOS: "Error al obtener los datos",

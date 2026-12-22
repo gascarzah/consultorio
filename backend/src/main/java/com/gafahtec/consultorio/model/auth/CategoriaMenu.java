@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.auth;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -15,8 +16,8 @@ import java.util.Set;
 @NoArgsConstructor
 @Builder
 @ToString(exclude = { "menus" })
-@EqualsAndHashCode(exclude = { "menus" })
-public class CategoriaMenu {
+@EqualsAndHashCode(callSuper = false, exclude = { "menus" })
+public class CategoriaMenu extends Auditoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

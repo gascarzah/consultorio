@@ -1,5 +1,6 @@
 package com.gafahtec.consultorio.model.auth;
 
+import com.gafahtec.consultorio.model.Auditoria;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -27,6 +28,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -43,8 +45,8 @@ import lombok.ToString;
 @Entity
 @Table
 @ToString(exclude = { "tokens" })
-@EqualsAndHashCode(exclude = { "tokens" })
-public class Usuario implements UserDetails {
+@EqualsAndHashCode(callSuper = false, exclude = { "tokens" })
+public class Usuario extends Auditoria implements UserDetails {
 
 	private static final long serialVersionUID = -5523361576521428556L;
 	@Id
@@ -54,6 +56,10 @@ public class Usuario implements UserDetails {
 	private String email;
 
 	private String password;
+
+	/** Solo se informa al crear el usuario; no se persiste. */
+	@Transient
+	private String passwordTemporal;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "empleado_id")
@@ -109,6 +115,6 @@ public class Usuario implements UserDetails {
 
 	@Override
 	public boolean isEnabled() {
-		return true;
+		return empleado == null || !Boolean.FALSE.equals(empleado.getActivo());
 	}
 }

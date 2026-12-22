@@ -77,8 +77,16 @@ const UsuarioForm = ({ usuario }) => {
     const action = usuario?.idUsuario ? modificarUsuario(request) : registrarUsuario(request);
     dispatch(action)
       .unwrap()
-      .then(() => {
-        SweetCrud(usuario?.idUsuario ? SWEET_MODIFICO : SWEET_GUARDO, SWEET_SUCESS);
+      .then((data) => {
+        if (!usuario?.idUsuario && data?.passwordTemporal) {
+          SweetCrud(
+            "Usuario creado",
+            "success",
+            `Contraseña temporal: ${data.passwordTemporal}. Entréguesela al usuario; no se volverá a mostrar.`,
+          );
+        } else {
+          SweetCrud(usuario?.idUsuario ? SWEET_MODIFICO : SWEET_GUARDO, SWEET_SUCESS);
+        }
         navigate("/dashboard/listar-usuario");
       })
       .catch((error_) => {
@@ -159,7 +167,8 @@ const UsuarioForm = ({ usuario }) => {
             <Field
               as="select"
               name="idEmpleado"
-              className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+              disabled={Boolean(usuario?.idUsuario)}
+              className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:bg-gray-100"
             >
               <option value="">Selecciona un Empleado</option>
               {(Array.isArray(empleados) ? empleados : []).map((empleado) => (

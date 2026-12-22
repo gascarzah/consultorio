@@ -136,13 +136,14 @@ public class CitaController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) throws Exception {
+    public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id,
+            @RequestParam(value = "motivo", required = false) String motivo) throws Exception {
         var obj = iCitaService.listarPorId(id);
 
         if (obj == null) {
             throw new ResourceNotFoundException("ID NO ENCONTRADO " + id);
         }
-        iCitaService.eliminar(id);
+        iCitaService.eliminar(id, motivo);
         return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
     }
 

@@ -16,6 +16,22 @@ import com.gafahtec.consultorio.repository.IUsuarioRepository;
 class UsuarioEmailTest {
 
 	@Test
+	void isEnabled_falsoSiElEmpleadoEstaInactivo() {
+		var usuario = Usuario.builder()
+				.empleado(com.gafahtec.consultorio.model.auth.Empleado.builder().activo(false).build())
+				.build();
+		assertThat(usuario.isEnabled()).isFalse();
+	}
+
+	@Test
+	void isEnabled_verdaderoSiElEmpleadoEstaActivo() {
+		var usuario = Usuario.builder()
+				.empleado(com.gafahtec.consultorio.model.auth.Empleado.builder().activo(true).build())
+				.build();
+		assertThat(usuario.isEnabled()).isTrue();
+	}
+
+	@Test
 	void alGuardar_elEmailQuedaEnMinusculaYSinEspacios() {
 		var usuario = Usuario.builder().email("  Ana.Ruiz@Prueba.PE ").build();
 

@@ -37,6 +37,7 @@ public class RolServiceImpl implements IRolService {
 
 	@Override
 	public RolResponse registrar(RolRequest request) {
+		assertNombreLibre(request.getNombre(), null);
 		var entity = new Rol();
 		BeanUtils.copyProperties(request, entity);
 		entity.setActivo(Boolean.TRUE);
@@ -48,9 +49,22 @@ public class RolServiceImpl implements IRolService {
 	public RolResponse modificar(RolRequest request) {
 		var entity = iRolRepository.findById(request.getIdRol())
 				.orElseThrow(() -> new EntityNotFoundException("Rol no encontrado con ID: " + request.getIdRol()));
+		assertNombreLibre(request.getNombre(), request.getIdRol());
 		entity.setNombre(request.getNombre());
 		var obj = iRolRepository.save(entity);
 		return entityToResponse(obj);
+	}
+
+	private void assertNombreLibre(String nombre, Integer idRolActual) {
+		if (nombre == null || nombre.isBlank()) {
+			throw new IllegalArgumentException("El nombre del rol es obligatorio");
+		}
+		boolean ocupado = idRolActual == null
+				? iRolRepository.existsByNombreIgnoreCase(nombre.trim())
+				: iRolRepository.existsByNombreIgnoreCaseAndIdRolNot(nombre.trim(), idRolActual);
+		if (ocupado) {
+			throw new IllegalArgumentException("Ya existe un rol con ese nombre");
+		}
 	}
 
 	@Override

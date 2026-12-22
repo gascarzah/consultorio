@@ -26,7 +26,8 @@ public class ApplicationConfig {
 
   @Bean
   public UserDetailsService userDetailsService() {
-    return username -> repository.findByEmail(username)
+    return username -> repository.findByEmailWithEmpresa(username)
+        .or(() -> repository.findByEmail(username))
         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
   }
 
