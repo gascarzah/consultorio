@@ -11,9 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 const LoginLazy = lazy(() => import("./pages/Login"));
 const AuthLayoutLazy = lazy(() => import("./layout/AuthLayout"));
 const OlvidePasswordLazy = lazy(() => import("./pages/OlvidePassword"));
-const ConfirmarCuentaLazy = lazy(() => import("./pages/ConfirmarCuenta"));
 const NuevoPasswordLazy = lazy(() => import("./pages/NuevoPassword"));
-const RegistrarUsuarioLazy = lazy(() => import("./pages/RegistrarUsuario"));
 const CambiarPasswordLazy = lazy(() => import("./pages/CambiarPassword"));
 const PersistenciaSesionLazy = lazy(() => import("./pages/PersistenciaSesion"));
 const RutaProtegidaLazy = lazy(() => import("./layout/RutaProtegida"));
@@ -28,7 +26,7 @@ const EditarHorarioLazy = lazy(() => import("./pages/horario/Editar"));
 const AgendaLazy = lazy(() => import("./pages/agenda"));
 const VozMetricasLazy = lazy(() => import("./pages/vozMetricas"));
 const ListarCitaLazy = lazy(() => import("./pages/cita"));
-const AgregarCitaLazy = lazy(() => import("./pages/cita/Agregar.jsx"));
+const AgregarCitaLazy = lazy(() => import("./pages/cita/Agregar"));
 const EditarCitaLazy = lazy(() => import("./pages/cita/Editar"));
 const ListarConsultaLazy = lazy(() => import("./pages/consulta"));
 const AgregarConsultaLazy = lazy(() => import("./pages/consulta/Agregar"));
@@ -75,8 +73,6 @@ function NavigateFunctionComponent() {
   return null;
 }
 
-const allowPublicRegister = import.meta.env.VITE_ALLOW_PUBLIC_REGISTER === "true";
-
 function App() {
   return (
     <Provider store={store}>
@@ -106,10 +102,8 @@ function App() {
             {/* Auth Routes */}
             <Route path="/" element={<AuthLayoutLazy />}>
               <Route index element={<LoginLazy />} />
-              {allowPublicRegister && <Route path="registrar" element={<RegistrarUsuarioLazy />} />}
               <Route path="olvide-password" element={<OlvidePasswordLazy />} />
               <Route path="olvide-password/:token" element={<NuevoPasswordLazy />} />
-              <Route path="confirmar/:id" element={<ConfirmarCuentaLazy />} />
             </Route>
 
             {/* Protected Routes */}

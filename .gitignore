@@ -19,6 +19,7 @@ Thumbs.db
 # Windows junk
 nul
 **/nul
+*.stackdump
 .run/
 
 # Archives

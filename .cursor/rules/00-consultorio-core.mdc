@@ -24,6 +24,8 @@ alwaysApply: true
 - Hecho: el Scheduler crea las semanas para cada empresa activa (`findByActivoTrue`, incluye la de sistema) y `listarNoAtendidos` no valida empresa (solo lo usa el cron). Jackson usa la zona de la JVM (`ApplicationConfig.zonaHorariaJackson`) para que las fechas de programación no se corran un día.
 - Hecho: filtro de empresa del SUPER. Selector en la barra superior (`FiltroEmpresaSuper`, `utils/empresaFiltro.js`) que manda la cabecera `X-Empresa-Id`; `CurrentUserService.getEmpresaRestringidaParaAdmin()` la aplica solo a SUPER y solo en GET (sin cabecera = todas). Listados con idEmpresa en ruta/parámetro usan `empresaParaListado()`. Escrituras del SUPER siguen con el idEmpresa del cuerpo.
 - Docker: `.gitattributes` fuerza LF en `gradlew`/`*.sh`/`Dockerfile` (con CRLF la imagen del backend no compila).
+- Hecho en código (sin probar en navegador): layout responsive. Bajo `md` el `Sidebar` es un panel que se abre con el botón de hamburguesa de `RutaProtegida`; en escritorio sigue el modo contraído/expandido.
+- Hecho en código (sin probar con BD): emails en minúscula y sin espacios (`Usuario.normalizarEmail` en `@PrePersist/@PreUpdate`); `IUsuarioRepository.findByEmail` y `findByEmailWithEmpresa` ignoran mayúsculas; el login normaliza el email. No hay migración: las cuentas viejas con mayúsculas siguen entrando y se normalizan al guardarse.
 - Front: formato con Prettier (`.prettierrc.json`: 2 espacios, comillas dobles, `;`, ancho 100). Usa `npm run format` / `format:check`.
 - Antes de tocar deps: no romper login, listar consulta ni `bootRun`.
 - Ignora `backend/bin/`; no versionar `.class`.

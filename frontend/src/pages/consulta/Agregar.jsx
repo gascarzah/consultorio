@@ -545,7 +545,7 @@ const AgregarConsulta = () => {
             className={`mt-2 transition-all duration-200 ease-in-out ${openSections.historial ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
           >
             <div className="bg-white shadow-lg rounded-lg p-6">
-              <div className="overflow-hidden rounded-lg border border-gray-200">
+              <div className="overflow-x-auto rounded-lg border border-gray-200">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>

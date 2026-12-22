@@ -26,7 +26,7 @@ const OdontogramaPage = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-6 flex justify-between items-start gap-4">
+      <div className="mb-6 flex flex-wrap justify-between items-start gap-4">
         <p className="text-sm text-gray-600">Sistema de registro dental completo</p>
         <Link
           to="/dashboard"

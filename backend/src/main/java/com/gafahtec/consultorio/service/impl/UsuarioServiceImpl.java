@@ -40,6 +40,7 @@ import com.gafahtec.consultorio.service.IUsuarioService;
 import com.gafahtec.consultorio.security.CurrentUserService;
 import com.gafahtec.consultorio.util.Constants;
 import com.gafahtec.consultorio.util.DispositivoUtil;
+import com.gafahtec.consultorio.util.EmailUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
@@ -179,9 +180,10 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
 	// Cada login abre una sesión nueva sin cerrar las anteriores (varios dispositivos, HU004).
 	public AuthenticationResponse authenticate(AuthenticationRequest request, HttpServletRequest httpRequest) {
+		String email = EmailUtil.normalizar(request.getEmail());
 		authenticationManager
-				.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
-		var user = iUsuarioRepository.findByEmail(request.getEmail()).orElseThrow();
+				.authenticate(new UsernamePasswordAuthenticationToken(email, request.getPassword()));
+		var user = iUsuarioRepository.findByEmail(email).orElseThrow();
 		var jwtToken = jwtService.generateToken(user);
 		var ahora = LocalDateTime.now();
 		iTokenRepository.save(Token.builder().usuario(user).token(jwtToken).tokenType(TokenType.BEARER)

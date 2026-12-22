@@ -70,7 +70,7 @@ const ListarCategoriaMenu = () => {
   return (
     <Card className="shadow-sm border border-gray-200">
       <div className="mb-6 p-6 rounded-xl border shadow-sm">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
           <div className="flex-1 max-w-lg">
             <InputText
               value={globalFilter}

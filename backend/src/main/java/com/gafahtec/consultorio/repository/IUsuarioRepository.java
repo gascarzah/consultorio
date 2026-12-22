@@ -10,7 +10,16 @@ import java.util.Optional;
 
 public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer> {
 
-	Optional<Usuario> findByEmail(String email);
+	/**
+	 * Búsqueda por email sin distinguir mayúsculas ni espacios. Los emails se guardan en minúscula
+	 * (ver {@code Usuario.normalizarEmail}); esto también cubre cuentas antiguas con mayúsculas.
+	 */
+	default Optional<Usuario> findByEmail(String email) {
+		if (email == null) {
+			return Optional.empty();
+		}
+		return findFirstByEmailIgnoreCaseOrderByIdUsuarioAsc(email.trim());
+	}
 
 	Optional<Usuario> findFirstByEmailIgnoreCaseOrderByIdUsuarioAsc(String email);
 
@@ -19,7 +28,7 @@ public interface IUsuarioRepository extends IGenericRepository<Usuario, Integer>
 			LEFT JOIN FETCH u.empleado e
 			LEFT JOIN FETCH e.empresa
 			LEFT JOIN FETCH u.roles
-			WHERE u.email = :email
+			WHERE LOWER(u.email) = LOWER(:email)
 			""")
 	Optional<Usuario> findByEmailWithEmpresa(@Param("email") String email);
 

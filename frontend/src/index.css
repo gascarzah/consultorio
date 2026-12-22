@@ -608,6 +608,19 @@
   --fc-now-indicator-color: #0369a1;
 }
 
+/* Agenda en celular: la barra (navegación, título, vistas) no cabe en una fila de 375 px. */
+@media (max-width: 640px) {
+  .agenda-calendar .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .agenda-calendar .fc .fc-toolbar-title {
+    font-size: 1.1rem;
+  }
+}
+
 .agenda-calendar .fc .fc-toolbar-title {
   color: #0c4a6e;
   font-size: 1.25rem;

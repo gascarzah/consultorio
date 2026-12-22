@@ -12,6 +12,7 @@ import FiltroEmpresaSuper from "../components/FiltroEmpresaSuper";
 const RutaProtegida = () => {
   const { logged, email, rol, loading } = useSelector((state) => state.auth);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMenuMovilOpen, setIsMenuMovilOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
   const dispatch = useDispatch();
@@ -63,6 +64,17 @@ const RutaProtegida = () => {
     };
   }, []);
 
+  useEffect(() => {
+    setIsMenuMovilOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const escritorio = window.matchMedia("(min-width: 768px)");
+    const alCambiar = (e) => e.matches && setIsMenuMovilOpen(false);
+    escritorio.addEventListener("change", alCambiar);
+    return () => escritorio.removeEventListener("change", alCambiar);
+  }, []);
+
   // Esperar checkAuth inicial para no mostrar dashboard con sesión inválida.
   if (loading && !logged) {
     return (
@@ -78,20 +90,58 @@ const RutaProtegida = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Sidebar isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen((prev) => !prev)} />
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onToggle={() => setIsSidebarOpen((prev) => !prev)}
+        movilOpen={isMenuMovilOpen}
+        onCerrarMovil={() => setIsMenuMovilOpen(false)}
+      />
+
+      {isMenuMovilOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          aria-hidden="true"
+          onClick={() => setIsMenuMovilOpen(false)}
+        />
+      )}
 
       <main
-        className={`transition-all duration-300 ease-in-out ${isSidebarOpen ? "ml-64" : "ml-20"}`}
+        className={`min-w-0 transition-all duration-300 ease-in-out ${isSidebarOpen ? "md:ml-64" : "md:ml-20"}`}
       >
         <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
           <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-14">
-              <div>
-                <p className="text-xs text-gray-500 leading-none mb-0.5">Consultorio</p>
-                <h1 className="text-lg font-semibold text-gray-900 leading-tight">{pageTitle}</h1>
+            <div className="flex justify-between items-center gap-3 h-14">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setIsMenuMovilOpen(true)}
+                  className="md:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100"
+                  aria-label="Abrir menú"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                </button>
+                <div className="min-w-0">
+                  <p className="text-xs text-gray-500 leading-none mb-0.5">Consultorio</p>
+                  <h1 className="text-lg font-semibold text-gray-900 leading-tight truncate">
+                    {pageTitle}
+                  </h1>
+                </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                 {esSuper && (
                   <FiltroEmpresaSuper value={empresaFiltro} onChange={cambiarEmpresaFiltro} />
                 )}
@@ -99,12 +149,12 @@ const RutaProtegida = () => {
                   <button
                     type="button"
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center space-x-3 pl-4 focus:outline-none"
+                    className="flex items-center space-x-3 sm:pl-4 focus:outline-none"
                   >
                     <div className="h-9 w-9 rounded-full bg-gradient-to-r from-sky-500 to-sky-600 flex items-center justify-center text-white font-semibold shadow-sm ring-2 ring-white">
                       {getInitials(userEmail)}
                     </div>
-                    <span className="text-sm font-medium text-gray-700 hidden sm:inline">
+                    <span className="text-sm font-medium text-gray-700 hidden sm:inline max-w-[12rem] truncate">
                       {userEmail || "Usuario"}
                     </span>
                     <svg

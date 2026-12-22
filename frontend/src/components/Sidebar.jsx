@@ -15,7 +15,7 @@ function resolveMenuPath(menuPath) {
   return `/dashboard/${segment}`;
 }
 
-export const Sidebar = ({ isOpen, onToggle }) => {
+export const Sidebar = ({ isOpen, onToggle, movilOpen = false, onCerrarMovil }) => {
   const { rol } = useSelector((state) => state.auth);
   const { rolMenusGen } = useSelector((state) => state.rolMenu);
   const dispatch = useDispatch();
@@ -88,16 +88,40 @@ export const Sidebar = ({ isOpen, onToggle }) => {
     return acc;
   }, {});
 
+  // En celular el menú se abre como panel completo; "contraído" solo aplica en escritorio.
+  const expandido = isOpen || movilOpen;
+
   return (
     <aside
-      className={`bg-white border-r border-gray-200 h-screen ${isOpen ? "w-64" : "w-20"} transition-all duration-300 ease-in-out fixed left-0 top-0 z-50`}
+      className={`bg-white border-r border-gray-200 h-screen w-64 ${isOpen ? "md:w-64" : "md:w-20"} ${movilOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-all duration-300 ease-in-out fixed left-0 top-0 z-50`}
     >
       <div className="p-4 flex justify-between items-center border-b border-gray-200">
-        <h2 className={`font-bold text-xl text-sky-800 ${!isOpen && "hidden"}`}>Consultorio</h2>
+        <h2 className={`font-bold text-xl text-sky-800 ${!expandido && "hidden"}`}>Consultorio</h2>
+        <button
+          type="button"
+          onClick={onCerrarMovil}
+          className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+          aria-label="Cerrar menú"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
         <button
           type="button"
           onClick={onToggle}
-          className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+          className="hidden md:block p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
           aria-expanded={isOpen}
           aria-label={isOpen ? "Contraer menú lateral" : "Expandir menú lateral"}
         >
@@ -138,7 +162,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
       <nav className="mt-2 overflow-y-auto h-[calc(100vh-5rem)]">
         {Object.entries(groupedMenus).map(([category, items]) => (
           <div key={category} className="mb-4">
-            {isOpen && (
+            {expandido && (
               <h3 className="px-4 py-2 text-xs uppercase tracking-wider font-semibold text-gray-500">
                 {category}
               </h3>
@@ -152,16 +176,17 @@ export const Sidebar = ({ isOpen, onToggle }) => {
                     key={to}
                     to={to}
                     end={to === "/dashboard"}
+                    onClick={onCerrarMovil}
                     className={({ isActive }) =>
                       `flex items-center px-3 py-2 text-sm rounded-md transition-colors duration-200 border-l-4 ${
                         isActive
                           ? "bg-sky-100 text-sky-800 font-semibold border-sky-600"
                           : "text-gray-600 hover:bg-gray-50 hover:text-sky-600 border-transparent"
-                      } ${!isOpen ? "justify-center border-l-0" : ""}`
+                      } ${!expandido ? "justify-center border-l-0" : ""}`
                     }
                   >
-                    <span className={`${!isOpen ? "text-center w-full" : ""}`}>
-                      {isOpen ? item.menu.nombre : item.menu.nombre.charAt(0)}
+                    <span className={`${!expandido ? "text-center w-full" : ""}`}>
+                      {expandido ? item.menu.nombre : item.menu.nombre.charAt(0)}
                     </span>
                   </NavLink>
                 );

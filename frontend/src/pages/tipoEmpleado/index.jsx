@@ -90,8 +90,8 @@ const ListarTipoEmpleado = () => {
       {/* PrimeReact DataTable */}
       <Card className="shadow-sm border border-gray-200">
         {/* Barra de búsqueda */}
-        <div className="mb-6 p-6 bg-gradient-to-r  rounded-xl border  shadow-sm">
-          <div className="flex justify-between items-center">
+        <div className="mb-6 p-4 sm:p-6 bg-gradient-to-r  rounded-xl border  shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
             <div className="flex-1 max-w-lg">
               <div className="search-input-container">
                 <InputText
@@ -243,17 +243,6 @@ const ListarTipoEmpleado = () => {
           ></Column>
         </DataTable>
       </Card>
-
-      {/* {modal && (
-        <Modal
-          isOpen={modal}
-          style={customStyles}
-          onRequestClose={closeModal}
-          contentLabel="Detalle 24/09/2021"
-        >
-          <AgregarCliente />
-        </Modal>
-      )} */}
     </>
   );
 };

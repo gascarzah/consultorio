@@ -26,8 +26,6 @@ import {
   SWEET_SUCESS,
   SweetCrud,
 } from "../../utils";
-import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 
@@ -66,8 +64,6 @@ export const CitaForm = ({ cita }) => {
   });
 
   const [listaHistoriaClinicas, setListaHistoriaClinicas] = useState([]);
-  const [value, onChange] = useState(new Date());
-
   const normalizeToArray = (data) => {
     if (Array.isArray(data)) return data;
     if (Array.isArray(data?.content)) return data.content;
@@ -436,10 +432,6 @@ export const CitaForm = ({ cita }) => {
                   className="text-red-500 text-sm mt-1"
                 />
               </div>
-
-              {/* <div className="my-3">
-                  <Calendar onChange={onChange} value={value} minDate={value} /> */}
-              {/* </div> */}
 
               <div className="my-3">
                 <label

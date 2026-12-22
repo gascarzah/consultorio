@@ -157,17 +157,17 @@ const MantenimientoRolMenu = () => {
                         />
                       }
                     >
-                      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                         {grupo.menus.map((menu) => (
-                          <label key={menu.idMenu} className="flex items-center space-x-2">
+                          <label key={menu.idMenu} className="flex items-start gap-2 min-w-0">
                             <input
                               type="checkbox"
                               value={menu.idMenu}
                               checked={selectedItems.includes(menu.idMenu)}
                               onChange={checkboxHandler}
-                              className="form-checkbox h-5 w-5 text-sky-600"
+                              className="form-checkbox h-5 w-5 shrink-0 text-sky-600"
                             />
-                            <span className="text-gray-700">{menu.nombre}</span>
+                            <span className="text-gray-700 break-words min-w-0">{menu.nombre}</span>
                           </label>
                         ))}
                       </div>
