@@ -2,7 +2,7 @@ name: Backend CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "feature/**", "chore/**"]
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
@@ -27,6 +27,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Run tests
         run: ./gradlew --no-daemon test
