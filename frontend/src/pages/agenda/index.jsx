@@ -76,8 +76,19 @@ const citaAEvento = (cita) => {
 const esPantallaAngosta = () =>
   typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches;
 
+const FECHA_NUMERICA = { day: "2-digit", month: "2-digit", year: "numeric" };
+
+const VISTAS = {
+  timeGridDay: { titleFormat: FECHA_NUMERICA },
+  timeGridWeek: {
+    titleFormat: FECHA_NUMERICA,
+    dayHeaderFormat: { weekday: "short", day: "2-digit", month: "2-digit", omitCommas: true },
+  },
+};
+
 const VISTAS_ANGOSTAS = {
-  timeGridWeek: { dayHeaderFormat: { weekday: "narrow", day: "numeric" } },
+  ...VISTAS,
+  timeGridWeek: { ...VISTAS.timeGridWeek, dayHeaderFormat: { weekday: "narrow", day: "numeric" } },
 };
 
 const Agenda = () => {
@@ -263,7 +274,7 @@ const Agenda = () => {
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           locale={esLocale}
           initialView={angosta ? "timeGridDay" : "timeGridWeek"}
-          views={angosta ? VISTAS_ANGOSTAS : undefined}
+          views={angosta ? VISTAS_ANGOSTAS : VISTAS}
           headerToolbar={{
             left: "prev,next today",
             center: "title",

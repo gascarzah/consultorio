@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react";
+import { fechaConDia } from "../../utils/fecha";
 
 const formatoHora = new Intl.DateTimeFormat("es-PE", {
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
   hour12: false,
-});
-
-const formatoFecha = new Intl.DateTimeFormat("es-PE", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
 });
 
 /** Reloj digital con fecha; se actualiza cada segundo sin re-renderizar el resto de la página. */
@@ -32,7 +26,7 @@ export const RelojDigital = ({ className = "" }) => {
       <div className="text-4xl font-semibold text-sky-900 tabular-nums tracking-wider">
         {formatoHora.format(ahora)}
       </div>
-      <div className="mt-1 text-sm text-gray-600 capitalize">{formatoFecha.format(ahora)}</div>
+      <div className="mt-1 text-sm text-gray-600">{fechaConDia(ahora)}</div>
     </div>
   );
 };

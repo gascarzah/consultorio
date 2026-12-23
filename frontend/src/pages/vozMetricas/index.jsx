@@ -6,6 +6,7 @@ import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 
+import { CampoFecha } from "../../components/CampoFecha";
 import { descargarMetricasVoz, obtenerMetricasVoz } from "../../utils/vozApi";
 
 const FORMATO = "YYYY-MM-DD";
@@ -76,14 +77,7 @@ const VozMetricas = () => {
             >
               Desde
             </label>
-            <input
-              id="metricas-desde"
-              type="date"
-              value={desde}
-              max={hasta}
-              onChange={(e) => setDesde(e.target.value)}
-              className="p-inputtext p-component"
-            />
+            <CampoFecha id="metricas-desde" value={desde} max={hasta} onChange={setDesde} />
           </div>
           <div>
             <label
@@ -92,14 +86,7 @@ const VozMetricas = () => {
             >
               Hasta
             </label>
-            <input
-              id="metricas-hasta"
-              type="date"
-              value={hasta}
-              min={desde}
-              onChange={(e) => setHasta(e.target.value)}
-              className="p-inputtext p-component"
-            />
+            <CampoFecha id="metricas-hasta" value={hasta} min={desde} onChange={setHasta} />
           </div>
           <div className="flex gap-2">
             <Button

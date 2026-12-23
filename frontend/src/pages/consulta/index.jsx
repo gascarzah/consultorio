@@ -12,6 +12,7 @@ import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import { InputText } from "primereact/inputtext";
+import { CampoFecha } from "../../components/CampoFecha";
 
 const weekday = ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"];
 
@@ -158,22 +159,20 @@ const ListarConsulta = () => {
             <>
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 Desde
-                <input
-                  type="date"
+                <CampoFecha
                   value={desde}
                   max={hasta || undefined}
-                  onChange={(e) => setDesde(e.target.value)}
-                  className="p-2 border rounded-lg bg-gray-50 text-sm"
+                  onChange={setDesde}
+                  inputClassName="p-2 border rounded-lg bg-gray-50 text-sm w-32"
                 />
               </label>
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 Hasta
-                <input
-                  type="date"
+                <CampoFecha
                   value={hasta}
                   min={desde || undefined}
-                  onChange={(e) => setHasta(e.target.value)}
-                  className="p-2 border rounded-lg bg-gray-50 text-sm"
+                  onChange={setHasta}
+                  inputClassName="p-2 border rounded-lg bg-gray-50 text-sm w-32"
                 />
               </label>
               {mensajeRango && <span className="text-sm text-red-600">{mensajeRango}</span>}

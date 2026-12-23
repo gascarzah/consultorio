@@ -658,3 +658,12 @@
 .agenda-calendar .fc .fc-daygrid-day-number {
   color: #475569;
 }
+
+/* Calendario de fechas (CampoFecha): el reset de Tailwind quita espacios y colores de los botones. */
+.p-datepicker .p-datepicker-title .p-datepicker-month {
+  margin-right: 0.4rem;
+}
+
+.p-datepicker .p-datepicker-buttonbar .p-button {
+  color: #0284c7;
+}

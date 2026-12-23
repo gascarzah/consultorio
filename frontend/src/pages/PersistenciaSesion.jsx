@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
 import { SweetCrud } from "../utils";
+import { formatoFechaHora } from "../utils/fecha";
 import { logout } from "../slices/authSlice";
 import {
   cerrarSesionEnServidor,
@@ -19,10 +20,7 @@ const parseDate = (value) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-const formatFecha = (value) => {
-  const d = parseDate(value);
-  return d ? d.toLocaleString("es-PE") : "-";
-};
+const formatFecha = (value) => formatoFechaHora(parseDate(value)) || "-";
 
 const formatTimeAgo = (value) => {
   const d = parseDate(value);

@@ -1,3 +1,5 @@
+import { formatoFecha } from "./fecha";
+
 function textParagraphs(Paragraph, TextRun, text) {
   const value = String(text ?? "").trim();
   if (!value) {
@@ -59,7 +61,7 @@ export async function downloadConsultaInformeDocx({
           }),
           fieldParagraph(Paragraph, TextRun, "Paciente", paciente),
           fieldParagraph(Paragraph, TextRun, "Documento", documento),
-          fieldParagraph(Paragraph, TextRun, "Fecha", fecha),
+          fieldParagraph(Paragraph, TextRun, "Fecha", formatoFecha(fecha) || fecha),
           fieldParagraph(Paragraph, TextRun, "Médico", medico || "—"),
           new Paragraph({
             text: "Motivo",

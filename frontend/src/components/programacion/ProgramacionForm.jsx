@@ -21,6 +21,8 @@ import {
 import { SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { aISO } from "../../utils/fecha";
+import { CampoFecha } from "../CampoFecha";
 
 // Register the Spanish locale
 registerLocale("es", es);
@@ -119,12 +121,12 @@ export const ProgramacionForm = ({ programacion }) => {
           fechaInicial: programacion?.fechaInicial
             ? String(programacion.fechaInicial).split("T")[0]
             : monday
-              ? monday.toISOString().split("T")[0]
+              ? aISO(monday)
               : "",
           fechaFinal: programacion?.fechaFinal
             ? String(programacion.fechaFinal).split("T")[0]
             : sunday
-              ? sunday.toISOString().split("T")[0]
+              ? aISO(sunday)
               : "",
         }}
         validationSchema={buildProgramacionSchema(isSuper)}
@@ -162,12 +164,17 @@ export const ProgramacionForm = ({ programacion }) => {
               <label htmlFor="fechaInicial" className="uppercase text-gray-600 block font-bold">
                 Fecha Inicial
               </label>
-              <Field
-                id="fechaInicial"
-                name="fechaInicial"
-                type="date"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-              />
+              <Field name="fechaInicial">
+                {({ field, form }) => (
+                  <CampoFecha
+                    id="fechaInicial"
+                    value={field.value}
+                    onChange={(v) => form.setFieldValue("fechaInicial", v)}
+                    className="w-full mt-3"
+                    inputClassName="w-full p-3 border rounded-xl bg-gray-50"
+                  />
+                )}
+              </Field>
               <ErrorMessage
                 name="fechaInicial"
                 component="div"
@@ -178,12 +185,17 @@ export const ProgramacionForm = ({ programacion }) => {
               <label htmlFor="fechaFinal" className="uppercase text-gray-600 block font-bold">
                 Fecha Final
               </label>
-              <Field
-                id="fechaFinal"
-                name="fechaFinal"
-                type="date"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-              />
+              <Field name="fechaFinal">
+                {({ field, form }) => (
+                  <CampoFecha
+                    id="fechaFinal"
+                    value={field.value}
+                    onChange={(v) => form.setFieldValue("fechaFinal", v)}
+                    className="w-full mt-3"
+                    inputClassName="w-full p-3 border rounded-xl bg-gray-50"
+                  />
+                )}
+              </Field>
               <ErrorMessage
                 name="fechaFinal"
                 component="div"

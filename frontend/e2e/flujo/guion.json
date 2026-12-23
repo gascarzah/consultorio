@@ -1,0 +1,205 @@
+{
+  "voces": {
+    "narrador": "es-PE-AlexNeural",
+    "secretaria": "es-PE-CamilaNeural",
+    "medico": "es-MX-JorgeNeural"
+  },
+  "clips": {
+    "super_intro": {
+      "voz": "narrador",
+      "texto": "Video uno. Rol super administrador. Inicia sesión el usuario super, que administra todas las empresas del sistema."
+    },
+    "super_filtro": {
+      "voz": "narrador",
+      "texto": "En la barra superior, el super puede filtrar los datos por empresa. Elegimos la clínica y luego volvemos a ver todas."
+    },
+    "super_empleado": {
+      "voz": "narrador",
+      "texto": "Primero registra un nuevo empleado, que será el administrador de la clínica."
+    },
+    "super_usuario": {
+      "voz": "narrador",
+      "texto": "Ahora crea su usuario con el rol administrador. El sistema genera una contraseña temporal, que se muestra una sola vez."
+    },
+    "super_fin": {
+      "voz": "narrador",
+      "texto": "El nuevo usuario aparece en la lista. El super cierra sesión."
+    },
+    "admin_intro": {
+      "voz": "narrador",
+      "texto": "Video dos. Rol administrador. El usuario recién creado inicia sesión con su contraseña temporal."
+    },
+    "admin_programacion": {
+      "voz": "narrador",
+      "texto": "El administrador programa los días de atención del médico en la semana actual, incluido el día de hoy."
+    },
+    "admin_lista": {
+      "voz": "narrador",
+      "texto": "La programación queda registrada y el médico ya tiene horarios disponibles para recibir citas."
+    },
+    "admin_fin": {
+      "voz": "narrador",
+      "texto": "El administrador cierra sesión."
+    },
+    "sec_intro": {
+      "voz": "narrador",
+      "texto": "Video tres. Rol secretaria. La secretaria registra un paciente nuevo y le agenda una cita."
+    },
+    "sec_hc": {
+      "voz": "narrador",
+      "texto": "Llena los datos del paciente. Los campos clínicos se pueden dictar por voz. El audio se transcribe en el servidor local con Whisper."
+    },
+    "sec_dicta_alergia": {
+      "voz": "secretaria",
+      "texto": "Alérgica a la penicilina."
+    },
+    "sec_dicta_motivo": {
+      "voz": "secretaria",
+      "texto": "Dolor en la muela inferior derecha desde hace tres días."
+    },
+    "sec_hc_guardar": {
+      "voz": "narrador",
+      "texto": "Se registra la historia clínica del paciente."
+    },
+    "sec_cita": {
+      "voz": "narrador",
+      "texto": "Ahora agenda la cita: elige al médico, el día de hoy, un horario libre y al paciente."
+    },
+    "sec_agenda": {
+      "voz": "narrador",
+      "texto": "La cita aparece en la lista y en la agenda. La secretaria cierra sesión."
+    },
+    "med_intro": {
+      "voz": "narrador",
+      "texto": "Video cuatro. Rol médico. Inicia sesión el doctor Juan Pérez. Como su rol es médico, el sistema le muestra solo su propia información: sus citas y sus pacientes."
+    },
+    "med_dashboard": {
+      "voz": "narrador",
+      "texto": "En el panel principal ve tres indicadores: sus citas de hoy, cuántas ya atendió y cuántas le quedan pendientes. Debajo aparece su agenda del día, hora por hora."
+    },
+    "med_hc": {
+      "voz": "narrador",
+      "texto": "En historias clínicas solo aparecen los pacientes que tienen una cita con él. Los pacientes de otros médicos no se muestran."
+    },
+    "med_consultas": {
+      "voz": "narrador",
+      "texto": "En consultas, la vista Hoy lista sus citas del día. La paciente que agendó la secretaria figura como pendiente. El médico pulsa Registrar consulta para atenderla."
+    },
+    "med_pantalla": {
+      "voz": "narrador",
+      "texto": "La pantalla de atención tiene cuatro secciones: datos de la consulta, odontograma, informe, e historial de consultas anteriores."
+    },
+    "med_voz_donde": {
+      "voz": "narrador",
+      "texto": "El campo que se va a dictar queda marcado con un borde rojo. Al pulsar Dictar, el navegador graba el micrófono y envía el audio al servidor del consultorio, con la sesión del médico. El servidor lo pasa a Whisper, el motor de reconocimiento de voz que corre en este mismo equipo, usando la tarjeta gráfica. El audio no sale a internet y no se guarda."
+    },
+    "med_dicta_intro": {
+      "voz": "narrador",
+      "texto": "Primero dicta el motivo de la consulta."
+    },
+    "med_dicta_motivo": {
+      "voz": "medico",
+      "texto": "Paciente refiere dolor al masticar en la pieza cuarenta y seis."
+    },
+    "med_post_motivo": {
+      "voz": "narrador",
+      "texto": "Cuando el marco pasa a verde, Whisper ya devolvió el texto y quedó escrito en el campo. El médico puede corregirlo a mano si hace falta. Ahora dicta el diagnóstico."
+    },
+    "med_dicta_diagnostico": {
+      "voz": "medico",
+      "texto": "Caries profunda en la pieza cuarenta y seis, con pulpitis reversible."
+    },
+    "med_odonto": {
+      "voz": "narrador",
+      "texto": "Ahora abre el odontograma. Muestra las treinta y dos piezas permanentes con la numeración internacional. Debajo está el campo Dictar hallazgos: el médico dice la pieza, la superficie y el procedimiento, y el sistema lo interpreta."
+    },
+    "med_odonto_ej1": {
+      "voz": "narrador",
+      "texto": "Primer ejemplo: una caries en la cara oclusal de la pieza cuarenta y seis, y la pieza dieciocho ausente."
+    },
+    "med_dicta_odonto": {
+      "voz": "medico",
+      "texto": "Pieza cuarenta y seis oclusal caries. Pieza dieciocho ausente."
+    },
+    "med_odonto_aplica": {
+      "voz": "narrador",
+      "texto": "Debajo del texto, el sistema muestra lo que entendió. Nada se aplica solo: el médico confirma con el botón Aplicar, y los hallazgos aparecen en el gráfico."
+    },
+    "med_odonto_ej2": {
+      "voz": "narrador",
+      "texto": "Segundo ejemplo: dos piezas a la vez, con caries en las caras mesial y distal."
+    },
+    "med_dicta_odonto2": {
+      "voz": "medico",
+      "texto": "Piezas treinta y seis y treinta y siete, caries mesial y distal."
+    },
+    "med_odonto_ej3": {
+      "voz": "narrador",
+      "texto": "Tercer ejemplo: trabajos ya realizados, que se marcan en azul. Una resina en buen estado y una corona."
+    },
+    "med_dicta_odonto3": {
+      "voz": "medico",
+      "texto": "Pieza once vestibular, resina en buen estado. Pieza veintiséis, corona."
+    },
+    "med_odonto_ej4": {
+      "voz": "narrador",
+      "texto": "Cuarto ejemplo: una endodoncia en mal estado, que se marca en rojo."
+    },
+    "med_dicta_odonto4": {
+      "voz": "medico",
+      "texto": "Pieza cuarenta y siete, endodoncia en mal estado."
+    },
+    "med_odonto_error": {
+      "voz": "narrador",
+      "texto": "Si el médico dicta una pieza que no existe, el sistema lo advierte y no la aplica. Por ejemplo, la pieza veinte."
+    },
+    "med_dicta_odonto_error": {
+      "voz": "medico",
+      "texto": "Pieza veinte, caries oclusal."
+    },
+    "med_odonto_error_fin": {
+      "voz": "narrador",
+      "texto": "Aparece el aviso en amarillo y el botón Aplicar queda desactivado. El médico descarta ese texto."
+    },
+    "med_odonto_deshacer": {
+      "voz": "narrador",
+      "texto": "Antes de guardar, cada cambio se puede deshacer y rehacer."
+    },
+    "med_odonto_guardar": {
+      "voz": "narrador",
+      "texto": "Con el gráfico revisado, guarda el odontograma. Queda como una nueva versión, con la fecha y el médico que la registró."
+    },
+    "med_informe": {
+      "voz": "narrador",
+      "texto": "En la sección Informe dicta la evolución de la atención. Es un texto más largo, y también lo transcribe Whisper en el servidor local."
+    },
+    "med_dicta_informe": {
+      "voz": "medico",
+      "texto": "Se retira la caries y se realiza una restauración con resina en la pieza cuarenta y seis. Se indica analgésico por tres días. Control en una semana."
+    },
+    "med_word": {
+      "voz": "narrador",
+      "texto": "Con el informe listo, lo descarga como documento Word, con los datos de la paciente, del médico, el motivo y el diagnóstico."
+    },
+    "med_registrar": {
+      "voz": "narrador",
+      "texto": "Finalmente vuelve arriba y pulsa Registrar consulta. Se guardan el motivo, el diagnóstico y el informe, y también se actualiza la historia clínica de la paciente."
+    },
+    "med_atendida": {
+      "voz": "narrador",
+      "texto": "De vuelta en consultas, la cita de la paciente aparece como atendida."
+    },
+    "med_fin": {
+      "voz": "narrador",
+      "texto": "El médico cierra sesión."
+    },
+    "cierre_intro": {
+      "voz": "narrador",
+      "texto": "Para cerrar, el super administrador revisa las métricas del dictado por voz."
+    },
+    "cierre_metricas": {
+      "voz": "narrador",
+      "texto": "Aquí se ven los dictados de hoy, con su duración y tiempo de proceso. No se guarda el audio ni el texto dictado. Fin del recorrido."
+    }
+  }
+}

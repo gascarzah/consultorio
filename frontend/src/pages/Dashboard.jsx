@@ -5,6 +5,7 @@ import { PageContainer } from "../components/PageContainer";
 import { AgendaTimeline } from "../components";
 import { citasHoy } from "../slices/dashboardSlice";
 import { toast } from "react-toastify";
+import { fechaConDia } from "../utils/fecha";
 
 const DashboardCard = memo(({ title, value, icon, color }) => (
   <div className="card">
@@ -54,16 +55,7 @@ const Dashboard = () => {
 
   const esHoy = fechaAgenda === fechaLocalISO();
 
-  const tituloFecha = useMemo(
-    () =>
-      new Date(`${fechaAgenda}T00:00:00`).toLocaleDateString("es-PE", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
-    [fechaAgenda],
-  );
+  const tituloFecha = useMemo(() => fechaConDia(fechaAgenda), [fechaAgenda]);
 
   // Mueve la fecha mostrada `dias` días (negativo = atrás).
   const irADia = (dias) => {

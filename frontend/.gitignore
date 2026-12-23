@@ -33,6 +33,9 @@ env.example
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/e2e/flujo/salida/
+/e2e/flujo/videos/
+/e2e/flujo/audios/
 
 # Vite / tooling junk
 vite.config.js.timestamp-*.mjs
