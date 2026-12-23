@@ -29,6 +29,9 @@ export const VoiceTextArea = ({
   disabled = false,
   language = "es-PE",
   idCita = null,
+  /** Se llama con el texto dictado (solo lo dictado, sin el texto previo del campo) cuando llega
+   *  el resultado final de Whisper. Nunca con parciales. No se dispara con el motor Chrome. */
+  onDictadoFinal = null,
 }) => {
   const {
     transcript,
@@ -104,6 +107,8 @@ export const VoiceTextArea = ({
   transcriptRef.current = transcript;
   const valueRef = useRef(value);
   valueRef.current = value;
+  const onDictadoFinalRef = useRef(onDictadoFinal);
+  onDictadoFinalRef.current = onDictadoFinal;
 
   // Corrección manual (HU045): el texto dictado queda solo en memoria de este campo; al backend van
   // únicamente la distancia de edición y la longitud final.
@@ -147,6 +152,9 @@ export const VoiceTextArea = ({
       dictado: (transcriptRef.current || "").trim(),
       enviado: null,
     };
+    // Después de que el efecto del transcript escribió el texto en el campo: quien lo reciba puede
+    // consumirlo (p. ej. el odontograma lo aplica y vacía el campo).
+    onDictadoFinalRef.current?.((transcriptRef.current || "").trim());
   }, [ultimoDictado]);
 
   // Errores del motor local (servicio caído, micrófono denegado, transcripción fallida).

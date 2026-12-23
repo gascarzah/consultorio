@@ -176,15 +176,18 @@ export function diferencias(a, b) {
 // Reducer con deshacer / rehacer
 // ---------------------------------------------------------------------------
 
-export const estadoInicial = { datos: {}, eventos: [], past: [], future: [] };
+export const estadoInicial = { origen: null, datos: {}, eventos: [], past: [], future: [] };
 
 const instantanea = (s) => ({ datos: s.datos, eventos: s.eventos });
 const MAX_HISTORIA = 100;
 
-function registrar(state, resultado) {
+// `origen` marca de dónde vino el último cambio ("voz" = dictado). Deshacer, rehacer, cargar y
+// guardar lo limpian: así la pantalla sabe si el último paso fue un dictado que se puede revertir.
+function registrar(state, resultado, origen = null) {
   if (!resultado.events.length) return state;
   const ahora = new Date().toISOString();
   return {
+    origen,
     datos: resultado.datos,
     eventos: [...state.eventos, ...resultado.events.map((e) => ({ ...e, fecha: ahora }))],
     past: [...state.past.slice(-(MAX_HISTORIA - 1)), instantanea(state)],
@@ -205,7 +208,7 @@ export function odontogramaReducer(state, action) {
         },
         { datos: state.datos, events: [] },
       );
-      return registrar(state, resultado);
+      return registrar(state, resultado, "voz");
     }
     case "erase":
       return registrar(state, borrarHallazgo(state.datos, action));
@@ -242,7 +245,7 @@ export function odontogramaReducer(state, action) {
       };
     }
     case "saved":
-      return { ...state, eventos: [], past: [], future: [] };
+      return { ...state, origen: null, eventos: [], past: [], future: [] };
     default:
       return state;
   }

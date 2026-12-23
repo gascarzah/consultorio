@@ -104,6 +104,7 @@ function Tooth({
   celdas,
   selected,
   selectedSurface,
+  resaltada = false,
   onSurfaceDown,
   onSurfaceEnter,
   onSurfaceContext,
@@ -183,6 +184,18 @@ function Tooth({
         )}
       </g>
 
+      {resaltada && (
+        <rect
+          className="odo-voz-flash"
+          pointerEvents="none"
+          x={x - 5}
+          y={y - 5}
+          width={S + 10}
+          height={S + 10}
+          rx="5"
+        />
+      )}
+
       {selected && (
         <g pointerEvents="none">
           <rect
@@ -241,6 +254,10 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const painting = useRef(false);
+  const [resaltadas, setResaltadas] = useState([]); // piezas tocadas por el último dictado
+  const resaltadoTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(resaltadoTimer.current), []);
 
   const persistente = Boolean(idHistoriaClinica);
   const soloLectura = readOnly || viewing !== null;
@@ -331,9 +348,21 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
     dispatchOdo({ type: "applyMany", acciones });
     const ultima = acciones[acciones.length - 1];
     setSel({ tooth: ultima.tooth, surface: ultima.surface });
+    // Las piezas dictadas se resaltan unos segundos para que un error se note enseguida.
+    setResaltadas([...new Set(acciones.map((a) => a.tooth))]);
+    clearTimeout(resaltadoTimer.current);
+    resaltadoTimer.current = setTimeout(() => setResaltadas([]), 4000);
     toast.success(
       `${acciones.length} cambio(s) aplicados por voz. Revise el gráfico antes de guardar.`,
     );
+  };
+
+  // Revierte el último dictado (un solo paso en el historial) y quita el resaltado.
+  const deshacerDictado = () => {
+    if (soloLectura || state.origen !== "voz") return;
+    dispatchOdo({ type: "undo" });
+    clearTimeout(resaltadoTimer.current);
+    setResaltadas([]);
   };
 
   const onSurfaceDown = (e, tooth, surface) => {
@@ -520,6 +549,7 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
         celdas={datos[tooth]}
         selected={sel?.tooth === tooth}
         selectedSurface={sel?.tooth === tooth ? sel.surface : null}
+        resaltada={resaltadas.includes(tooth)}
         onSurfaceDown={onSurfaceDown}
         onSurfaceEnter={onSurfaceEnter}
         onSurfaceContext={onSurfaceContext}
@@ -684,7 +714,14 @@ export const Odontograma = ({ idHistoriaClinica = null, idCita = null, readOnly 
             </span>
           </div>
 
-          {!soloLectura && <OdontogramaVoz idCita={idCita} onAplicar={aplicarDictado} />}
+          {!soloLectura && (
+            <OdontogramaVoz
+              idCita={idCita}
+              onAplicar={aplicarDictado}
+              onDeshacerDictado={deshacerDictado}
+              puedeDeshacerDictado={state.origen === "voz"}
+            />
+          )}
 
           {persistente && !readOnly && (
             <div className="odo-save-bar">

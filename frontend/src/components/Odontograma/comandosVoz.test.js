@@ -97,3 +97,69 @@ describe("odontogramaReducer applyMany", () => {
     expect(odontogramaReducer(s, { type: "undo" }).datos).toEqual({});
   });
 });
+
+describe("dictado aplicado automáticamente (origen del último cambio)", () => {
+  const dictar = (estado, texto) =>
+    odontogramaReducer(estado, {
+      type: "applyMany",
+      acciones: accionesDeComandos(interpretarComandos(texto).comandos),
+    });
+
+  it("marca el último paso como dictado y 'deshacer' lo revierte entero", () => {
+    const s = dictar(estadoInicial, "pieza 36 caries distal. pieza 16 corona");
+    expect(s.origen).toBe("voz");
+    const sinDictado = odontogramaReducer(s, { type: "undo" });
+    expect(sinDictado.datos).toEqual({});
+    expect(sinDictado.origen).toBeFalsy();
+  });
+
+  it("un cambio manual posterior ya no cuenta como dictado", () => {
+    const s = dictar(estadoInicial, "pieza 36 caries distal");
+    const manual = odontogramaReducer(s, {
+      type: "apply",
+      tooth: 16,
+      surface: "oclusal",
+      procId: "restoration",
+      estado: "azul",
+    });
+    expect(manual.origen).toBeNull();
+    expect(manual.past).toHaveLength(2);
+  });
+
+  it("deshacer el dictado deja el resto del trabajo intacto", () => {
+    const base = odontogramaReducer(estadoInicial, {
+      type: "apply",
+      tooth: 11,
+      surface: "mesial",
+      procId: "caries",
+      estado: "rojo",
+    });
+    const conVoz = dictar(base, "pieza 36 caries distal");
+    const revertido = odontogramaReducer(conVoz, { type: "undo" });
+    expect(revertido.datos).toEqual(base.datos);
+  });
+
+  it("guardar y rehacer limpian la marca", () => {
+    const s = dictar(estadoInicial, "pieza 36 caries distal");
+    expect(odontogramaReducer(s, { type: "saved" }).origen).toBeNull();
+    const deshecho = odontogramaReducer(s, { type: "undo" });
+    expect(odontogramaReducer(deshecho, { type: "redo" }).origen).toBeFalsy();
+  });
+
+  it("un dictado mixto aplica lo válido y reporta lo que falló", () => {
+    const { comandos, errores } = interpretarComandos("pieza 36 caries distal. pieza 99 corona");
+    expect(comandos).toHaveLength(1);
+    expect(errores).toHaveLength(1);
+    expect(errores[0].motivo).toMatch(/no es una pieza válida/i);
+    const s = odontogramaReducer(estadoInicial, {
+      type: "applyMany",
+      acciones: accionesDeComandos(comandos),
+    });
+    expect(Object.keys(s.datos)).toEqual(["36"]);
+  });
+
+  it("un dictado sin hallazgos válidos no cambia nada", () => {
+    const s = dictar(estadoInicial, "pieza 16 dolor");
+    expect(s).toBe(estadoInicial);
+  });
+});

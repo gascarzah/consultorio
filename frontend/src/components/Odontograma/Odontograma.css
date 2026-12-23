@@ -257,6 +257,24 @@
   stroke-width: 2.4;
 }
 
+/* Pieza tocada por el último dictado: marco naranja que parpadea unos segundos. */
+.odo-voz-flash {
+  fill: rgba(245, 158, 11, 0.12);
+  stroke: #f59e0b;
+  stroke-width: 3;
+  animation: odo-voz-flash 0.9s ease-in-out 4;
+}
+@keyframes odo-voz-flash {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo-voz-flash {
+    animation: none;
+  }
+}
+
 .odo-status {
   margin: 0.6rem 0 0.4rem;
   min-height: 1.2rem;
