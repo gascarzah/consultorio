@@ -2,24 +2,27 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
-import { Formik, Field, Form, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import { getRoles } from "../../slices/rolSlice";
 import { getEmpleadosPaginado, getEmpleadosPorEmpresa } from "../../slices/empleadoSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
 import { getUsuario, modificarUsuario, registrarUsuario } from "../../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import { LARGO, email as reglaEmail, seleccion } from "../../utils/reglas";
+import { BotonGuardar, Campo, CampoEmpresa, CampoSelect } from "./Campo";
+
+const nombreEmpleado = (e) => {
+  const tipo = e.tipoEmpleadoNombre || e.tipoEmpleado?.nombre;
+  return `${e.apellidoPaterno} ${e.apellidoMaterno}, ${e.nombres}${tipo ? ` (${tipo})` : ""}`;
+};
 
 const buildUsuarioSchema = (isSuper) =>
   Yup.object().shape({
-    email: Yup.string()
-      .email(VALIDATION_MESSAGES.FORMAT.EMAIL_INVALID)
-      .required(VALIDATION_MESSAGES.REQUIRED.EMAIL),
-    idEmpresa: isSuper
-      ? Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA)
-      : Yup.string().nullable(),
-    idRol: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.ROL),
-    idEmpleado: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPLEADO),
+    email: reglaEmail({ obligatorio: true, max: LARGO.EMAIL_USUARIO }),
+    idEmpresa: isSuper ? seleccion(VALIDATION_MESSAGES.REQUIRED.EMPRESA) : Yup.string().nullable(),
+    idRol: seleccion(VALIDATION_MESSAGES.REQUIRED.ROL),
+    idEmpleado: seleccion(VALIDATION_MESSAGES.REQUIRED.EMPLEADO),
   });
 
 const UsuarioForm = ({ usuario }) => {
@@ -114,101 +117,52 @@ const UsuarioForm = ({ usuario }) => {
     >
       {({ setFieldValue }) => (
         <Form className="my-10 bg-white shadow rounded p-10">
-          <div className="my-3">
-            <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
-              Email
-            </label>
-            <Field
-              type="email"
-              name="email"
-              className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-              placeholder="correo@dominio.com"
-            />
-            <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
-          </div>
+          <Campo
+            name="email"
+            label="Email"
+            type="email"
+            obligatorio
+            placeholder="correo@dominio.com"
+            maxLength={LARGO.EMAIL_USUARIO}
+          />
 
           {isSuper && (
-            <div className="my-3">
-              <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
-                Empresa
-              </label>
-              <Field
-                as="select"
-                name="idEmpresa"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                onChange={(e) => {
-                  const selectedEmpresa = e.target.value;
-                  setFieldValue("idEmpresa", selectedEmpresa);
-                  if (selectedEmpresa) {
-                    dispatch(getEmpleadosPorEmpresa(Number(selectedEmpresa)));
-                    setFieldValue("idEmpleado", "");
-                  }
-                }}
-              >
-                <option value="">Selecciona una Empresa</option>
-                {empresas?.map((empresa) => (
-                  <option key={empresa.idEmpresa} value={empresa.idEmpresa}>
-                    {empresa.nombre}
-                  </option>
-                ))}
-              </Field>
-              <ErrorMessage
-                name="idEmpresa"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+            <CampoEmpresa
+              empresas={empresas}
+              onChange={(e) => {
+                const selectedEmpresa = e.target.value;
+                setFieldValue("idEmpresa", selectedEmpresa);
+                if (selectedEmpresa) {
+                  dispatch(getEmpleadosPorEmpresa(Number(selectedEmpresa)));
+                  setFieldValue("idEmpleado", "");
+                }
+              }}
+            />
           )}
 
-          <div className="my-3">
-            <label htmlFor="idEmpleado" className="uppercase text-gray-600 block font-bold">
-              Empleado
-            </label>
-            <Field
-              as="select"
-              name="idEmpleado"
-              disabled={Boolean(usuario?.idUsuario)}
-              className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:bg-gray-100"
-            >
-              <option value="">Selecciona un Empleado</option>
-              {(Array.isArray(empleados) ? empleados : []).map((empleado) => (
-                <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
-                  {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
-                  {empleado.tipoEmpleadoNombre || empleado.tipoEmpleado?.nombre
-                    ? ` (${empleado.tipoEmpleadoNombre || empleado.tipoEmpleado?.nombre})`
-                    : ""}
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage name="idEmpleado" component="div" className="text-red-500 text-sm mt-1" />
-          </div>
+          <CampoSelect
+            name="idEmpleado"
+            label="Empleado"
+            obligatorio
+            disabled={Boolean(usuario?.idUsuario)}
+            opciones={Array.isArray(empleados) ? empleados : []}
+            valor="idEmpleado"
+            texto={nombreEmpleado}
+            vacio="Selecciona un empleado"
+          />
 
-          <div className="my-5">
-            <label htmlFor="idRol" className="uppercase text-gray-600 block font-bold">
-              Rol
-            </label>
-            <Field
-              as="select"
-              name="idRol"
-              className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-            >
-              <option value="">Selecciona un Rol</option>
-              {roles?.map((role) => (
-                <option key={role.idRol} value={role.idRol}>
-                  {role.nombre}
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage name="idRol" component="div" className="text-red-500 text-sm mt-1" />
-          </div>
+          <CampoSelect
+            name="idRol"
+            label="Rol"
+            obligatorio
+            className="my-5"
+            opciones={roles}
+            valor="idRol"
+            texto="nombre"
+            vacio="Selecciona un rol"
+          />
 
-          <div>
-            <input
-              type="submit"
-              value={usuario?.idUsuario ? "Actualizar Usuario" : "Registrar Usuario"}
-              className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-            />
-          </div>
+          <BotonGuardar entidad="Usuario" editando={Boolean(usuario?.idUsuario)} />
         </Form>
       )}
     </Formik>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import { toast } from "react-toastify";
@@ -9,16 +9,16 @@ import { modificarMenu, registrarMenu, resetState } from "../../slices/menuSlice
 import { getCategoriasMenu } from "../../slices/categoriaMenuSlice";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { LARGO, orden, textoObligatorio } from "../../utils/reglas";
+import { BotonGuardar, CLASE_FORMULARIO, Campo, CampoSelect } from "./Campo";
 
 const menuSchema = Yup.object().shape({
-  nombre: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE),
-  path: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.PATH),
+  nombre: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.NOMBRE, LARGO.NOMBRE),
+  path: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.PATH, LARGO.DIRECCION),
   idCategoria: Yup.number()
     .typeError(VALIDATION_MESSAGES.FORMAT.CATEGORIA_NUMERICA)
     .required(VALIDATION_MESSAGES.REQUIRED.CATEGORIA),
-  orden: Yup.number()
-    .typeError(VALIDATION_MESSAGES.FORMAT.ORDEN_NUMERICO)
-    .required(VALIDATION_MESSAGES.REQUIRED.ORDEN),
+  orden: orden(),
 });
 
 const MenuForm = ({ menu }) => {
@@ -92,78 +92,41 @@ const MenuForm = ({ menu }) => {
       >
         {({ errors, touched, isSubmitting }) => {
           return (
-            <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
-              <div className="my-3">
-                <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
-                  Nombre
-                </label>
-                <Field
-                  id="nombre"
-                  type="text"
-                  placeholder="Nombre del menú"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name="nombre"
-                />
-                <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
-              </div>
-              <div className="my-3">
-                <label htmlFor="idCategoria" className="uppercase text-gray-600 block font-bold">
-                  Categoría
-                </label>
-                <Field
-                  as="select"
-                  id="idCategoria"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name="idCategoria"
-                >
-                  <option value="">Seleccione</option>
-                  {categoriasMenu?.map((categoria) => (
-                    <option key={categoria.idCategoria} value={categoria.idCategoria}>
-                      {categoria.nombre}
-                    </option>
-                  ))}
-                </Field>
-                <ErrorMessage
-                  name="idCategoria"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
-              <div className="my-3">
-                <label htmlFor="orden" className="uppercase text-gray-600 block font-bold">
-                  Orden
-                </label>
-                <Field
-                  id="orden"
-                  type="number"
-                  placeholder="Orden del menú"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name="orden"
-                />
-                <ErrorMessage name="orden" component="div" className="text-red-500 text-sm mt-1" />
-              </div>
-              <div className="my-3">
-                <label htmlFor="path" className="uppercase text-gray-600 block font-bold">
-                  Path
-                </label>
-                <Field
-                  id="path"
-                  type="text"
-                  placeholder="Ruta del menú (ej: /dashboard)"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name="path"
-                />
-                <ErrorMessage name="path" component="div" className="text-red-500 text-sm mt-1" />
-              </div>
-              <div>
-                <button
-                  type="submit"
-                  className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Procesando..." : "Registrar Menú"}
-                </button>
-              </div>
+            <Form className={CLASE_FORMULARIO}>
+              <Campo
+                name="nombre"
+                label="Nombre"
+                obligatorio
+                placeholder="Nombre del menú"
+                maxLength={LARGO.NOMBRE}
+              />
+              <CampoSelect
+                name="idCategoria"
+                label="Categoría"
+                obligatorio
+                opciones={categoriasMenu}
+                valor="idCategoria"
+                texto="nombre"
+              />
+              <Campo
+                name="orden"
+                label="Orden"
+                type="number"
+                obligatorio
+                placeholder="Orden del menú"
+              />
+              <Campo
+                name="path"
+                label="Path"
+                obligatorio
+                placeholder="Ruta del menú (ej: /dashboard)"
+                maxLength={LARGO.DIRECCION}
+              />
+              <BotonGuardar
+                entidad="Menú"
+                editando={Boolean(menu?.idMenu)}
+                enviando={isSubmitting}
+              />
             </Form>
           );
         }}

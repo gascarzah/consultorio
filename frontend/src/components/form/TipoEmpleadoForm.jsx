@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import {
@@ -11,10 +11,12 @@ import {
 } from "../../slices/tipoEmpleadoSlice";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { LARGO, texto, textoObligatorio } from "../../utils/reglas";
+import { BotonGuardar, CLASE_FORMULARIO, Campo } from "./Campo";
 
 const tipoEmpleadoSchema = Yup.object().shape({
-  nombre: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE),
-  descripcion: Yup.string().nullable(),
+  nombre: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.NOMBRE, LARGO.NOMBRE_CORTO),
+  descripcion: texto(LARGO.DIRECCION).nullable(),
 });
 
 const TipoEmpleadoForm = ({ tipoEmpleado }) => {
@@ -72,47 +74,27 @@ const TipoEmpleadoForm = ({ tipoEmpleado }) => {
         enableReinitialize
       >
         {({ errors, touched, isSubmitting }) => (
-          <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
-            <div className="my-3">
-              <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
-                Nombre
-              </label>
-              <Field
-                id="nombre"
-                type="text"
-                placeholder="Ej. Médico, Enfermero"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                name="nombre"
-              />
-              <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
-            </div>
-
-            <div className="my-3">
-              <label htmlFor="descripcion" className="uppercase text-gray-600 block font-bold">
-                Descripción
-              </label>
-              <Field
-                id="descripcion"
-                type="text"
-                placeholder="Descripción del tipo de empleado"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                name="descripcion"
-              />
-              <ErrorMessage
-                name="descripcion"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+          <Form className={CLASE_FORMULARIO}>
+            <Campo
+              name="nombre"
+              label="Nombre"
+              obligatorio
+              placeholder="Ej. Médico, Enfermero"
+              maxLength={LARGO.NOMBRE_CORTO}
+            />
+            <Campo
+              name="descripcion"
+              label="Descripción"
+              placeholder="Descripción del tipo de empleado"
+              maxLength={LARGO.DIRECCION}
+            />
 
             <div>
-              <button
-                type="submit"
-                className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Procesando..." : "Registrar TipoEmpleado"}
-              </button>
+              <BotonGuardar
+                entidad="Tipo de empleado"
+                editando={Boolean(tipoEmpleado?.idTipoEmpleado)}
+                enviando={isSubmitting}
+              />
             </div>
           </Form>
         )}

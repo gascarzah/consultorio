@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import { toast } from "react-toastify";
 import { modificarRol, registrarRol, resetState } from "../../slices/rolSlice";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { LARGO, textoObligatorio } from "../../utils/reglas";
+import { BotonGuardar, CLASE_FORMULARIO, Campo } from "./Campo";
 
 const rolSchema = Yup.object().shape({
-  nombre: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE),
+  nombre: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.NOMBRE, LARGO.NOMBRE_CORTO),
 });
 
 const RolForm = ({ rol }) => {
@@ -59,29 +61,17 @@ const RolForm = ({ rol }) => {
         enableReinitialize
       >
         {({ errors, touched, isSubmitting }) => (
-          <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
-            <div className="my-3">
-              <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
-                Nombre
-              </label>
-              <Field
-                id="nombre"
-                type="text"
-                placeholder="Nombre del rol"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                name="nombre"
-              />
-              <ErrorMessage name="nombre" component="div" className="text-red-500 text-sm mt-1" />
-            </div>
+          <Form className={CLASE_FORMULARIO}>
+            <Campo
+              name="nombre"
+              label="Nombre"
+              obligatorio
+              placeholder="Nombre del rol"
+              maxLength={LARGO.NOMBRE_CORTO}
+            />
 
             <div>
-              <button
-                type="submit"
-                className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Procesando..." : "Registrar Rol"}
-              </button>
+              <BotonGuardar entidad="Rol" editando={Boolean(rol?.idRol)} enviando={isSubmitting} />
             </div>
           </Form>
         )}

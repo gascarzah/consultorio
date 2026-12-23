@@ -1,26 +1,30 @@
 import { useState } from "react";
+import { Form, Formik } from "formik";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import * as Yup from "yup";
 import clienteAxios from "../config/axios";
+import { Campo } from "../components/form/Campo";
+import { LARGO, email } from "../utils/reglas";
+
+const olvidePasswordSchema = Yup.object().shape({
+  email: email({ obligatorio: true, max: LARGO.EMAIL_USUARIO }),
+});
 
 const OlvidePassword = () => {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async (values, { setSubmitting }) => {
     try {
       const { data } = await clienteAxios.post("/auth/forgot-password", {
-        email: email.trim(),
+        email: values.email.trim(),
       });
       setDone(true);
       toast.success(data.message || "Si el correo existe, recibirá instrucciones.");
     } catch (err) {
       toast.error(err.response?.data?.message || "No se pudo enviar la solicitud.");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -28,37 +32,40 @@ const OlvidePassword = () => {
     <>
       <h1 className="text-sky-600 font-black text-6xl capitalize">Recupera tu acceso</h1>
 
-      <form className="my-10 bg-white shadow rounded p-10" onSubmit={handleSubmit}>
-        {done ? (
+      {done ? (
+        <div className="my-10 bg-white shadow rounded p-5 sm:p-10">
           <p className="text-gray-600 text-sm">
             Si el correo está registrado, recibirá un enlace para restablecer su contraseña.
           </p>
-        ) : (
-          <>
-            <div className="my-5">
-              <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
-                Email
-              </label>
-              <input
-                id="email"
+        </div>
+      ) : (
+        <Formik
+          initialValues={{ email: "" }}
+          validationSchema={olvidePasswordSchema}
+          onSubmit={handleSubmit}
+        >
+          {({ isSubmitting }) => (
+            <Form className="my-10 bg-white shadow rounded p-5 sm:p-10">
+              <Campo
+                name="email"
+                label="Email"
                 type="email"
-                required
+                obligatorio
+                className="my-5"
                 placeholder="Email de Registro"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
+                autoComplete="email"
+                maxLength={LARGO.EMAIL_USUARIO}
               />
-            </div>
-
-            <input
-              type="submit"
-              value={loading ? "Enviando…" : "Enviar instrucciones"}
-              disabled={loading}
-              className="bg-sky-700 mb-5 w-full rounded py-3 text-white font-bold uppercase hover:cursor-pointer hover:bg-sky-800 transition-colors disabled:opacity-50"
-            />
-          </>
-        )}
-      </form>
+              <input
+                type="submit"
+                value={isSubmitting ? "Enviando…" : "Enviar instrucciones"}
+                disabled={isSubmitting}
+                className="bg-sky-700 mb-5 w-full rounded py-3 text-white font-bold uppercase hover:cursor-pointer hover:bg-sky-800 transition-colors disabled:opacity-50"
+              />
+            </Form>
+          )}
+        </Formik>
+      )}
       <nav className="lg:flex lg:justify-between">
         <Link to="/" className="block text-center my-5 text-slate-500 uppercase text-sm">
           Ya tienes una cuenta? Inicia Sesion

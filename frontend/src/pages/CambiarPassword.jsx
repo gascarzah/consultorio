@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -7,67 +7,51 @@ import { toast } from "react-toastify";
 import { SWEET_SUCESS, SweetCrud } from "../utils";
 import { cambiarPassword, getUsuario } from "../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
+import { Campo } from "../components/form/Campo";
+import { confirmacion, password } from "../utils/reglas";
 
 const cambiarPasswordSchema = Yup.object().shape({
   passwordActual: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_ACTUAL),
-  nuevaPassword: Yup.string()
-    .min(6, VALIDATION_MESSAGES.FORMAT.PASSWORD_NUEVA_MIN)
-    .notOneOf([Yup.ref("passwordActual")], VALIDATION_MESSAGES.PASSWORD.NO_IGUAL_ACTUAL)
-    .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_NUEVA),
-  confirmarPassword: Yup.string()
-    .oneOf([Yup.ref("nuevaPassword"), null], VALIDATION_MESSAGES.PASSWORD.DEBEN_COINCIDIR)
-    .required(VALIDATION_MESSAGES.REQUIRED.PASSWORD_CONFIRMACION),
+  nuevaPassword: password().notOneOf(
+    [Yup.ref("passwordActual")],
+    VALIDATION_MESSAGES.PASSWORD.NO_IGUAL_ACTUAL,
+  ),
+  confirmarPassword: confirmacion("nuevaPassword"),
 });
 
 function CambiarPasswordInner({ isSubmitting, navigate }) {
   return (
     <Form className="space-y-6">
+      <Campo
+        name="passwordActual"
+        label="Contraseña actual"
+        type="password"
+        obligatorio
+        className=""
+        placeholder="••••••••"
+        autoComplete="current-password"
+      />
       <div>
-        <label htmlFor="passwordActual" className="uppercase text-gray-600 block font-bold mb-2">
-          Contraseña Actual
-        </label>
-        <Field
-          id="passwordActual"
-          type="password"
-          name="passwordActual"
-          placeholder="••••••••"
-          className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
-        />
-        <ErrorMessage name="passwordActual" component="div" className="text-red-500 text-sm mt-1" />
-      </div>
-
-      <div>
-        <label htmlFor="nuevaPassword" className="uppercase text-gray-600 block font-bold mb-2">
-          Nueva Contraseña
-        </label>
-        <Field
-          id="nuevaPassword"
-          type="password"
+        <Campo
           name="nuevaPassword"
+          label="Nueva contraseña"
+          type="password"
+          obligatorio
+          className=""
           placeholder="••••••••"
-          className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+          autoComplete="new-password"
         />
-        <ErrorMessage name="nuevaPassword" component="div" className="text-red-500 text-sm mt-1" />
         <p className="text-gray-500 text-xs mt-1">Mínimo 6 caracteres</p>
       </div>
-
-      <div>
-        <label htmlFor="confirmarPassword" className="uppercase text-gray-600 block font-bold mb-2">
-          Confirmar Nueva Contraseña
-        </label>
-        <Field
-          id="confirmarPassword"
-          type="password"
-          name="confirmarPassword"
-          placeholder="••••••••"
-          className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
-        />
-        <ErrorMessage
-          name="confirmarPassword"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
-      </div>
+      <Campo
+        name="confirmarPassword"
+        label="Confirmar nueva contraseña"
+        type="password"
+        obligatorio
+        className=""
+        placeholder="••••••••"
+        autoComplete="new-password"
+      />
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <h3 className="text-blue-800 font-semibold text-sm mb-2">Políticas de Seguridad:</h3>

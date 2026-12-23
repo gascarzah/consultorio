@@ -1,3 +1,4 @@
+import { BuscadorTabla } from "../../components/BuscadorTabla";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,7 +12,6 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
-import { InputText } from "primereact/inputtext";
 import { CampoFecha } from "../../components/CampoFecha";
 
 const weekday = ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"];
@@ -189,67 +189,12 @@ const ListarConsulta = () => {
           <div className="flex-1 max-w-lg">
             <div className="flex gap-3">
               <div className="flex-1">
-                <div className="search-input-container">
-                  <InputText
-                    value={globalFilter}
-                    onChange={(e) => setGlobalFilter(e.target.value)}
-                    placeholder="Buscar consultas por paciente, horario..."
-                    className="w-full"
-                  />
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg
-                      className="h-5 w-5 search-icon"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                      />
-                    </svg>
-                  </div>
-                  {globalFilter && (
-                    <button
-                      onClick={() => setGlobalFilter("")}
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center clear-button"
-                    >
-                      <svg
-                        className="h-5 w-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-                {globalFilter && (
-                  <div className="mt-2 text-sm text-sky-600 flex items-center">
-                    <svg
-                      className="w-4 h-4 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    Buscando: "{globalFilter}"
-                  </div>
-                )}
+                <BuscadorTabla
+                  valor={globalFilter}
+                  onCambio={setGlobalFilter}
+                  placeholder="Buscar consultas por paciente, horario..."
+                  terminoActivo={globalFilter}
+                />
               </div>
             </div>
           </div>

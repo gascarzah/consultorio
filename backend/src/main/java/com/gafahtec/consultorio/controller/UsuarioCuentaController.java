@@ -14,6 +14,7 @@ import com.gafahtec.consultorio.service.IUsuarioService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -27,7 +28,7 @@ public class UsuarioCuentaController {
 
 	@Operation(summary = "Cambiar contraseña", description = "Actualiza la contraseña del usuario autenticado e invalida tokens previos.")
 	@PostMapping("/cambiar-password")
-	public ResponseEntity<Map<String, String>> cambiarPassword(@RequestBody CambiarPasswordRequest request) {
+	public ResponseEntity<Map<String, String>> cambiarPassword(@Valid @RequestBody CambiarPasswordRequest request) {
 		usuarioService.cambiarPassword(request);
 		return ResponseEntity.ok(Map.of("message", "Contraseña actualizada correctamente"));
 	}

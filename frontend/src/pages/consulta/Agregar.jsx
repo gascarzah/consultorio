@@ -11,6 +11,7 @@ import { Pagination, AtencionDetalleModal, VoiceDictationField } from "../../com
 import { getCita, getHistorialCitas, editarCita } from "../../slices/citaSlice";
 import { modificarHistoriaClinica } from "../../slices/historiaClinicaSlice";
 import { ITEMS_POR_PAGINA } from "../../utils";
+import { LARGO, textoObligatorio } from "../../utils/reglas";
 import { Odontograma } from "../../components/Odontograma/Odontograma";
 import {
   downloadConsultaInformeDocx,
@@ -55,8 +56,8 @@ const nuevoClienteSchema = Yup.object().shape({
   apellidoPaterno: Yup.string(),
   apellidoMaterno: Yup.string(),
   numeroDocumento: Yup.string(),
-  motivo: Yup.string().trim().required(VALIDATION_MESSAGES.REQUIRED.MOTIVO_CONSULTA),
-  diagnostico: Yup.string().trim().required(VALIDATION_MESSAGES.REQUIRED.DIAGNOSTICO),
+  motivo: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.MOTIVO_CONSULTA, LARGO.TEXTO_CONSULTA),
+  diagnostico: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.DIAGNOSTICO, LARGO.TEXTO_CONSULTA),
 });
 
 const AgregarConsulta = () => {

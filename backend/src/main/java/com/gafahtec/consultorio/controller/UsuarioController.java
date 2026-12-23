@@ -29,6 +29,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -49,7 +50,7 @@ public class UsuarioController {
     @PostMapping
     @PreAuthorize("@authz.isSuperOrAdmin()")
     public ResponseEntity<Usuario> register(
-            @RequestBody UsuarioRequest request) {
+            @Valid @RequestBody UsuarioRequest request) {
 
         var obj = iUsuarioService.register(request);
 
@@ -68,7 +69,7 @@ public class UsuarioController {
     })
     @PutMapping
     @PreAuthorize("@authz.isSuperOrAdmin()")
-    public ResponseEntity<Usuario> modificar(@RequestBody UsuarioRequest usuarioRequest) throws Exception {
+    public ResponseEntity<Usuario> modificar(@Valid @RequestBody UsuarioRequest usuarioRequest) throws Exception {
         Usuario obj = iUsuarioService.modificarUsuario(usuarioRequest);
 
         if (obj == null) {

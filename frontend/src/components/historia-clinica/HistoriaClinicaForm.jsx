@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Formik, Field, Form, ErrorMessage } from "formik";
+import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import {
   LISTAR_HISTORIA_CLINICA,
@@ -18,6 +18,16 @@ import {
 import { getUsuario } from "../../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { VoiceDictationField } from "../VoiceDictationField";
+import { BotonGuardar, Campo, CampoSelect, CamposNombrePersona } from "../form/Campo";
+import {
+  LARGO,
+  documentoSegunTipo,
+  email,
+  nombrePersona,
+  seleccion,
+  telefono,
+  texto,
+} from "../../utils/reglas";
 import { toast } from "react-toastify";
 
 const TIPO_DOCUMENTO_OPTIONS = [
@@ -27,30 +37,17 @@ const TIPO_DOCUMENTO_OPTIONS = [
 ];
 
 const historiaclinicaSchema = Yup.object().shape({
-  tipoDocumento: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.TIPO_DOCUMENTO),
-  numeroDocumento: Yup.string()
-    .required(VALIDATION_MESSAGES.REQUIRED.DNI)
-    .when("tipoDocumento", {
-      is: "DNI",
-      then: (schema) =>
-        schema
-          .matches(/^[0-9]+$/, VALIDATION_MESSAGES.FORMAT.DNI_NUMBERS)
-          .length(8, VALIDATION_MESSAGES.FORMAT.DNI_LENGTH),
-      otherwise: (schema) =>
-        schema
-          .min(5, VALIDATION_MESSAGES.FORMAT.DOCUMENTO_INVALIDO)
-          .max(20, VALIDATION_MESSAGES.FORMAT.DOCUMENTO_INVALIDO),
-    }),
-  nombres: Yup.string().trim().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE_HISTORIA_CLINICA),
-  apellidoPaterno: Yup.string().trim().required(VALIDATION_MESSAGES.REQUIRED.APELLIDO_PATERNO),
-  apellidoMaterno: Yup.string().trim(),
-  celular: Yup.string()
-    .trim()
-    .required(VALIDATION_MESSAGES.REQUIRED.CELULAR)
-    .matches(/^[0-9+\-\s()]{6,20}$/, VALIDATION_MESSAGES.FORMAT.CELULAR_INVALIDO),
-  telefono: Yup.string().trim(),
-  email: Yup.string().trim().email(VALIDATION_MESSAGES.FORMAT.EMAIL_INVALID),
-  direccion: Yup.string().trim(),
+  tipoDocumento: seleccion(VALIDATION_MESSAGES.REQUIRED.TIPO_DOCUMENTO),
+  numeroDocumento: documentoSegunTipo(),
+  nombres: nombrePersona(VALIDATION_MESSAGES.REQUIRED.NOMBRE_HISTORIA_CLINICA),
+  apellidoPaterno: nombrePersona(VALIDATION_MESSAGES.REQUIRED.APELLIDO_PATERNO),
+  apellidoMaterno: nombrePersona(null, { obligatorio: false }),
+  celular: telefono({ obligatorio: true }),
+  telefono: telefono(),
+  email: email(),
+  direccion: texto(LARGO.DIRECCION),
+  alergia: texto(LARGO.TEXTO_CLINICO),
+  ectoscopia: texto(LARGO.TEXTO_CLINICO),
 });
 
 const CLINICAL_VOICE_FIELDS = [
@@ -176,97 +173,48 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {values.idHistoriaClinica ? (
-              <div className="my-3">
-                <label
-                  htmlFor="idHistoriaClinica"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Historia Clínica
-                </label>
-                <Field
-                  id="idHistoriaClinica"
-                  type="text"
-                  name="idHistoriaClinica"
-                  disabled
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                />
-              </div>
+              <Campo name="idHistoriaClinica" label="Historia clínica" disabled />
             ) : null}
 
-            <div className="my-3">
-              <label htmlFor="tipoDocumento" className="uppercase text-gray-600 block font-bold">
-                Tipo de documento *
-              </label>
-              <Field
-                as="select"
-                id="tipoDocumento"
-                name="tipoDocumento"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-              >
-                {TIPO_DOCUMENTO_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </Field>
-              <ErrorMessage
-                name="tipoDocumento"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+            <CampoSelect
+              name="tipoDocumento"
+              label="Tipo de documento"
+              obligatorio
+              opciones={TIPO_DOCUMENTO_OPTIONS}
+              valor="value"
+              texto="label"
+              vacio={null}
+            />
 
-            <div className="my-3">
-              <label htmlFor="numeroDocumento" className="uppercase text-gray-600 block font-bold">
-                Número de documento *
-              </label>
-              <div className="flex items-center gap-2">
-                <Field
-                  id="numeroDocumento"
-                  type="text"
-                  placeholder="Número de documento"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name="numeroDocumento"
-                />
+            <Campo
+              name="numeroDocumento"
+              label="Número de documento"
+              obligatorio
+              maxLength={LARGO.DOCUMENTO}
+              accion={
                 <button
                   type="button"
                   onClick={() => buscarPorDocumento(values.numeroDocumento, setValues)}
                   title="Buscar por documento"
+                  aria-label="Buscar por documento"
                   className="mt-3"
                 >
                   🔍
                 </button>
-              </div>
-              <ErrorMessage
-                name="numeroDocumento"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+              }
+            />
 
-            {[
-              { label: "Nombres *", name: "nombres", type: "text" },
-              { label: "Apellido paterno *", name: "apellidoPaterno", type: "text" },
-              { label: "Apellido materno", name: "apellidoMaterno", type: "text" },
-              { label: "Celular *", name: "celular", type: "text" },
-              { label: "Teléfono", name: "telefono", type: "text" },
-              { label: "Email", name: "email", type: "email" },
-              { label: "Dirección", name: "direccion", type: "text" },
-            ].map(({ label, name, type }) => (
-              <div key={name} className="my-3">
-                <label htmlFor={name} className="uppercase text-gray-600 block font-bold">
-                  {label}
-                </label>
-                <Field
-                  id={name}
-                  type={type}
-                  placeholder={label.replace(" *", "")}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  name={name}
-                />
-                <ErrorMessage name={name} component="div" className="text-red-500 text-sm mt-1" />
-              </div>
-            ))}
+            <CamposNombrePersona />
+            <Campo
+              name="celular"
+              label="Celular"
+              type="tel"
+              obligatorio
+              maxLength={LARGO.TELEFONO}
+            />
+            <Campo name="telefono" label="Teléfono" type="tel" maxLength={LARGO.TELEFONO} />
+            <Campo name="email" label="Email" type="email" maxLength={LARGO.EMAIL} />
+            <Campo name="direccion" label="Dirección" maxLength={LARGO.DIRECCION} />
 
             {CLINICAL_VOICE_FIELDS.map(({ name, label, rows, colSpan }) => (
               <div key={name} className={`my-3 ${colSpan ? "md:col-span-2" : ""}`}>
@@ -283,15 +231,7 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
             ))}
           </div>
           <div className="mt-5">
-            <input
-              type="submit"
-              value={
-                values.idHistoriaClinica
-                  ? "Actualizar historia clínica"
-                  : "Registrar historia clínica"
-              }
-              className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-            />
+            <BotonGuardar entidad="historia clínica" editando={Boolean(values.idHistoriaClinica)} />
           </div>
         </Form>
       )}

@@ -11,6 +11,7 @@ import {
   logout,
   narrar,
   pausa,
+  sufijoLetras,
   terminar,
 } from "./apoyo";
 
@@ -20,9 +21,8 @@ const DNI_MEDICO = "41181761";
 test("secretaria: registra un paciente dictando por voz y le agenda una cita", async ({
   browser,
 }) => {
-  const sufijo = String(Date.now()).slice(-6);
   const dniPaciente = `6${String(Date.now()).slice(-7)}`;
-  const apellidoMaterno = `Prueba${sufijo}`;
+  const apellidoMaterno = `Prueba${sufijoLetras()}`;
 
   const g = await iniciarGrabacion(browser, "3-secretaria");
   const { page } = g;

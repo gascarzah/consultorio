@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Formik, Field, Form, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { registerLocale, setDefaultLocale } from "react-datepicker";
 import { Switch } from "../Switch";
@@ -27,6 +27,7 @@ import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../uti
 
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { BotonGuardar, CLASE_FORMULARIO, CampoSelect } from "../form/Campo";
 
 registerLocale("es", es);
 
@@ -236,8 +237,8 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
       >
         {({ errors, touched, values, handleChange, setFieldValue }) => {
           return (
-            <Form className="my-10 bg-white shadow rounded p-10 w-2/5  ">
-              <div className="flex flex-row gap-10">
+            <Form className={CLASE_FORMULARIO}>
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-10">
                 <div className="my-3 flex flex-col justify-evenly ">
                   <label htmlFor="rango" className="uppercase text-gray-600 block font-bold">
                     Fechas programadas
@@ -276,40 +277,15 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                 </div>
               )}
 
-              <div className="my-3">
-                <label
-                  htmlFor="numeroDocumento"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Medico
-                </label>
-                <select
-                  name="idEmpleado"
-                  value={values.idEmpleado}
-                  onChange={async (e) => {
-                    const { value } = e.target;
-                    setFieldValue("idEmpleado", value);
-                    // handleVerificarProgramacion(value);
-                  }}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50 "
-                  style={{ display: "block" }}
-                >
-                  <option value="" label="Selecciona medico">
-                    Selecciona un Medico{" "}
-                  </option>
-
-                  {medicos.map((empleado) => (
-                    <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
-                      {empleado.apellidoPaterno} {empleado.apellidoMaterno}, {empleado.nombres}
-                    </option>
-                  ))}
-                </select>
-                <ErrorMessage
-                  name="idEmpleado"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
+              <CampoSelect
+                name="idEmpleado"
+                label="Médico"
+                obligatorio
+                opciones={medicos}
+                valor="idEmpleado"
+                texto={(e) => `${e.apellidoPaterno} ${e.apellidoMaterno}, ${e.nombres}`}
+                vacio="Selecciona un médico"
+              />
 
               <div className="my-3   ">
                 <label htmlFor="nombre" className="uppercase text-gray-600 block font-bold">
@@ -352,13 +328,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                 </label>
               </div>
 
-              <div className="flex-1">
-                <input
-                  type="submit"
-                  value="Registrar Programacion"
-                  className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-                />
-              </div>
+              <BotonGuardar entidad="Programacion" editando={Boolean(programacionDetalle)} />
             </Form>
           );
         }}

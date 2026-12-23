@@ -28,6 +28,8 @@ import {
 } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { formatoFecha } from "../../utils/fecha";
+import { BotonGuardar, CLASE_FORMULARIO, CampoSelect } from "../form/Campo";
 
 const nuevaCitaSchema = Yup.object().shape({
   numeroDocumento: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.MEDICO),
@@ -382,150 +384,63 @@ export const CitaForm = ({ cita }) => {
       >
         {({ errors, touched, values, handleChange, setFieldValue }) => {
           return (
-            <Form className="my-10 bg-white shadow rounded p-10 w-2/5 flex flex-col ">
-              <div className="my-3">
-                <label
-                  htmlFor="numeroDocumento"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Medico
-                </label>
-                <Field
-                  as="select"
-                  id="numeroDocumento"
-                  name="numeroDocumento"
-                  value={values.numeroDocumento}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:opacity-70"
-                  disabled={esMedico}
-                  onChange={async (e) => {
-                    const { value } = e.target;
-                    setFieldValue("numeroDocumento", value);
-                    handleProgramacionDetallada(value);
-                  }}
-                >
-                  <option value="" label="Selecciona medico">
-                    Selecciona un Medico
-                  </option>
-                  {medicoActual &&
-                    !empleadosList.some(
-                      (e) => e.numeroDocumento === medicoActual.numeroDocumento,
-                    ) && (
-                      <option value={medicoActual.numeroDocumento}>
-                        {medicoActual.apellidoPaterno} {medicoActual.apellidoMaterno},{" "}
-                        {medicoActual.nombres}
-                      </option>
-                    )}
-                  {empleadosList.length > 0 &&
-                    empleadosList.map((empleado, index) => {
-                      return (
-                        <option
-                          key={`medico-${index}-${empleado.numeroDocumento}`}
-                          value={empleado.numeroDocumento}
-                        >
-                          {empleado.etiqueta ??
-                            `${empleado.apellidoPaterno} ${empleado.apellidoMaterno}, ${empleado.nombres}`}
-                        </option>
-                      );
-                    })}
-                </Field>
-                <ErrorMessage
-                  name="numeroDocumento"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
+            <Form className={CLASE_FORMULARIO}>
+              <CampoSelect
+                name="numeroDocumento"
+                label="Médico"
+                obligatorio
+                disabled={esMedico}
+                onChange={(e) => {
+                  const { value } = e.target;
+                  setFieldValue("numeroDocumento", value);
+                  handleProgramacionDetallada(value);
+                }}
+                opciones={[
+                  ...(medicoActual &&
+                  !empleadosList.some((e) => e.numeroDocumento === medicoActual.numeroDocumento)
+                    ? [medicoActual]
+                    : []),
+                  ...empleadosList,
+                ]}
+                valor="numeroDocumento"
+                texto={(e) =>
+                  e.etiqueta ?? `${e.apellidoPaterno} ${e.apellidoMaterno}, ${e.nombres}`
+                }
+                vacio="Selecciona un médico"
+              />
 
-              <div className="my-3">
-                <label
-                  htmlFor="idProgramacionDetalle"
-                  className="uppercase text-gray-600 block font-bold"
-                >
-                  Dia
-                </label>
-                <Field
-                  as="select"
-                  id="idProgramacionDetalle"
-                  name="idProgramacionDetalle"
-                  value={values.idProgramacionDetalle}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  onChange={async (e) => {
-                    const { value } = e.target;
-                    setFieldValue("idProgramacionDetalle", value);
-                    setFieldValue("idHorario", "");
-                    handleCitas(value);
-                    cargarHorariosDisponibles(value);
-                  }}
-                >
-                  <option value="" label="Selecciona dia">
-                    Selecciona un Dia
-                  </option>
-                  {diaActual &&
-                    !diasList.some(
-                      (d) => d.idProgramacionDetalle === diaActual.idProgramacionDetalle,
-                    ) && (
-                      <option value={diaActual.idProgramacionDetalle}>
-                        {diaActual.diaSemana} (
-                        {diaActual.fecha
-                          ? diaActual.fecha.split("-").reverse().join("/")
-                          : "Sin fecha"}
-                        )
-                      </option>
-                    )}
-                  {diasList.length > 0 &&
-                    diasList.map((item, index) => {
-                      const fechaFormateada = item.fecha
-                        ? item.fecha.split("-").reverse().join("/")
-                        : "Sin fecha";
-                      return (
-                        <option
-                          key={`dia-${index}-${item.idProgramacionDetalle}`}
-                          value={item.idProgramacionDetalle}
-                        >
-                          {item.diaSemana} ({fechaFormateada})
-                        </option>
-                      );
-                    })}
-                </Field>
-                <ErrorMessage
-                  name="idProgramacionDetalle"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
+              <CampoSelect
+                name="idProgramacionDetalle"
+                label="Día"
+                obligatorio
+                onChange={(e) => {
+                  const { value } = e.target;
+                  setFieldValue("idProgramacionDetalle", value);
+                  setFieldValue("idHorario", "");
+                  handleCitas(value);
+                  cargarHorariosDisponibles(value);
+                }}
+                opciones={[
+                  ...(diaActual &&
+                  !diasList.some((d) => d.idProgramacionDetalle === diaActual.idProgramacionDetalle)
+                    ? [diaActual]
+                    : []),
+                  ...diasList,
+                ]}
+                valor="idProgramacionDetalle"
+                texto={(d) => `${d.diaSemana} (${d.fecha ? formatoFecha(d.fecha) : "Sin fecha"})`}
+                vacio="Selecciona un día"
+              />
 
-              <div className="my-3">
-                <label htmlFor="idHorario" className="uppercase text-gray-600 block font-bold">
-                  Horario
-                </label>
-                <Field
-                  as="select"
-                  id="idHorario"
-                  name="idHorario"
-                  value={values.idHorario}
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                  onChange={async (e) => {
-                    const { value } = e.target;
-                    setFieldValue("idHorario", value);
-                  }}
-                >
-                  <option value="" label="Selecciona horario">
-                    Selecciona un Horario
-                  </option>
-                  {horariosList.length > 0 &&
-                    horariosList.map((item, index) => {
-                      return (
-                        <option key={`horario-${index}-${item.idHorario}`} value={item.idHorario}>
-                          {item.descripcion}
-                        </option>
-                      );
-                    })}
-                </Field>
-                <ErrorMessage
-                  name="idHorario"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
+              <CampoSelect
+                name="idHorario"
+                label="Horario"
+                obligatorio
+                opciones={horariosList}
+                valor="idHorario"
+                texto="descripcion"
+                vacio="Selecciona un horario"
+              />
 
               <div className="my-3">
                 <label htmlFor="cliente" className="uppercase text-gray-600 block font-bold">
@@ -594,14 +509,7 @@ export const CitaForm = ({ cita }) => {
                   className="text-red-500 text-sm mt-1"
                 />
               </div>
-              <div>
-                <button
-                  type="submit"
-                  className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-                >
-                  {cita?.idCita ? "Actualizar Cita" : "Registrar Cita"}
-                </button>
-              </div>
+              <BotonGuardar entidad="Cita" editando={Boolean(cita?.idCita)} />
             </Form>
           );
         }}

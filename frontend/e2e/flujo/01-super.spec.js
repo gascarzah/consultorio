@@ -9,6 +9,7 @@ import {
   logout,
   narrar,
   pausa,
+  sufijoLetras,
   terminar,
 } from "./apoyo";
 
@@ -18,7 +19,7 @@ const ID_EMPRESA = "2";
 test("super: registra un empleado y su usuario administrador", async ({ browser }) => {
   const g = await iniciarGrabacion(browser, "1-super-registro");
   const { page } = g;
-  const sufijo = String(Date.now()).slice(-6);
+  const sufijo = sufijoLetras();
   const dniAdmin = `7${String(Date.now()).slice(-7)}`;
   const emailAdmin = `admin.e2e${sufijo}@correo.com`;
   try {

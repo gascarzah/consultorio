@@ -40,6 +40,12 @@ export const hoyISO = () => {
 
 export const hoyDMY = () => hoyISO().split("-").reverse().join("/");
 
+/** Sufijo único solo con letras: los apellidos no admiten dígitos (utils/reglas.js). */
+export const sufijoLetras = () =>
+  String(Date.now())
+    .slice(-6)
+    .replace(/\d/g, (d) => "abcdefghij"[d]);
+
 /**
  * Micrófono simulado: getUserMedia devuelve un stream que reproduce el clip indicado en
  * window.__e2eClip. El resto (MediaRecorder, /voz/transcribir, Whisper) es el flujo real.

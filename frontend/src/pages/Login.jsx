@@ -1,4 +1,4 @@
-import { ErrorMessage, Field, Form, Formik } from "formik";
+import { Form, Formik } from "formik";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -6,11 +6,11 @@ import * as Yup from "yup";
 
 import { loadAuthProfile, login } from "../slices/authSlice";
 import { VALIDATION_MESSAGES } from "../utils/ValidationMessages";
+import { Campo } from "../components/form/Campo";
+import { LARGO, email } from "../utils/reglas";
 
 const loginSchema = Yup.object().shape({
-  email: Yup.string()
-    .email(VALIDATION_MESSAGES.FORMAT.EMAIL_INVALID)
-    .required(VALIDATION_MESSAGES.REQUIRED.EMAIL),
+  email: email({ obligatorio: true, max: LARGO.EMAIL_USUARIO }),
   password: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.PASSWORD),
 });
 
@@ -54,32 +54,21 @@ const Login = () => {
       >
         {() => (
           <Form className={"my-10 bg-white shadow rounded p-10"}>
-            <div className="my-5">
-              <label htmlFor="email" className="uppercase text-gray-600 block font-bold">
-                Email
-              </label>
-              <Field
-                id="email"
-                type="email"
-                placeholder="Email"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                name={"email"}
-              />
-              <ErrorMessage name="email" component="p" className="text-red-500 text-sm mt-1" />
-            </div>
-            <div className="my-5">
-              <label htmlFor="password" className="uppercase text-gray-600 block font-bold">
-                Password
-              </label>
-              <Field
-                id="password"
-                type="password"
-                placeholder="Password"
-                className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                name={"password"}
-              />
-              <ErrorMessage name="password" component="p" className="text-red-500 text-sm mt-1" />
-            </div>
+            <Campo
+              name="email"
+              label="Email"
+              type="email"
+              className="my-5"
+              autoComplete="username"
+              maxLength={LARGO.EMAIL_USUARIO}
+            />
+            <Campo
+              name="password"
+              label="Password"
+              type="password"
+              className="my-5"
+              autoComplete="current-password"
+            />
 
             <input
               type="submit"

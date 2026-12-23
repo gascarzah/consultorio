@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Formik, Field, Form, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import { registrarEmpleado, modificarEmpleado } from "../../slices/empleadoSlice";
@@ -12,21 +12,25 @@ import { resetState } from "../../slices/rolMenuSlice";
 import { LISTAR_EMPLEADO } from "../../utils";
 import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { LARGO, dni, nombrePersona, seleccion, textoObligatorio } from "../../utils/reglas";
+import {
+  BotonGuardar,
+  CLASE_FORMULARIO,
+  Campo,
+  CampoEmpresa,
+  CampoSelect,
+  CamposNombrePersona,
+} from "./Campo";
 
 const buildEmpleadoSchema = (isSuper) =>
   Yup.object().shape({
-    nombres: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.NOMBRE_EMPLEADO),
-    apellidoPaterno: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.APELLIDO_PATERNO),
-    apellidoMaterno: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.APELLIDO_MATERNO),
-    numeroDocumento: Yup.string()
-      .required(VALIDATION_MESSAGES.REQUIRED.DNI)
-      .matches(/^[0-9]+$/, VALIDATION_MESSAGES.FORMAT.DNI_NUMBERS)
-      .length(8, VALIDATION_MESSAGES.FORMAT.DNI_LENGTH),
-    direccion: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.DIRECCION),
-    idTipoEmpleado: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.TIPO_EMPLEADO),
-    idEmpresa: isSuper
-      ? Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA)
-      : Yup.string().nullable(),
+    nombres: nombrePersona(VALIDATION_MESSAGES.REQUIRED.NOMBRE_EMPLEADO),
+    apellidoPaterno: nombrePersona(VALIDATION_MESSAGES.REQUIRED.APELLIDO_PATERNO),
+    apellidoMaterno: nombrePersona(VALIDATION_MESSAGES.REQUIRED.APELLIDO_MATERNO),
+    numeroDocumento: dni(),
+    direccion: textoObligatorio(VALIDATION_MESSAGES.REQUIRED.DIRECCION, LARGO.DIRECCION),
+    idTipoEmpleado: seleccion(VALIDATION_MESSAGES.REQUIRED.TIPO_EMPLEADO),
+    idEmpresa: isSuper ? seleccion(VALIDATION_MESSAGES.REQUIRED.EMPRESA) : Yup.string().nullable(),
   });
 
 function EmpleadoFormInner({
@@ -41,147 +45,37 @@ function EmpleadoFormInner({
   isSuper,
 }) {
   return (
-    <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
-      <div className="my-3">
-        <label htmlFor="nombres" className="uppercase text-gray-600 block font-bold">
-          Nombres
-        </label>
-        <Field
-          id="nombres"
-          type="text"
-          placeholder="Nombres"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-          name="nombres"
-        />
-        <ErrorMessage name="nombres" component="div" className="text-red-500 text-sm mt-1" />
-      </div>
+    <Form className={CLASE_FORMULARIO}>
+      <CamposNombrePersona apellidoMaternoObligatorio />
 
-      <div className="my-3">
-        <label htmlFor="apellidoPaterno" className="uppercase text-gray-600 block font-bold">
-          Apellido Paterno
-        </label>
-        <Field
-          id="apellidoPaterno"
-          type="text"
-          placeholder="Apellido Paterno"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-          name="apellidoPaterno"
-        />
-        <ErrorMessage
-          name="apellidoPaterno"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
-      </div>
+      <Campo
+        name="numeroDocumento"
+        label="Número de documento"
+        obligatorio
+        inputMode="numeric"
+        maxLength={8}
+        disabled={Boolean(empleado?.idEmpleado)}
+      />
 
-      <div className="my-3">
-        <label htmlFor="apellidoMaterno" className="uppercase text-gray-600 block font-bold">
-          Apellido Materno
-        </label>
-        <Field
-          id="apellidoMaterno"
-          type="text"
-          placeholder="Apellido Materno"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-          name="apellidoMaterno"
-        />
-        <ErrorMessage
-          name="apellidoMaterno"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
-      </div>
+      <Campo name="direccion" label="Dirección" obligatorio maxLength={LARGO.DIRECCION} />
 
-      <div className="my-3">
-        <label htmlFor="numeroDocumento" className="uppercase text-gray-600 block font-bold">
-          Número de Documento
-        </label>
-        <Field
-          id="numeroDocumento"
-          type="text"
-          placeholder="Número de Documento"
-          disabled={Boolean(empleado?.idEmpleado)}
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:bg-gray-100"
-          name="numeroDocumento"
-        />
-        <ErrorMessage
-          name="numeroDocumento"
-          component="div"
-          className="text-red-500 text-sm mt-1"
-        />
-      </div>
+      <CampoSelect
+        name="idTipoEmpleado"
+        label="Tipo de empleado"
+        obligatorio
+        opciones={tipoEmpleados?.filter(
+          (tipo, index, list) =>
+            tipo?.idTipoEmpleado != null &&
+            list.findIndex((item) => item.idTipoEmpleado === tipo.idTipoEmpleado) === index,
+        )}
+        valor="idTipoEmpleado"
+        texto={(tipo) => tipo.nombre || tipo.descripcion}
+        vacio="Selecciona un tipo de empleado"
+      />
 
-      <div className="my-3">
-        <label htmlFor="direccion" className="uppercase text-gray-600 block font-bold">
-          Dirección
-        </label>
-        <Field
-          id="direccion"
-          type="text"
-          placeholder="Dirección"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-          name="direccion"
-        />
-        <ErrorMessage name="direccion" component="div" className="text-red-500 text-sm mt-1" />
-      </div>
+      {isSuper && <CampoEmpresa empresas={empresas} />}
 
-      <div className="my-3">
-        <label htmlFor="idTipoEmpleado" className="uppercase text-gray-600 block font-bold">
-          Tipo de Empleado
-        </label>
-        <Field
-          as="select"
-          id="idTipoEmpleado"
-          name="idTipoEmpleado"
-          className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-        >
-          <option value="">Selecciona un tipo de empleado</option>
-          {tipoEmpleados
-            ?.filter(
-              (tipo, index, list) =>
-                tipo?.idTipoEmpleado != null &&
-                list.findIndex((item) => item.idTipoEmpleado === tipo.idTipoEmpleado) === index,
-            )
-            .map((tipoEmpleado) => (
-              <option key={tipoEmpleado.idTipoEmpleado} value={tipoEmpleado.idTipoEmpleado}>
-                {tipoEmpleado.nombre || tipoEmpleado.descripcion}
-              </option>
-            ))}
-        </Field>
-        <ErrorMessage name="idTipoEmpleado" component="div" className="text-red-500 text-sm mt-1" />
-      </div>
-
-      {isSuper && (
-        <div className="my-3">
-          <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
-            Empresa
-          </label>
-          <Field
-            as="select"
-            id="idEmpresa"
-            name="idEmpresa"
-            className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-          >
-            <option value="">Selecciona una empresa</option>
-            {empresas &&
-              empresas.map((empresa) => (
-                <option key={empresa.idEmpresa} value={empresa.idEmpresa}>
-                  {empresa.nombre}
-                </option>
-              ))}
-          </Field>
-          <ErrorMessage name="idEmpresa" component="div" className="text-red-500 text-sm mt-1" />
-        </div>
-      )}
-
-      <div>
-        <button
-          type="submit"
-          className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-        >
-          Registrar Empleado
-        </button>
-      </div>
+      <BotonGuardar entidad="Empleado" editando={Boolean(empleado?.idEmpleado)} />
     </Form>
   );
 }

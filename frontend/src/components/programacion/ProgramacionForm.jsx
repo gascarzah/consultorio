@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import DatePicker from "react-datepicker";
@@ -22,7 +22,7 @@ import { SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 import { aISO } from "../../utils/fecha";
-import { CampoFecha } from "../CampoFecha";
+import { BotonGuardar, CLASE_FORMULARIO, CampoEmpresa, CampoFechaFormik } from "../form/Campo";
 
 // Register the Spanish locale
 registerLocale("es", es);
@@ -134,84 +134,11 @@ export const ProgramacionForm = ({ programacion }) => {
         enableReinitialize
       >
         {({ errors, touched }) => (
-          <Form className="my-10 bg-white shadow rounded p-10 flex flex-col w-2/5">
-            {isSuper && (
-              <div className="my-3">
-                <label htmlFor="idEmpresa" className="uppercase text-gray-600 block font-bold">
-                  Empresa
-                </label>
-                <Field
-                  as="select"
-                  id="idEmpresa"
-                  name="idEmpresa"
-                  className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-                >
-                  <option value="">Selecciona una Empresa</option>
-                  {empresas?.map((empresa) => (
-                    <option key={empresa.idEmpresa} value={empresa.idEmpresa}>
-                      {empresa.nombre}
-                    </option>
-                  ))}
-                </Field>
-                <ErrorMessage
-                  name="idEmpresa"
-                  component="div"
-                  className="text-red-500 text-sm mt-1"
-                />
-              </div>
-            )}
-            <div className="my-3">
-              <label htmlFor="fechaInicial" className="uppercase text-gray-600 block font-bold">
-                Fecha Inicial
-              </label>
-              <Field name="fechaInicial">
-                {({ field, form }) => (
-                  <CampoFecha
-                    id="fechaInicial"
-                    value={field.value}
-                    onChange={(v) => form.setFieldValue("fechaInicial", v)}
-                    className="w-full mt-3"
-                    inputClassName="w-full p-3 border rounded-xl bg-gray-50"
-                  />
-                )}
-              </Field>
-              <ErrorMessage
-                name="fechaInicial"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
-            <div className="my-3">
-              <label htmlFor="fechaFinal" className="uppercase text-gray-600 block font-bold">
-                Fecha Final
-              </label>
-              <Field name="fechaFinal">
-                {({ field, form }) => (
-                  <CampoFecha
-                    id="fechaFinal"
-                    value={field.value}
-                    onChange={(v) => form.setFieldValue("fechaFinal", v)}
-                    className="w-full mt-3"
-                    inputClassName="w-full p-3 border rounded-xl bg-gray-50"
-                  />
-                )}
-              </Field>
-              <ErrorMessage
-                name="fechaFinal"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
-            <div>
-              <button
-                type="submit"
-                className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-              >
-                {programacion?.idProgramacion
-                  ? "Actualizar Programación"
-                  : "Registrar Programación"}
-              </button>
-            </div>
+          <Form className={CLASE_FORMULARIO}>
+            {isSuper && <CampoEmpresa empresas={empresas} />}
+            <CampoFechaFormik name="fechaInicial" label="Fecha inicial" obligatorio />
+            <CampoFechaFormik name="fechaFinal" label="Fecha final" obligatorio />
+            <BotonGuardar entidad="Programación" editando={Boolean(programacion?.idProgramacion)} />
           </Form>
         )}
       </Formik>

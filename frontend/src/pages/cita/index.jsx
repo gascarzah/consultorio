@@ -1,3 +1,4 @@
+import { BuscadorTabla } from "../../components/BuscadorTabla";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
 
 import { useState, useEffect, useCallback } from "react";
@@ -12,7 +13,6 @@ import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import { Tag } from "primereact/tag";
-import { InputText } from "primereact/inputtext";
 
 const ListarCita = () => {
   const { citas, total, loading } = useSelector((state) => state.cita);
@@ -98,85 +98,13 @@ const ListarCita = () => {
         <div className="mb-6 p-4 sm:p-6 bg-gradient-to-r  rounded-xl border  shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
             <div className="flex-1 max-w-lg">
-              <div className="search-input-container">
-                <InputText
-                  value={globalFilter}
-                  onChange={(e) => setGlobalFilter(e.target.value)}
-                  placeholder="Buscar citas por cliente, doctor, especialidad..."
-                  className="w-full"
-                />
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg
-                    className="h-5 w-5 search-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                </div>
-                {globalFilter && (
-                  <button
-                    onClick={() => setGlobalFilter("")}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center clear-button"
-                  >
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                )}
-              </div>
-              {searchTerm && (
-                <div className="mt-2 text-sm text-sky-600 flex items-center justify-between">
-                  <div className="flex items-center">
-                    <svg
-                      className="w-4 h-4 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    Buscando: "{searchTerm}"
-                    {isSearching && (
-                      <div className="ml-2 animate-spin">
-                        <svg
-                          className="w-4 h-4"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                          />
-                        </svg>
-                      </div>
-                    )}
-                  </div>
-                  <div className="text-xs bg-sky-100 px-2 py-1 rounded-full">
-                    {total || 0} resultado{(total || 0) !== 1 ? "s" : ""} encontrado
-                    {(total || 0) !== 1 ? "s" : ""}
-                  </div>
-                </div>
-              )}
+              <BuscadorTabla
+                valor={globalFilter}
+                onCambio={setGlobalFilter}
+                placeholder="Buscar citas por cliente, doctor, especialidad..."
+                terminoActivo={searchTerm}
+                cargando={isSearching}
+              />
             </div>
             <div className="flex gap-2">
               <Link to={"agregar-cita"}>

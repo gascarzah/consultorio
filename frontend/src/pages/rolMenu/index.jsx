@@ -4,7 +4,8 @@ import { Button } from "primereact/button";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
-import { Formik, Field, Form, ErrorMessage } from "formik"; // Usamos Formik, Field, Form y ErrorMessage aquí
+import { Formik, Form } from "formik";
+import { BotonGuardar, CampoSelect } from "../../components/form/Campo";
 import { getRoles } from "../../slices/rolSlice";
 import {
   clearRolMenuEditorState,
@@ -100,26 +101,17 @@ const MantenimientoRolMenu = () => {
     <Formik initialValues={{ idRol: "" }} validationSchema={menuSchema} onSubmit={handleOnSubmit}>
       {({ setFieldValue }) => (
         <Form className="bg-white shadow-sm border border-gray-200 rounded-lg p-6 md:p-8 flex-col w-full">
-          <div className="my-5">
-            <label htmlFor="idRol" className="uppercase text-gray-600 block font-bold">
-              Rol
-            </label>
-            <Field
-              as="select"
-              name="idRol"
-              className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
-              onChange={(e) => handleOnChange(e, setFieldValue)}
-            >
-              <option value="">Selecciona un rol</option>
-
-              {roles?.map((role) => (
-                <option key={role.idRol} value={role.idRol}>
-                  {role.nombre}
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage name="idRol" component="div" className="text-red-500 text-sm mt-1" />
-          </div>
+          <CampoSelect
+            name="idRol"
+            label="Rol"
+            obligatorio
+            className="my-5"
+            onChange={(e) => handleOnChange(e, setFieldValue)}
+            opciones={roles}
+            valor="idRol"
+            texto="nombre"
+            vacio="Selecciona un rol"
+          />
 
           <div className="my-5">
             <button
@@ -180,13 +172,7 @@ const MantenimientoRolMenu = () => {
             )}
           </div>
 
-          <div className="">
-            <input
-              type="submit"
-              value="Registrar Menú"
-              className="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full uppercase"
-            />
-          </div>
+          <BotonGuardar texto="Guardar menús del rol" />
         </Form>
       )}
     </Formik>
