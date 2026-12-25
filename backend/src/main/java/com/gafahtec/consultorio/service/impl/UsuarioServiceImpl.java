@@ -385,6 +385,11 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	public void eliminar(Integer id) {
 		var usuario = iUsuarioRepository.findById(id)
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con ID: " + id));
+		if (usuario.getEmpleado() != null && usuario.getEmpleado().getEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(usuario.getEmpleado().getEmpresa().getIdEmpresa());
+		} else if (!currentUserService.isSuperUser()) {
+			throw new UsernameNotFoundException("Usuario no encontrado con ID: " + id);
+		}
 		assertNoEsUltimoAdministrador(usuario);
 		if (usuario.getEmpleado() != null) {
 			usuario.getEmpleado().setActivo(Constants.INACTIVO);

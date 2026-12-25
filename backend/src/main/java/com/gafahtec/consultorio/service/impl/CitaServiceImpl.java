@@ -205,7 +205,7 @@ public class CitaServiceImpl implements ICitaService {
 
 	@Override
 	public CitaResponse registrar(CitaRequest request) {
-		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
+		assertDiaDisponible(assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle()));
 		assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
 		assertCanAccessHorario(request.getIdHorario());
 		assertHorarioLibre(request.getIdProgramacionDetalle(), request.getIdHorario(), null);
@@ -231,7 +231,15 @@ public class CitaServiceImpl implements ICitaService {
 				throw new AccessDeniedException("Solo el médico puede atender la cita");
 			}
 		}
-		assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
+		var detalle = assertCanAccessProgramacionDetalle(request.getIdProgramacionDetalle());
+		// Reprogramar a otro día exige que ese día siga vigente; atender tarde la misma cita, no.
+		Integer idDetalleActual = actual.getProgramacionDetalle() != null
+				? actual.getProgramacionDetalle().getIdProgramacionDetalle()
+				: null;
+		if (!detalle.getIdProgramacionDetalle().equals(idDetalleActual)) {
+			assertDiaDisponible(detalle);
+		}
+		assertDatosDeAtencionCompletos(request, actual);
 		if (request.getIdHistoriaClinica() != null) {
 			assertCanAccessHistoriaClinica(request.getIdHistoriaClinica());
 		}
@@ -400,7 +408,29 @@ public class CitaServiceImpl implements ICitaService {
 				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
 	}
 
-	private void assertCanAccessProgramacionDetalle(Integer idProgramacionDetalle) {
+	private static void assertDiaDisponible(ProgramacionDetalle detalle) {
+		if (Boolean.FALSE.equals(detalle.getActivo())
+				|| (detalle.getFecha() != null && detalle.getFecha().isBefore(LocalDate.now()))) {
+			throw new IllegalArgumentException("El día seleccionado ya no está disponible");
+		}
+	}
+
+	/** Al atender (o editar una consulta) motivo y diagnóstico son obligatorios; las consultas antiguas sin ellos se respetan. */
+	private static void assertDatosDeAtencionCompletos(CitaRequest request, Cita actual) {
+		if (!Boolean.TRUE.equals(request.getAtendido()) || request.getIdHistoriaClinica() == null) {
+			return;
+		}
+		boolean yaAtendida = Boolean.TRUE.equals(actual.getAtendido()) && actual.getHistoriaClinica() != null;
+		if (!StringUtils.hasText(request.getMotivo()) && (!yaAtendida || StringUtils.hasText(actual.getMotivo()))) {
+			throw new IllegalArgumentException("El motivo de la consulta es obligatorio");
+		}
+		if (!StringUtils.hasText(request.getDiagnostico())
+				&& (!yaAtendida || StringUtils.hasText(actual.getDiagnostico()))) {
+			throw new IllegalArgumentException("El diagnóstico es obligatorio");
+		}
+	}
+
+	private ProgramacionDetalle assertCanAccessProgramacionDetalle(Integer idProgramacionDetalle) {
 		if (idProgramacionDetalle == null) {
 			throw new IllegalArgumentException("idProgramacionDetalle es obligatorio");
 		}
@@ -416,6 +446,7 @@ public class CitaServiceImpl implements ICitaService {
 				|| !idMedico.equals(detalle.getEmpleado().getIdEmpleado()))) {
 			throw new IllegalArgumentException("Solo puede gestionar citas de su propia agenda");
 		}
+		return detalle;
 	}
 
 	private void assertHorarioLibre(Integer idProgramacionDetalle, Integer idHorario, Integer idCitaPropia) {

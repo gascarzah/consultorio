@@ -115,6 +115,6 @@ public class Usuario extends Auditoria implements UserDetails {
 
 	@Override
 	public boolean isEnabled() {
-		return empleado == null || !Boolean.FALSE.equals(empleado.getActivo());
+		return empleado != null && !Boolean.FALSE.equals(empleado.getActivo());
 	}
 }

@@ -32,6 +32,11 @@ class UsuarioEmailTest {
 	}
 
 	@Test
+	void isEnabled_falsoSiNoTieneEmpleado() {
+		assertThat(Usuario.builder().build().isEnabled()).isFalse();
+	}
+
+	@Test
 	void alGuardar_elEmailQuedaEnMinusculaYSinEspacios() {
 		var usuario = Usuario.builder().email("  Ana.Ruiz@Prueba.PE ").build();
 

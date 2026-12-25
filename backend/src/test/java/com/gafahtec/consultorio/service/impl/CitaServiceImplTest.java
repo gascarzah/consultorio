@@ -225,6 +225,9 @@ class CitaServiceImplTest {
 		req.setIdHorario(30);
 		req.setAtendido(atendido);
 		req.setDiagnostico(diagnostico);
+		if (Boolean.TRUE.equals(atendido)) {
+			req.setMotivo("Dolor");
+		}
 		return req;
 	}
 
@@ -317,6 +320,57 @@ class CitaServiceImplTest {
 		// Al registrarse la consulta deja de ser "no asistió".
 		assertEquals(null, guardada.getValue().getEstado());
 		assertTrue(r.getAtendido());
+	}
+
+	@Test
+	void registrarRechazaDiaPasadoODesactivado() {
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder()
+				.idProgramacionDetalle(10).fecha(java.time.LocalDate.now().minusDays(1)).activo(true).build()));
+		CitaRequest req = new CitaRequest();
+		req.setIdProgramacionDetalle(10);
+		req.setIdHistoriaClinica(20);
+		req.setIdHorario(30);
+
+		var ex = assertThrows(IllegalArgumentException.class, () -> service.registrar(req));
+		assertEquals("El día seleccionado ya no está disponible", ex.getMessage());
+
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder()
+				.idProgramacionDetalle(10).fecha(java.time.LocalDate.now()).activo(false).build()));
+		assertThrows(IllegalArgumentException.class, () -> service.registrar(req));
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	@Test
+	void reprogramarAUnDiaPasadoSeRechaza() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(false)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(false);
+		when(pdRepo.findById(11)).thenReturn(Optional.of(ProgramacionDetalle.builder()
+				.idProgramacionDetalle(11).fecha(java.time.LocalDate.now().minusDays(2)).activo(false).build()));
+		CitaRequest req = pedidoModificar(false, null);
+		req.setIdProgramacionDetalle(11);
+
+		var ex = assertThrows(IllegalArgumentException.class, () -> service.modificar(req));
+		assertEquals("El día seleccionado ya no está disponible", ex.getMessage());
+		verify(citaRepo, never()).save(any(Cita.class));
+	}
+
+	@Test
+	void atenderSinMotivoODiagnosticoSeRechaza() {
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(citaDe(false)));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.puedeAtenderCitas()).thenReturn(true);
+		when(pdRepo.findById(10)).thenReturn(Optional.of(ProgramacionDetalle.builder().idProgramacionDetalle(10).build()));
+
+		CitaRequest sinMotivo = pedidoModificar(true, "Caries");
+		sinMotivo.setMotivo("  ");
+		assertEquals("El motivo de la consulta es obligatorio",
+				assertThrows(IllegalArgumentException.class, () -> service.modificar(sinMotivo)).getMessage());
+
+		CitaRequest sinDiagnostico = pedidoModificar(true, null);
+		assertEquals("El diagnóstico es obligatorio",
+				assertThrows(IllegalArgumentException.class, () -> service.modificar(sinDiagnostico)).getMessage());
+		verify(citaRepo, never()).save(any(Cita.class));
 	}
 
 	@Test

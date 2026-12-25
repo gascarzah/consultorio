@@ -159,6 +159,11 @@ public class OdontogramaServiceImpl implements IOdontogramaService {
 		if (historia.getEmpresa() != null) {
 			currentUserService.assertCanAccessEmpresa(historia.getEmpresa().getIdEmpresa());
 		}
+		// Un médico solo ve a los pacientes con los que tiene una cita (igual que en historias clínicas).
+		Integer idMedico = currentUserService.getEmpleadoRestringidoParaMedico();
+		if (idMedico != null && !historiaClinicaRepository.esPacienteDeMedico(idHistoriaClinica, idMedico)) {
+			throw new ResourceNotFoundException("Historia clínica no encontrada con ID: " + idHistoriaClinica);
+		}
 		return historia;
 	}
 

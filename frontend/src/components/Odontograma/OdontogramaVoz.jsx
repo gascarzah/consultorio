@@ -4,20 +4,20 @@ import { accionesDeComandos, describirComando, interpretarComandos } from "./com
 
 const CLAVE_AUTO = "odontogramaVozAuto";
 
-// Por defecto se aplica solo al terminar de dictar; el médico puede apagarlo y confirmar a mano.
+// Por defecto el médico confirma cada dictado; puede activar que se aplique solo al terminar.
 const leerAuto = () => {
   try {
-    return localStorage.getItem(CLAVE_AUTO) !== "0";
+    return localStorage.getItem(CLAVE_AUTO) === "1";
   } catch {
-    return true;
+    return false;
   }
 };
 
 /**
  * Dictado de hallazgos para el odontograma (HU044).
- * - Con "Aplicar al terminar de dictar" (por defecto) el resultado final de Whisper se interpreta y
+ * - Por defecto el texto dictado o escrito queda editable y solo se aplica con el botón (confirmación).
+ * - Si el médico activa "Aplicar al terminar de dictar", el resultado final de Whisper se interpreta y
  *   se dibuja solo; se puede revertir con "Deshacer último dictado" (un solo paso del historial).
- * - Apagado, o si el texto se escribe a mano, el texto queda editable y solo se aplica con el botón.
  * En ambos casos el cambio queda en deshacer/rehacer y sin guardar.
  */
 export function OdontogramaVoz({

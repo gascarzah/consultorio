@@ -28,7 +28,7 @@ clienteAxios.interceptors.request.use(
 
       if (accessTokenisExpired) {
         localStorage.removeItem("token");
-        return Promise.reject(new Error("Token expired"));
+        return Promise.reject(Object.assign(new Error("Token expired"), { sesionVencida: true }));
       }
 
       request.headers.Authorization = `Bearer ${token}`;
@@ -38,7 +38,7 @@ clienteAxios.interceptors.request.use(
       }
     } catch {
       localStorage.removeItem("token");
-      return Promise.reject(new Error("Invalid token"));
+      return Promise.reject(Object.assign(new Error("Invalid token"), { sesionVencida: true }));
     }
 
     return request;
