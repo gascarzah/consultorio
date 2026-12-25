@@ -36,6 +36,7 @@ public class ProgramacionDetalleResponse implements Serializable {
     private Integer numeroDiaSemana;
     
     private Boolean estado;
+    private Boolean activo;
     private EmpleadoResponse empleado;
 
     private ProgramacionResponse programacion;

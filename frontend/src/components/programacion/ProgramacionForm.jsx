@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
@@ -11,16 +11,10 @@ import { es } from "date-fns/locale";
 import { useDispatch, useSelector } from "react-redux";
 import { modificarProgramacion, registrarProgramacion } from "../../slices/programacionSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
-import {
-  LISTAR_PROGRAMACION,
-  MENSAJE_GUARDADO_EXITOSO,
-  MENSAJE_MODIFICADO_EXITOSO,
-  SWEET_GUARDO,
-  SweetCrud,
-} from "../../utils";
-import { SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
+import { LISTAR_PROGRAMACION } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { aISO } from "../../utils/fecha";
 import { BotonGuardar, CLASE_FORMULARIO, CampoEmpresa, CampoFechaFormik } from "../form/Campo";
 
@@ -48,7 +42,7 @@ export const ProgramacionForm = ({ programacion }) => {
   const [sunday, setSunday] = useState();
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
   useEffect(() => {
     getMondayOfCurrentWeek();
     // getSaturdayOfCurrentWeek();
@@ -71,30 +65,13 @@ export const ProgramacionForm = ({ programacion }) => {
       return;
     }
 
-    const payload = {
-      ...values,
-      idEmpresa: idEmpresaToSend,
-    };
-
-    const action = values.idProgramacion
-      ? modificarProgramacion(payload)
-      : registrarProgramacion(payload);
-
-    dispatch(action)
-      .unwrap()
-      .then(() => {
-        SweetCrud(
-          values.idProgramacion ? SWEET_MODIFICO : SWEET_GUARDO,
-          values.idProgramacion ? MENSAJE_MODIFICADO_EXITOSO : MENSAJE_GUARDADO_EXITOSO,
-        );
-        navigate(LISTAR_PROGRAMACION);
-      })
-      .catch((errores) => {
-        SweetCrud(
-          VALIDATION_MESSAGES.ERROR.TITULO,
-          errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-        );
-      });
+    return guardar({
+      editando: Boolean(values.idProgramacion),
+      registrar: registrarProgramacion,
+      modificar: modificarProgramacion,
+      payload: { ...values, idEmpresa: idEmpresaToSend },
+      ruta: LISTAR_PROGRAMACION,
+    });
   };
 
   const getMondayOfCurrentWeek = () => {
@@ -130,7 +107,7 @@ export const ProgramacionForm = ({ programacion }) => {
               : "",
         }}
         validationSchema={buildProgramacionSchema(isSuper)}
-        onSubmit={(values) => handleSubmit(values)}
+        onSubmit={handleSubmit}
         enableReinitialize
       >
         {({ errors, touched }) => (

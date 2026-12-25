@@ -86,22 +86,42 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 			throw new IllegalArgumentException("El empleado no pertenece a la empresa indicada");
 		}
 
+		LocalDate hoy = LocalDate.now();
+		DateTimeFormatter fmtFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 		for (String dia : request.getChecked()) {
 			if (StringUtils.hasText(dia)) {
-				LocalDate diaProgramado = startLocalDate.plusDays(Integer.parseInt(dia));
+				LocalDate diaProgramado = startLocalDate.plusDays(Integer.parseInt(dia.trim()));
+				if (diaProgramado.isBefore(hoy)) {
+					continue;
+				}
 				DayOfWeek dayOfWeek = diaProgramado.getDayOfWeek();
-				DateTimeFormatter fmtFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+				int numeroDia = dayOfWeek.getValue();
 
-				var programacionDetalle = ProgramacionDetalle.builder().programacion(programacion).fecha(diaProgramado)
-						.strFecha(diaProgramado.format(fmtFecha))
-						.diaSemana(nombreDia(dayOfWeek))
-						.numeroDiaSemana(dayOfWeek.getValue()).empleado(empleado).activo(Constants.ACTIVO).build();
+				var existentes = iProgramacionDetalleRepository.findByProgramacionAndEmpleadoAndDia(
+						programacion.getIdProgramacion(), empleado.getIdEmpleado(), numeroDia);
+				ProgramacionDetalle programacionDetalle;
+				if (!existentes.isEmpty()) {
+					programacionDetalle = existentes.get(0);
+					programacionDetalle.setFecha(diaProgramado);
+					programacionDetalle.setStrFecha(diaProgramado.format(fmtFecha));
+					programacionDetalle.setDiaSemana(nombreDia(dayOfWeek));
+					programacionDetalle.setActivo(Constants.ACTIVO);
+				} else {
+					programacionDetalle = ProgramacionDetalle.builder().programacion(programacion).fecha(diaProgramado)
+							.strFecha(diaProgramado.format(fmtFecha))
+							.diaSemana(nombreDia(dayOfWeek))
+							.numeroDiaSemana(numeroDia).empleado(empleado).activo(Constants.ACTIVO).build();
+				}
 				var programacionDetalleSaved = iProgramacionDetalleRepository.save(programacionDetalle);
 
 				log.info("Resultado", programacionDetalleSaved);
 				programacionDetalleList.add(programacionDetalleSaved);
 			}
 
+		}
+
+		if (programacionDetalleList.isEmpty()) {
+			throw new IllegalArgumentException("Seleccione al menos un día desde hoy en adelante");
 		}
 
 		return programacionDetalleList.stream().map(this::entityToResponse).toList();
@@ -148,26 +168,23 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 					.listaDias(List.of(false, false, false, false, false, false, false))
 					.build();
 		}
-		var programacion = iProgramacionRepository.findById(idProgramacion).orElse(null);
-		if (programacion != null) {
-			currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
-		}
-
-		var listaProgramacionDetalle = iProgramacionDetalleRepository
-				.findByProgramacion(Programacion.builder().idProgramacion(idProgramacion).build());
-
-		// Compatibilidad: el frontend de edición envía idProgramacionDetalle.
-		// Si no se encuentra por idProgramacion, intentamos resolver el detalle y
-		// consultar por su programación asociada.
-		if (listaProgramacionDetalle.isEmpty()) {
-			var detalleOpt = iProgramacionDetalleRepository.findById(idProgramacion);
-			if (detalleOpt.isPresent() && detalleOpt.get().getProgramacion() != null) {
-				Integer idProgramacionAsociada = detalleOpt.get().getProgramacion().getIdProgramacion();
-				currentUserService.assertCanAccessEmpresa(
-						detalleOpt.get().getProgramacion().getIdEmpresa());
-				listaProgramacionDetalle = iProgramacionDetalleRepository
-						.findByProgramacion(Programacion.builder().idProgramacion(idProgramacionAsociada).build());
+		// El frontend de edición envía idProgramacionDetalle: si corresponde a un detalle,
+		// cargamos solo los días activos de ese médico en su programación (no los de otros médicos).
+		List<ProgramacionDetalle> listaProgramacionDetalle = List.of();
+		var detalleOpt = iProgramacionDetalleRepository.findById(idProgramacion);
+		if (detalleOpt.isPresent() && detalleOpt.get().getProgramacion() != null
+				&& detalleOpt.get().getEmpleado() != null) {
+			var detalle = detalleOpt.get();
+			currentUserService.assertCanAccessEmpresa(detalle.getProgramacion().getIdEmpresa());
+			listaProgramacionDetalle = iProgramacionDetalleRepository.findActivosByProgramacionAndEmpleado(
+					detalle.getProgramacion().getIdProgramacion(), detalle.getEmpleado().getIdEmpleado());
+		} else {
+			var programacion = iProgramacionRepository.findById(idProgramacion).orElse(null);
+			if (programacion != null) {
+				currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
 			}
+			listaProgramacionDetalle = iProgramacionDetalleRepository
+					.findByProgramacion(Programacion.builder().idProgramacion(idProgramacion).build());
 		}
 
 		Set<Empleado> hsetEmpleado = new HashSet<>();
@@ -203,42 +220,54 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 
 	@Override
 	public ProgramacionDetalleResponse modificar(@Valid ProgramacionDetalleRequest programacionDetalleRequest) {
-		var lista = listarPorProgramacion(programacionDetalleRequest.getIdProgramacion());
+		var programacion = iProgramacionRepository.findById(programacionDetalleRequest.getIdProgramacion())
+				.orElseThrow(() -> new EntityNotFoundException("Programación no encontrada"));
+		if (programacion.getIdEmpresa() != null) {
+			currentUserService.assertCanAccessEmpresa(programacion.getIdEmpresa());
+		}
+		LocalDate startLocalDate = programacion.getFechaInicial().toInstant().atZone(ZoneId.systemDefault())
+				.toLocalDate();
+		LocalDate hoy = LocalDate.now();
 
-		var listaAgregar = new ArrayList<>(Arrays.asList(programacionDetalleRequest.getChecked()));
+		var lista = listarActivosDeProgramacionYEmpleado(
+				programacionDetalleRequest.getIdProgramacion(), programacionDetalleRequest.getIdEmpleado());
+
+		var listaAgregar = new ArrayList<String>();
+		for (String dia : programacionDetalleRequest.getChecked()) {
+			if (StringUtils.hasText(dia)) {
+				LocalDate fechaDia = startLocalDate.plusDays(Integer.parseInt(dia.trim()));
+				if (!fechaDia.isBefore(hoy)) {
+					listaAgregar.add(dia.trim());
+				}
+			}
+		}
+
 		List<ProgramacionDetalle> listProgramacionDetalleDelete = new ArrayList<>();
 		for (var pd : lista) {
 			listProgramacionDetalleDelete.add(pd);
 			for (int x = 0; x < listaAgregar.size(); x++) {
 				String numero = listaAgregar.get(x);
-				if (StringUtils.hasText(numero)) {
-					if (pd.getNumeroDiaSemana() - 1 == Integer.parseInt(numero)) {
-						listProgramacionDetalleDelete.remove(pd);
-						listaAgregar.remove(numero);
-						break;
-					}
-
+				if (pd.getNumeroDiaSemana() - 1 == Integer.parseInt(numero)) {
+					listProgramacionDetalleDelete.remove(pd);
+					listaAgregar.remove(x);
+					break;
 				}
-
 			}
 		}
 
 		if (!listaAgregar.isEmpty()) {
-			programacionDetalleRequest
-					.setChecked(Arrays.copyOf(listaAgregar.toArray(), listaAgregar.size(), String[].class));
-
+			programacionDetalleRequest.setChecked(listaAgregar.toArray(String[]::new));
 			registrar(programacionDetalleRequest);
 		}
 
 		for (ProgramacionDetalle pgdel : listProgramacionDetalleDelete) {
-
 			eliminar(pgdel.getIdProgramacionDetalle());
 		}
 
-		var programacionesActualizadas = listarPorProgramacion(programacionDetalleRequest.getIdProgramacion());
+		var programacionesActualizadas = listarActivosDeProgramacionYEmpleado(
+				programacionDetalleRequest.getIdProgramacion(), programacionDetalleRequest.getIdEmpleado());
 		if (programacionesActualizadas.isEmpty()) {
-			throw new EntityNotFoundException(
-					"No se encontraron detalles de programacion para el id: " + programacionDetalleRequest.getIdProgramacion());
+			throw new IllegalArgumentException("Seleccione al menos un día desde hoy en adelante");
 		}
 		return entityToResponse(programacionesActualizadas.get(0));
 	}
@@ -254,6 +283,13 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 		iProgramacionDetalleRepository.save(programacionDetalle);
 	}
 
+	private List<ProgramacionDetalle> listarActivosDeProgramacionYEmpleado(Integer idProgramacion, Integer idEmpleado) {
+		if (idEmpleado != null) {
+			return iProgramacionDetalleRepository.findActivosByProgramacionAndEmpleado(idProgramacion, idEmpleado);
+		}
+		return listarPorProgramacion(idProgramacion);
+	}
+
 	private List<ProgramacionDetalle> listarPorProgramacion(Integer idProgramacion) {
 
 		return iProgramacionDetalleRepository
@@ -261,8 +297,9 @@ public class ProgramacionDetalleServiceImpl implements IProgramacionDetalleServi
 	}
 
 	public List<ProgramacionDetalleResponse> getProgramacionEmpleado(ProgramacionDetalleRequest request) {
+		Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(request.getIdEmpresa());
 		return iProgramacionDetalleRepository
-				.getProgramacionEmpleado(request.getIdProgramacion(), request.getIdEmpresa(), request.getIdEmpleado())
+				.getProgramacionEmpleado(request.getIdProgramacion(), idEmpresa, request.getIdEmpleado())
 				.stream()
 				.map(this::entityToResponse).toList();
 

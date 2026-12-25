@@ -17,6 +17,8 @@ import lombok.ToString;
 public class ProgramacionResponse implements Serializable{
 	private Integer idProgramacion;
 
+	private Integer idEmpresa;
+
 	private EmpleadoResponse empleado;
 	
 	private Date fechaInicial;

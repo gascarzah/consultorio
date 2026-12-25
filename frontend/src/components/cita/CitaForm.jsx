@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,20 +16,15 @@ import { getProgramacionDetalles } from "../../slices/programacionDetalleSlice";
 import { getHorariosDisponibles } from "../../slices/horarioSlice";
 import { getHistoriaClinicas } from "../../slices/historiaClinicaSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
+import { getEmpresas } from "../../slices/empresaSlice";
+import { esRolSuper, getEmpresaFiltro } from "../../utils/empresaFiltro";
 
-import {
-  LISTAR_CITA,
-  MENSAJE_GUARDADO_EXITOSO,
-  MENSAJE_MODIFICADO_EXITOSO,
-  SWEET_GUARDO,
-  SWEET_MODIFICO,
-  SWEET_SUCESS,
-  SweetCrud,
-} from "../../utils";
+import { LISTAR_CITA } from "../../utils";
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { formatoFecha } from "../../utils/fecha";
-import { BotonGuardar, CLASE_FORMULARIO, CampoSelect } from "../form/Campo";
+import { BotonGuardar, CLASE_FORMULARIO, CampoEmpresa, CampoSelect } from "../form/Campo";
 
 const nuevaCitaSchema = Yup.object().shape({
   numeroDocumento: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.MEDICO),
@@ -38,11 +33,26 @@ const nuevaCitaSchema = Yup.object().shape({
   idHistoriaClinica: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.CLIENTE),
 });
 
+const citaSchema = (isSuper) =>
+  nuevaCitaSchema.shape({
+    idEmpresa: isSuper
+      ? Yup.string().required(VALIDATION_MESSAGES.REQUIRED.EMPRESA)
+      : Yup.string().nullable(),
+  });
+
 export const CitaForm = ({ cita }) => {
-  const { email } = useSelector((state) => state.auth);
+  const { email, rol } = useSelector((state) => state.auth);
   const { user } = useSelector((state) => state.usuario);
-  const { empleados } = useSelector((state) => state.empleado);
+  const { empresas } = useSelector((state) => state.empresa);
   const esMedico = Boolean(user?.esMedico && user?.numeroDocumento);
+  const isSuper = esRolSuper(rol);
+
+  // El SUPER agenda en la empresa que elija (al editar, la de la cita); el resto, en la suya.
+  const empresaDeLaCita = cita?.horario?.idEmpresa;
+  const [empresaElegida, setEmpresaElegida] = useState(getEmpresaFiltro);
+  const idEmpresa = isSuper
+    ? Number(empresaDeLaCita || empresaElegida) || null
+    : (user?.idEmpresa ?? null);
 
   const [dias, setDias] = useState([]);
   const [listaCitas, setListaCitas] = useState([]);
@@ -52,7 +62,7 @@ export const CitaForm = ({ cita }) => {
   const [handleSelectHistoriaClinica, setHandleSelectHistoriaClinica] = useState([]);
   const [clienteQuery, setClienteQuery] = useState("");
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
   // Precarga desde la agenda: ?fecha=YYYY-MM-DD&hora=HH:mm&medico=<documento>
   const [searchParams] = useSearchParams();
@@ -105,13 +115,17 @@ export const CitaForm = ({ cita }) => {
   }, [email, dispatch]);
 
   useEffect(() => {
+    if (isSuper) dispatch(getEmpresas());
+  }, [dispatch, isSuper]);
+
+  useEffect(() => {
     // El médico solo agenda en su propia agenda: no puede listar al resto de odontólogos (403).
     if (esMedico) {
       setListaEmpleados([{ numeroDocumento: user.numeroDocumento, etiqueta: user.nombreCompleto }]);
       return;
     }
-    if (user?.idEmpresa) {
-      dispatch(getOdontologosPorEmpresa(user.idEmpresa))
+    if (idEmpresa) {
+      dispatch(getOdontologosPorEmpresa(idEmpresa))
         .unwrap()
         .then((resultado) => {
           setListaEmpleados(normalizeToArray(resultado));
@@ -122,19 +136,20 @@ export const CitaForm = ({ cita }) => {
           toast.error(errores.message || VALIDATION_MESSAGES.ERROR.ERROR_OBTENER_EMPLEADOS);
         });
     } else {
+      setListaEmpleados([]);
     }
-  }, [user?.idEmpresa, esMedico, user?.numeroDocumento, user?.nombreCompleto, dispatch]);
+  }, [idEmpresa, esMedico, user?.numeroDocumento, user?.nombreCompleto, dispatch]);
 
   const cargarHorariosDisponibles = useCallback(
     (idProgramacionDetalle) => {
-      if (!idProgramacionDetalle || !user?.idEmpresa) {
+      if (!idProgramacionDetalle || !idEmpresa) {
         setListaHorarios([]);
         return;
       }
       dispatch(
         getHorariosDisponibles({
           idProgramacionDetalle,
-          idEmpresa: user.idEmpresa,
+          idEmpresa,
         }),
       )
         .unwrap()
@@ -147,7 +162,7 @@ export const CitaForm = ({ cita }) => {
           toast.error(errores.message || VALIDATION_MESSAGES.ERROR.ERROR_OBTENER_HORARIOS);
         });
     },
-    [dispatch, user?.idEmpresa],
+    [dispatch, idEmpresa],
   );
 
   const getHistoriasClinicas = useCallback(() => {
@@ -156,6 +171,7 @@ export const CitaForm = ({ cita }) => {
       .then((resultado) => {
         const manyItems = resultado.map((historiaClinica) => ({
           id: historiaClinica.idHistoriaClinica,
+          idEmpresa: historiaClinica.idEmpresa,
           documento: historiaClinica.numeroDocumento || "",
           name: [historiaClinica.apellidoPaterno, historiaClinica.apellidoMaterno]
             .filter(Boolean)
@@ -181,7 +197,7 @@ export const CitaForm = ({ cita }) => {
         dispatch(
           getProgramacionDetalles({
             numeroDocumento: numeroDocumento,
-            idEmpresa: user.idEmpresa,
+            idEmpresa,
           }),
         )
           .unwrap()
@@ -198,10 +214,10 @@ export const CitaForm = ({ cita }) => {
         setDias([]);
       }
     },
-    [dispatch, user?.idEmpresa],
+    [dispatch, idEmpresa],
   );
   useEffect(() => {
-    if (!cita?.idCita || !user?.idEmpresa) return;
+    if (!cita?.idCita || !idEmpresa) return;
 
     const numeroDocumentoMedico = cita?.programacionDetalle?.empleado?.numeroDocumento;
     if (numeroDocumentoMedico) {
@@ -224,29 +240,29 @@ export const CitaForm = ({ cita }) => {
     cita?.programacionDetalle?.idProgramacionDetalle,
     handleProgramacionDetallada,
     cargarHorariosDisponibles,
-    user?.idEmpresa,
+    idEmpresa,
   ]);
 
   // El médico agenda siempre en su propia agenda: queda preseleccionado.
   useEffect(() => {
-    if (!esMedico || cita?.idCita || prefillMedico || !user?.idEmpresa) return;
+    if (!esMedico || cita?.idCita || prefillMedico || !idEmpresa) return;
     setPrefill((p) => ({ ...p, numeroDocumento: user.numeroDocumento }));
     handleProgramacionDetallada(user.numeroDocumento);
   }, [
     esMedico,
     cita?.idCita,
     prefillMedico,
-    user?.idEmpresa,
+    idEmpresa,
     user?.numeroDocumento,
     handleProgramacionDetallada,
   ]);
 
   // Precarga desde la agenda, paso 1: médico -> sus días programados.
   useEffect(() => {
-    if (!prefillMedico || !user?.idEmpresa) return;
+    if (!prefillMedico || !idEmpresa) return;
     setPrefill((p) => ({ ...p, numeroDocumento: prefillMedico }));
     handleProgramacionDetallada(prefillMedico);
-  }, [prefillMedico, user?.idEmpresa, handleProgramacionDetallada]);
+  }, [prefillMedico, idEmpresa, handleProgramacionDetallada]);
 
   // Paso 2: de esos días, el de la fecha pedida -> sus horarios disponibles.
   useEffect(() => {
@@ -268,7 +284,9 @@ export const CitaForm = ({ cita }) => {
     }
   }, [listaHorarios, prefillHora, prefill.idProgramacionDetalle, prefill.idHorario]);
 
-  const handleSubmit = (values, resetForm) => {
+  const handleSubmit = (values) => {
+    // La empresa sale de la programación, el horario y la historia: CitaRequest no la recibe.
+    const { idEmpresa: _empresa, ...datosCita } = values;
     const idHistoriaClinicaSeleccionada =
       values.idHistoriaClinica || handleSelectHistoriaClinica?.id;
     if (!idHistoriaClinicaSeleccionada) {
@@ -276,39 +294,29 @@ export const CitaForm = ({ cita }) => {
       return;
     }
 
-    if (cita?.idCita) {
-      dispatch(
-        editarCita({
-          ...values,
-          idHistoriaClinica: idHistoriaClinicaSeleccionada,
-          atendido: false,
-        }),
-      )
-        .unwrap()
-        .then((resultado) => {
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate(LISTAR_CITA);
-        })
-        .catch((errores) => {
-          toast.error(errores.message);
-        });
-    } else {
-      const valores = {
-        ...values,
+    // modificar reemplaza los datos de atención con lo que llegue: hay que reenviarlos o se borran.
+    // Un hueco "Libre" nace atendido=true sin paciente; al asignarle uno queda pendiente.
+    const yaAtendida = Boolean(cita?.atendido && cita?.historiaClinica);
+    const atencion = yaAtendida
+      ? {
+          atendido: true,
+          motivo: cita.motivo,
+          diagnostico: cita.diagnostico,
+          informe: cita.informe,
+        }
+      : { atendido: false };
+    return guardar({
+      editando: Boolean(cita?.idCita),
+      registrar: registrarCita,
+      modificar: editarCita,
+      payload: {
+        ...datosCita,
         idHistoriaClinica: idHistoriaClinicaSeleccionada,
-        atendido: false,
-      };
-
-      dispatch(registrarCita(valores))
-        .unwrap()
-        .then((resultado) => {
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          navigate(LISTAR_CITA);
-        })
-        .catch((errores) => {
-          toast.error(errores.message);
-        });
-    }
+        ...atencion,
+      },
+      ruta: LISTAR_CITA,
+      alFallar: toast.error,
+    });
   };
 
   const handleCitas = (idProgramacionDetalle) => {
@@ -334,8 +342,13 @@ export const CitaForm = ({ cita }) => {
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
 
+  const pacientes =
+    isSuper && idEmpresa
+      ? listaHistoriaClinicas.filter((item) => item.idEmpresa === idEmpresa)
+      : listaHistoriaClinicas;
+
   const sugerenciasCliente = clienteQuery.trim()
-    ? listaHistoriaClinicas
+    ? pacientes
         .filter((item) => {
           const q = fold(clienteQuery.trim());
           return fold(item.name).includes(q) || fold(item.documento).includes(q);
@@ -353,8 +366,8 @@ export const CitaForm = ({ cita }) => {
     setClienteQuery(query);
     const normalized = query.trim().toLowerCase();
     const match =
-      listaHistoriaClinicas.find((item) => item.name === query) ||
-      listaHistoriaClinicas.find((item) => (item.name || "").trim().toLowerCase() === normalized);
+      pacientes.find((item) => item.name === query) ||
+      pacientes.find((item) => (item.name || "").trim().toLowerCase() === normalized);
     if (match) {
       setHandleSelectHistoriaClinica(match);
       setFieldValue("idHistoriaClinica", match.id || "");
@@ -368,6 +381,7 @@ export const CitaForm = ({ cita }) => {
     <>
       <Formik
         initialValues={{
+          idEmpresa: idEmpresa ? String(idEmpresa) : "",
           idCita: cita?.idCita ?? "",
           numeroDocumento:
             cita?.programacionDetalle?.empleado?.numeroDocumento ?? prefill.numeroDocumento,
@@ -377,14 +391,31 @@ export const CitaForm = ({ cita }) => {
           idHistoriaClinica: cita?.historiaClinica?.idHistoriaClinica ?? "",
         }}
         enableReinitialize={true}
-        onSubmit={(values, { resetForm }) => {
-          handleSubmit(values, resetForm);
-        }}
-        validationSchema={nuevaCitaSchema}
+        onSubmit={(values) => handleSubmit(values)}
+        validationSchema={citaSchema(isSuper)}
       >
         {({ errors, touched, values, handleChange, setFieldValue }) => {
           return (
             <Form className={CLASE_FORMULARIO}>
+              {isSuper && (
+                <CampoEmpresa
+                  empresas={empresas}
+                  disabled={Boolean(cita?.idCita)}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    setEmpresaElegida(value);
+                    setFieldValue("idEmpresa", value);
+                    setFieldValue("numeroDocumento", "");
+                    setFieldValue("idProgramacionDetalle", "");
+                    setFieldValue("idHorario", "");
+                    setFieldValue("idHistoriaClinica", "");
+                    setClienteQuery("");
+                    setHandleSelectHistoriaClinica([]);
+                    setDias([]);
+                    setListaHorarios([]);
+                  }}
+                />
+              )}
               <CampoSelect
                 name="numeroDocumento"
                 label="Médico"
@@ -436,7 +467,15 @@ export const CitaForm = ({ cita }) => {
                 name="idHorario"
                 label="Horario"
                 obligatorio
-                opciones={horariosList}
+                opciones={[
+                  ...(cita?.horario &&
+                  String(values.idProgramacionDetalle) ===
+                    String(cita.programacionDetalle?.idProgramacionDetalle) &&
+                  !horariosList.some((h) => h.idHorario === cita.horario.idHorario)
+                    ? [cita.horario]
+                    : []),
+                  ...horariosList,
+                ]}
                 valor="idHorario"
                 texto="descripcion"
                 vacio="Selecciona un horario"
@@ -460,7 +499,7 @@ export const CitaForm = ({ cita }) => {
                     >
                       <option value="">Selecciona un cliente</option>
 
-                      {listaHistoriaClinicas?.map((item, index) => {
+                      {pacientes?.map((item) => {
                         return (
                           <option key={item.id} value={item.id}>
                             {item.name}

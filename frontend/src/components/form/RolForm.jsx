@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import { toast } from "react-toastify";
 import { modificarRol, registrarRol, resetState } from "../../slices/rolSlice";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { LARGO, textoObligatorio } from "../../utils/reglas";
 import { BotonGuardar, CLASE_FORMULARIO, Campo } from "./Campo";
 
@@ -17,40 +16,17 @@ const rolSchema = Yup.object().shape({
 
 const RolForm = ({ rol }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
-  const handleOnSubmit = (values, { setSubmitting, resetForm }) => {
-    if (!values.idRol) {
-      dispatch(registrarRol(values))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          navigate("/dashboard/listar-rol");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarRol(values))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate("/dashboard/listar-rol");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
-    setSubmitting(false);
-  };
+  const handleOnSubmit = (values) =>
+    guardar({
+      editando: Boolean(values.idRol),
+      registrar: registrarRol,
+      modificar: modificarRol,
+      payload: values,
+      ruta: "/dashboard/listar-rol",
+      despues: () => dispatch(resetState()),
+    });
 
   return (
     <>

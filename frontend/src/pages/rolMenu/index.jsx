@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { Panel } from "primereact/panel";
 import { Button } from "primereact/button";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import { Formik, Form } from "formik";
 import { BotonGuardar, CampoSelect } from "../../components/form/Campo";
@@ -14,7 +13,7 @@ import {
   registrarRolMenu,
 } from "../../slices/rolMenuSlice";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
-import { SWEET_GUARDO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import { useGuardar } from "../../hooks/useGuardar";
 import { agruparMenusPorCategoria } from "./agruparMenus";
 
 // Esquema de validación con Yup
@@ -28,7 +27,7 @@ const MantenimientoRolMenu = () => {
   const { rolMenus } = useSelector((state) => state.rolMenu);
   const { rol: rolLogueado } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
   useEffect(() => {
     dispatch(clearRolMenuEditorState());
@@ -48,23 +47,15 @@ const MantenimientoRolMenu = () => {
   }, [rolMenus]);
 
   // Maneja la sumisión del formulario
-  const handleOnSubmit = (values) => {
-    dispatch(registrarRolMenu({ ...values, idsMenu: selectedItems }))
-      .unwrap()
-      .then((resultado) => {
-        if (rolLogueado?.idRol) {
-          dispatch(getMenusPorRolTodo(rolLogueado.idRol));
-        }
-        SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-        navigate("/dashboard");
-      })
-      .catch((error_) => {
-        SweetCrud(
-          VALIDATION_MESSAGES.ERROR.TITULO,
-          error_?.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-        );
-      });
-  };
+  const handleOnSubmit = (values) =>
+    guardar({
+      registrar: registrarRolMenu,
+      payload: { ...values, idsMenu: selectedItems },
+      ruta: "/dashboard",
+      despues: () => {
+        if (rolLogueado?.idRol) dispatch(getMenusPorRolTodo(rolLogueado.idRol));
+      },
+    });
 
   const checkboxHandler = (e) => {
     const value = Number.parseInt(e.target.value, 10);

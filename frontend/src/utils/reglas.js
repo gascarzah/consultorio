@@ -15,7 +15,6 @@ export const LARGO = {
   INFORME: 8000,
 };
 
-const SOLO_LETRAS = /^[\p{L}\s'.-]+$/u;
 const TELEFONO = /^[0-9+\-\s()]{6,20}$/;
 
 const maximo = (n) => VALIDATION_MESSAGES.FORMAT.MAXIMO.replace("{n}", n);
@@ -26,12 +25,9 @@ export const texto = (max = LARGO.NOMBRE) => Yup.string().trim().max(max, maximo
 /** Texto obligatorio: "   " cuenta como vacío. */
 export const textoObligatorio = (mensaje, max = LARGO.NOMBRE) => texto(max).required(mensaje);
 
-/** Nombres o apellidos: solo letras, espacios, apóstrofo, punto y guion. */
+/** Nombres o apellidos. Sin filtro de caracteres, como el backend: hay registros viejos con números. */
 export const nombrePersona = (mensaje, { obligatorio = true } = {}) => {
-  const base = texto(LARGO.NOMBRE).matches(SOLO_LETRAS, {
-    message: VALIDATION_MESSAGES.FORMAT.SOLO_LETRAS,
-    excludeEmptyString: true,
-  });
+  const base = texto(LARGO.NOMBRE);
   return obligatorio ? base.required(mensaje) : base;
 };
 

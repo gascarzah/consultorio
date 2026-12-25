@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
@@ -7,8 +6,8 @@ import * as Yup from "yup";
 import { toast } from "react-toastify";
 import { modificarMenu, registrarMenu, resetState } from "../../slices/menuSlice";
 import { getCategoriasMenu } from "../../slices/categoriaMenuSlice";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { LARGO, orden, textoObligatorio } from "../../utils/reglas";
 import { BotonGuardar, CLASE_FORMULARIO, Campo, CampoSelect } from "./Campo";
 
@@ -25,46 +24,22 @@ const MenuForm = ({ menu }) => {
   const [checked, setChecked] = useState(true);
   const { categoriasMenu } = useSelector((state) => state.categoriaMenu);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
-  const handleOnSubmit = (values, { setSubmitting, resetForm }) => {
-    const payload = {
-      ...values,
-      activo: checked,
-      idCategoria: Number(values.idCategoria),
-      orden: Number(values.orden),
-    };
-    if (!values.idMenu) {
-      dispatch(registrarMenu(payload))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          navigate("/dashboard/listar-menu");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarMenu(payload))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate("/dashboard/listar-menu");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
-    setSubmitting(false);
-  };
+  const handleOnSubmit = (values) =>
+    guardar({
+      editando: Boolean(values.idMenu),
+      registrar: registrarMenu,
+      modificar: modificarMenu,
+      payload: {
+        ...values,
+        activo: checked,
+        idCategoria: Number(values.idCategoria),
+        orden: Number(values.orden),
+      },
+      ruta: "/dashboard/listar-menu",
+      despues: () => dispatch(resetState()),
+    });
 
   useEffect(() => {
     if (menu) {

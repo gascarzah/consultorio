@@ -198,14 +198,26 @@ const ListarProgramacionDetalle = () => {
             header="Acciones"
             body={(rowData) => (
               <div className="flex gap-2">
-                <Link to={`editar-programacion-detalle/${rowData?.idProgramacionDetalle}`}>
+                {rowData?.activo === false ? (
                   <Button
                     icon="pi pi-pencil"
-                    className="p-button-sm p-button-text p-button-warning"
-                    tooltip="Editar"
-                    tooltipOptions={{ position: "top" }}
+                    className="p-button-sm p-button-text p-button-secondary"
+                    tooltip="Día pasado: no se edita"
+                    tooltipOptions={{ position: "top", showOnDisabled: true }}
+                    aria-label="Día pasado: no se edita"
+                    disabled
                   />
-                </Link>
+                ) : (
+                  <Link to={`editar-programacion-detalle/${rowData?.idProgramacionDetalle}`}>
+                    <Button
+                      icon="pi pi-pencil"
+                      className="p-button-sm p-button-text p-button-warning"
+                      tooltip="Editar"
+                      tooltipOptions={{ position: "top" }}
+                      aria-label="Editar"
+                    />
+                  </Link>
+                )}
                 <Button
                   icon="pi pi-trash"
                   className="p-button-sm p-button-text p-button-danger"

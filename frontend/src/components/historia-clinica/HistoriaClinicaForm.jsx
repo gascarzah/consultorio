@@ -1,15 +1,8 @@
 import { useEffect } from "react";
 import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import {
-  LISTAR_HISTORIA_CLINICA,
-  SWEET_GUARDO,
-  SWEET_MODIFICO,
-  SWEET_SUCESS,
-  SweetCrud,
-} from "../../utils";
+import { LISTAR_HISTORIA_CLINICA, SweetCrud } from "../../utils";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import {
   getHistoriaClinicasPaginado,
   modificarHistoriaClinica,
@@ -17,6 +10,7 @@ import {
 } from "../../slices/historiaClinicaSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { VoiceDictationField } from "../VoiceDictationField";
 import { BotonGuardar, Campo, CampoSelect, CamposNombrePersona } from "../form/Campo";
 import {
@@ -93,7 +87,7 @@ const mapHistoriaToValues = (hc) => ({
 
 export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
   const idEmpresa = useSelector((state) => state.usuario.user?.idEmpresa);
   const email = useSelector((state) => state.auth.email);
 
@@ -136,26 +130,19 @@ export const HistoriaClinicaForm = ({ historiaclinica, handleGetHistoriaClinica 
     }
   };
 
-  const handleSubmit = async (values) => {
-    const isEditing = values?.idHistoriaClinica && values.idHistoriaClinica !== "";
-    const action = isEditing ? modificarHistoriaClinica : registrarHistoriaClinica;
-    if (!isEditing && !idEmpresa) {
+  const handleSubmit = (values) => {
+    const editando = Boolean(values?.idHistoriaClinica);
+    if (!editando && !idEmpresa) {
       SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, VALIDATION_MESSAGES.ERROR.EMPRESA_NO_DETERMINADA);
       return;
     }
-    const payload = isEditing ? values : { ...values, idEmpresa };
-
-    try {
-      await dispatch(action(payload)).unwrap();
-      SweetCrud(isEditing ? SWEET_MODIFICO : SWEET_GUARDO, SWEET_SUCESS);
-      navigate(LISTAR_HISTORIA_CLINICA);
-    } catch (error) {
-      const msg =
-        typeof error === "string"
-          ? error
-          : error?.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR;
-      SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, msg);
-    }
+    return guardar({
+      editando,
+      registrar: registrarHistoriaClinica,
+      modificar: modificarHistoriaClinica,
+      payload: editando ? values : { ...values, idEmpresa },
+      ruta: LISTAR_HISTORIA_CLINICA,
+    });
   };
 
   return (

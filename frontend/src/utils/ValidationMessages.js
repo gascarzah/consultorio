@@ -57,7 +57,6 @@ export const VALIDATION_MESSAGES = {
     CATEGORIA_NUMERICA: "Seleccione una categoría",
     FECHA_FINAL_POSTERIOR: "La fecha final debe ser posterior a la fecha inicial",
     MAXIMO: "Máximo {n} caracteres",
-    SOLO_LETRAS: "Solo se permiten letras y espacios",
     HORARIO_FORMATO: "Use el formato HH:mm - HH:mm (por ejemplo 08:00 - 08:30)",
   },
 

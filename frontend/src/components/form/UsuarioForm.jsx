@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import { Formik, Form } from "formik";
 import { getRoles } from "../../slices/rolSlice";
@@ -8,7 +7,8 @@ import { getEmpleadosPaginado, getEmpleadosPorEmpresa } from "../../slices/emple
 import { getEmpresas } from "../../slices/empresaSlice";
 import { getUsuario, modificarUsuario, registrarUsuario } from "../../slices/usuarioSlice";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import { useGuardar } from "../../hooks/useGuardar";
+import { SweetCrud } from "../../utils";
 import { LARGO, email as reglaEmail, seleccion } from "../../utils/reglas";
 import { BotonGuardar, Campo, CampoEmpresa, CampoSelect } from "./Campo";
 
@@ -30,7 +30,7 @@ const UsuarioForm = ({ usuario }) => {
   const { empleados } = useSelector((state) => state.empleado);
   const { empresas } = useSelector((state) => state.empresa);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
   const { user } = useSelector((state) => state.usuario);
   const { email, rol } = useSelector((state) => state.auth);
   const isSuper = String(rol?.nombre || "").toUpperCase() === "SUPER";
@@ -77,28 +77,22 @@ const UsuarioForm = ({ usuario }) => {
       idEmpleado: Number(values.idEmpleado),
     };
 
-    const action = usuario?.idUsuario ? modificarUsuario(request) : registrarUsuario(request);
-    dispatch(action)
-      .unwrap()
-      .then((data) => {
-        if (!usuario?.idUsuario && data?.passwordTemporal) {
-          SweetCrud(
-            "Usuario creado",
-            "success",
-            `Contraseña temporal: ${data.passwordTemporal}. Entréguesela al usuario; no se volverá a mostrar.`,
-          );
-        } else {
-          SweetCrud(usuario?.idUsuario ? SWEET_MODIFICO : SWEET_GUARDO, SWEET_SUCESS);
-        }
-        navigate("/dashboard/listar-usuario");
-      })
-      .catch((error_) => {
-        const message = typeof error_ === "string" ? error_ : error_?.message;
-        SweetCrud(
-          VALIDATION_MESSAGES.ERROR.TITULO,
-          message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-        );
-      });
+    const editando = Boolean(usuario?.idUsuario);
+    return guardar({
+      editando,
+      registrar: registrarUsuario,
+      modificar: modificarUsuario,
+      payload: request,
+      ruta: "/dashboard/listar-usuario",
+      aviso: (data) =>
+        !editando && data?.passwordTemporal
+          ? [
+              "Usuario creado",
+              "success",
+              `Contraseña temporal: ${data.passwordTemporal}. Entréguesela al usuario; no se volverá a mostrar.`,
+            ]
+          : undefined,
+    });
   };
 
   return (

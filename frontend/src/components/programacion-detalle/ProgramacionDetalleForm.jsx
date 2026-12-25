@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { registerLocale, setDefaultLocale } from "react-datepicker";
@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getEmpleadosPorEmpresa, getOdontologosPorEmpresa } from "../../slices/empleadoSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
+import { getEmpresaFiltro } from "../../utils/empresaFiltro";
 
 import {
   modificarProgramacionDetalle,
@@ -18,15 +19,11 @@ import {
   resetState,
 } from "../../slices/programacionDetalleSlice";
 import { getProgramacionActivo } from "../../slices/programacionSlice";
-import {
-  LISTAR_PROGRAMACION_DETALLE,
-  MENSAJE_GUARDADO_EXITOSO,
-  MENSAJE_MODIFICADO_EXITOSO,
-} from "../../utils";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import { LISTAR_PROGRAMACION_DETALLE } from "../../utils";
 
 import { toast } from "react-toastify";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { BotonGuardar, CLASE_FORMULARIO, CampoSelect } from "../form/Campo";
 
 registerLocale("es", es);
@@ -34,6 +31,17 @@ registerLocale("es", es);
 const programacionDetalleSchema = Yup.object().shape({
   idEmpleado: Yup.string().required(VALIDATION_MESSAGES.REQUIRED.MEDICO),
 });
+
+/** True si el día (0 = lunes .. 5 = sábado) de esa semana ya quedó en el pasado. */
+const diaYaPaso = (strFechaInicial, indiceDia) => {
+  const partes = String(strFechaInicial || "").split("/");
+  if (partes.length !== 3) return false;
+  const [d, m, y] = partes.map(Number);
+  const fechaDia = new Date(y, m - 1, d + indiceDia);
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return fechaDia < hoy;
+};
 
 export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
   const { empleados } = useSelector((state) => state.empleado);
@@ -44,8 +52,12 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
   const empresaIdUsuario = user?.idEmpresa ?? null;
   const medicos = Array.isArray(empleados) ? empleados : [];
   const arrChecked = programacionDetalle?.listaDias ?? "";
+  const editando = Boolean(programacionDetalle?.empleado);
+  const empresaInicialSuper = editando
+    ? String(programacionDetalle?.programacionDetalles?.[0]?.programacion?.idEmpresa || "")
+    : getEmpresaFiltro();
   const [programacion, setProgramacion] = useState();
-  const [idEmpresaSeleccionada, setIdEmpresaSeleccionada] = useState("");
+  const [idEmpresaSeleccionada, setIdEmpresaSeleccionada] = useState(empresaInicialSuper);
   const [dias, setDias] = useState([]);
   const [checkedLunes, setCheckedLunes] = useState(false);
   const [checkedMartes, setCheckedMartes] = useState(false);
@@ -57,7 +69,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
 
   const estado = true;
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
   const cargarMedicos = useCallback(
     (idEmpresa) => {
@@ -122,6 +134,9 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
   useEffect(() => {
     if (detalleProgramacion) {
       setProgramacion(detalleProgramacion);
+      if (detalleProgramacion.idEmpresa) {
+        setIdEmpresaSeleccionada(String(detalleProgramacion.idEmpresa));
+      }
     }
   }, [detalleProgramacion]);
 
@@ -185,37 +200,17 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
       return;
     }
 
-    if (!programacionDetalle) {
-      dispatch(registrarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend }))
-        .unwrap()
-        .then((resultado) => {
-          resetForm();
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          dispatch(resetState());
-          navigate(LISTAR_PROGRAMACION_DETALLE);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarProgramacionDetalle({ ...values, idEmpresa: idEmpresaToSend }))
-        .unwrap()
-        .then((resultado) => {
-          resetForm();
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          dispatch(resetState());
-          navigate(LISTAR_PROGRAMACION_DETALLE);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
+    return guardar({
+      editando,
+      registrar: registrarProgramacionDetalle,
+      modificar: modificarProgramacionDetalle,
+      payload: { ...values, idEmpresa: idEmpresaToSend },
+      ruta: LISTAR_PROGRAMACION_DETALLE,
+      despues: () => {
+        resetForm();
+        dispatch(resetState());
+      },
+    });
   };
 
   return (
@@ -229,10 +224,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
             programacionDetalle?.programacionDetalles?.[0]?.idProgramacionDetalle ?? "",
         }}
         enableReinitialize={true}
-        onSubmit={(values, { resetForm }) => {
-          handleSubmit(values, resetForm);
-          //resetForm();
-        }}
+        onSubmit={(values, { resetForm }) => handleSubmit(values, resetForm)}
         validationSchema={programacionDetalleSchema}
       >
         {({ errors, touched, values, handleChange, setFieldValue }) => {
@@ -243,7 +235,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                   <label htmlFor="rango" className="uppercase text-gray-600 block font-bold">
                     Fechas programadas
                   </label>
-                  <span className="flex flex-row gap-7 mt-6">
+                  <span className="flex flex-wrap items-baseline gap-2 sm:gap-4 mt-4">
                     {"Del"}
                     <h3 className="font-bold">{fechasProgramacion?.strFechaInicial}</h3>
                     {"al"}
@@ -260,12 +252,13 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                   <select
                     name="idEmpresa"
                     value={idEmpresaSeleccionada}
+                    disabled={editando}
                     onChange={(e) => {
                       const value = e.target.value;
                       setIdEmpresaSeleccionada(value);
                       setFieldValue("idEmpleado", "");
                     }}
-                    className="w-full mt-3 p-3 border rounded-xl bg-gray-50"
+                    className="w-full mt-3 p-3 border rounded-xl bg-gray-50 disabled:opacity-60"
                   >
                     <option value="">Selecciona una Empresa</option>
                     {empresas?.map((empresa) => (
@@ -281,6 +274,7 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                 name="idEmpleado"
                 label="Médico"
                 obligatorio
+                disabled={editando}
                 opciones={medicos}
                 valor="idEmpleado"
                 texto={(e) => `${e.apellidoPaterno} ${e.apellidoMaterno}, ${e.nombres}`}
@@ -293,42 +287,29 @@ export const ProgramacionDetalleForm = ({ programacionDetalle }) => {
                 </label>
               </div>
 
-              <div className="flex justify-between py-4 gap-2 flex-wrap">
-                <label className="inline-flex items-center gap-2">
-                  <Switch id="dia-lunes" checked={checkedLunes} onChange={handleChangeLunes} />
-                  Lunes
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <Switch id="dia-martes" checked={checkedMartes} onChange={handleChangeMartes} />
-                  Martes
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-miercoles"
-                    checked={checkedMiercoles}
-                    onChange={handleChangeMiercoles}
-                  />
-                  Miercoles
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <Switch id="dia-jueves" checked={checkedJueves} onChange={handleChangeJueves} />
-                  Jueves
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <Switch
-                    id="dia-viernes"
-                    checked={checkedViernes}
-                    onChange={handleChangeViernes}
-                  />
-                  Viernes
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <Switch id="dia-sabado" checked={checkedSabado} onChange={handleChangeSabado} />
-                  Sabado
-                </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-4">
+                {[
+                  ["dia-lunes", "Lunes", checkedLunes, handleChangeLunes, 0],
+                  ["dia-martes", "Martes", checkedMartes, handleChangeMartes, 1],
+                  ["dia-miercoles", "Miercoles", checkedMiercoles, handleChangeMiercoles, 2],
+                  ["dia-jueves", "Jueves", checkedJueves, handleChangeJueves, 3],
+                  ["dia-viernes", "Viernes", checkedViernes, handleChangeViernes, 4],
+                  ["dia-sabado", "Sabado", checkedSabado, handleChangeSabado, 5],
+                ].map(([id, textoDia, marcado, onCambio, indice]) => {
+                  const pasado = diaYaPaso(fechasProgramacion?.strFechaInicial, indice);
+                  return (
+                    <label
+                      key={id}
+                      className={`inline-flex items-center gap-2 ${pasado ? "text-gray-400" : ""}`}
+                    >
+                      <Switch id={id} checked={marcado} onChange={onCambio} disabled={pasado} />
+                      {textoDia}
+                    </label>
+                  );
+                })}
               </div>
 
-              <BotonGuardar entidad="Programacion" editando={Boolean(programacionDetalle)} />
+              <BotonGuardar entidad="Programacion" editando={editando} />
             </Form>
           );
         }}

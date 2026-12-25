@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
 import { toast } from "react-toastify";
 import { modificarEmpresa, registrarEmpresa, resetState } from "../../slices/empresaSlice";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { LARGO, textoObligatorio } from "../../utils/reglas";
 import { BotonGuardar, CLASE_FORMULARIO, Campo } from "./Campo";
 
@@ -17,40 +16,17 @@ const empresaSchema = Yup.object().shape({
 
 const EmpresaForm = ({ empresa }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
-  const handleOnSubmit = (values, { setSubmitting, resetForm }) => {
-    if (!values.idEmpresa) {
-      dispatch(registrarEmpresa(values))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          navigate("/dashboard/listar-empresa");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarEmpresa(values))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate("/dashboard/listar-empresa");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
-    setSubmitting(false);
-  };
+  const handleOnSubmit = (values) =>
+    guardar({
+      editando: Boolean(values.idEmpresa),
+      registrar: registrarEmpresa,
+      modificar: modificarEmpresa,
+      payload: values,
+      ruta: "/dashboard/listar-empresa",
+      despues: () => dispatch(resetState()),
+    });
 
   return (
     <>

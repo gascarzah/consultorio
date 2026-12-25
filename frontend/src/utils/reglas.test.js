@@ -21,11 +21,12 @@ describe("reglas de validación", () => {
     expect(valido(r, "abcdef")).toBe(false);
   });
 
-  it("nombre de persona acepta tildes, ñ y apóstrofo, y rechaza números", () => {
+  it("nombre de persona: obligatorio y sin filtro de caracteres (registros viejos)", () => {
     const r = nombrePersona("obligatorio");
     expect(valido(r, "María José")).toBe(true);
     expect(valido(r, "Íñiguez O'Brien")).toBe(true);
-    expect(valido(r, "Juan2")).toBe(false);
+    expect(valido(r, "Prueba066321")).toBe(true);
+    expect(valido(r, "   ")).toBe(false);
     expect(valido(r, "")).toBe(false);
     expect(valido(nombrePersona(null, { obligatorio: false }), "")).toBe(true);
   });

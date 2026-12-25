@@ -16,9 +16,34 @@ public interface IProgramacionDetalleRepository extends IGenericRepository<Progr
   @Query("SELECT pd FROM ProgramacionDetalle pd WHERE pd.programacion = :programacion AND pd.activo = true")
   List<ProgramacionDetalle> findByProgramacion(@Param("programacion") Programacion programacion);
 
-  @Query("SELECT pd FROM ProgramacionDetalle pd WHERE pd.programacion.idProgramacion = :idProgramacion and pd.empleado.empresa.idEmpresa  = :idEmpresa and  pd.empleado.idEmpleado  = :idEmpleado")
-  List<ProgramacionDetalle> getProgramacionEmpleado(Integer idProgramacion,
-      Integer idEmpresa, Integer idEmpleado);
+  @Query("""
+      SELECT pd FROM ProgramacionDetalle pd
+      WHERE pd.programacion.idProgramacion = :idProgramacion
+        AND pd.empleado.empresa.idEmpresa = :idEmpresa
+        AND pd.empleado.idEmpleado = :idEmpleado
+        AND pd.activo = true
+      """)
+  List<ProgramacionDetalle> getProgramacionEmpleado(@Param("idProgramacion") Integer idProgramacion,
+      @Param("idEmpresa") Integer idEmpresa, @Param("idEmpleado") Integer idEmpleado);
+
+  @Query("""
+      SELECT pd FROM ProgramacionDetalle pd
+      WHERE pd.programacion.idProgramacion = :idProgramacion
+        AND pd.empleado.idEmpleado = :idEmpleado
+        AND pd.activo = true
+      """)
+  List<ProgramacionDetalle> findActivosByProgramacionAndEmpleado(
+      @Param("idProgramacion") Integer idProgramacion, @Param("idEmpleado") Integer idEmpleado);
+
+  @Query("""
+      SELECT pd FROM ProgramacionDetalle pd
+      WHERE pd.programacion.idProgramacion = :idProgramacion
+        AND pd.empleado.idEmpleado = :idEmpleado
+        AND pd.numeroDiaSemana = :numeroDia
+      """)
+  List<ProgramacionDetalle> findByProgramacionAndEmpleadoAndDia(
+      @Param("idProgramacion") Integer idProgramacion, @Param("idEmpleado") Integer idEmpleado,
+      @Param("numeroDia") Integer numeroDia);
 
   @Query("SELECT pd FROM ProgramacionDetalle pd WHERE  pd.empleado.numeroDocumento = :numeroDocumento and pd.empleado.empresa.idEmpresa = :idEmpresa and pd.activo = :activo order by pd.fecha asc")
   List<ProgramacionDetalle> findByEmpleadoAndEstado(String numeroDocumento, Integer idEmpresa, Boolean activo);

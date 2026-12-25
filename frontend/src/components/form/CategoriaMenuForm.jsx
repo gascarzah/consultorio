@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Form, Formik } from "formik";
 import * as Yup from "yup";
@@ -9,8 +8,8 @@ import {
   registrarCategoriaMenu,
   resetState,
 } from "../../slices/categoriaMenuSlice";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { LARGO, orden, textoObligatorio } from "../../utils/reglas";
 import { BotonGuardar, CLASE_FORMULARIO, Campo } from "./Campo";
 
@@ -21,42 +20,18 @@ const categoriaMenuSchema = Yup.object().shape({
 
 const CategoriaMenuForm = ({ categoriaMenu }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
   const [checked] = useState(true);
 
-  const handleOnSubmit = (values, { setSubmitting }) => {
-    const payload = { ...values, activo: checked, orden: Number(values.orden) };
-    if (!values.idCategoria) {
-      dispatch(registrarCategoriaMenu(payload))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          navigate("/dashboard/listar-categoria-menu");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarCategoriaMenu(payload))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate("/dashboard/listar-categoria-menu");
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
-    setSubmitting(false);
-  };
+  const handleOnSubmit = (values) =>
+    guardar({
+      editando: Boolean(values.idCategoria),
+      registrar: registrarCategoriaMenu,
+      modificar: modificarCategoriaMenu,
+      payload: { ...values, activo: checked, orden: Number(values.orden) },
+      ruta: "/dashboard/listar-categoria-menu",
+      despues: () => dispatch(resetState()),
+    });
 
   return (
     <Formik

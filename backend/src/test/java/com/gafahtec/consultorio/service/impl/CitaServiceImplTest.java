@@ -281,4 +281,68 @@ class CitaServiceImplTest {
 
 		assertTrue(r.getAtendido());
 	}
+
+	@Test
+	void medicoRegistraTardeLaConsultaDeUnaCitaQueElCronMarcoNoAsistio() {
+		// El cron deja la cita en estado 2 (no asistió) y desactiva el día ya pasado.
+		var detalle = ProgramacionDetalle.builder()
+				.idProgramacionDetalle(10)
+				.fecha(java.time.LocalDate.now().minusDays(3))
+				.activo(false)
+				.empleado(Empleado.builder().idEmpleado(5).build())
+				.build();
+		Cita noAsistio = Cita.builder()
+				.idCita(42)
+				.programacionDetalle(detalle)
+				.historiaClinica(HistoriaClinica.builder().idHistoriaClinica(20).build())
+				.atendido(false)
+				.estado(2)
+				.activo(true)
+				.build();
+		when(citaRepo.findByIdActivaPorEmpresa(42, 1)).thenReturn(Optional.of(noAsistio));
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(1);
+		when(currentUser.getEmpleadoRestringidoParaMedico()).thenReturn(5);
+		when(currentUser.puedeAtenderCitas()).thenReturn(true);
+		when(pdRepo.findById(10)).thenReturn(Optional.of(detalle));
+		when(hcRepo.findById(20)).thenReturn(Optional.of(HistoriaClinica.builder().idHistoriaClinica(20).build()));
+		when(horarioRepo.findById(30)).thenReturn(Optional.of(Horario.builder().idHorario(30).idEmpresa(1).build()));
+		when(citaRepo.save(any(Cita.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		var r = service.modificar(pedidoModificar(true, "Caries"));
+
+		ArgumentCaptor<Cita> guardada = ArgumentCaptor.forClass(Cita.class);
+		verify(citaRepo).save(guardada.capture());
+		assertTrue(guardada.getValue().getAtendido());
+		assertEquals("Caries", guardada.getValue().getDiagnostico());
+		// Al registrarse la consulta deja de ser "no asistió".
+		assertEquals(null, guardada.getValue().getEstado());
+		assertTrue(r.getAtendido());
+	}
+
+	@Test
+	void historialDelPacienteSeLimitaAlMedicoQueLoConsulta() {
+		var paging = org.springframework.data.domain.PageRequest.of(0, 3);
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(null);
+		when(currentUser.getEmpleadoRestringidoParaMedico()).thenReturn(5);
+		when(citaRepo.listaHistorialCitaClientePorEmpleado("42666363", 5, paging))
+				.thenReturn(org.springframework.data.domain.Page.empty(paging));
+
+		service.listaHistorialCitaCliente("42666363", paging);
+
+		verify(citaRepo).listaHistorialCitaClientePorEmpleado("42666363", 5, paging);
+		verify(citaRepo, never()).listaHistorialCitaCliente("42666363", paging);
+	}
+
+	@Test
+	void historialDelPacienteSinRestriccionNoFiltraPorMedico() {
+		var paging = org.springframework.data.domain.PageRequest.of(0, 3);
+		when(currentUser.getEmpresaRestringidaParaAdmin()).thenReturn(null);
+		when(currentUser.getEmpleadoRestringidoParaMedico()).thenReturn(null);
+		when(citaRepo.listaHistorialCitaCliente("42666363", paging))
+				.thenReturn(org.springframework.data.domain.Page.empty(paging));
+
+		service.listaHistorialCitaCliente("42666363", paging);
+
+		verify(citaRepo).listaHistorialCitaCliente("42666363", paging);
+	}
 }

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
@@ -9,9 +8,9 @@ import { getTipoEmpleados } from "../../slices/tipoEmpleadoSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
 import { getUsuario } from "../../slices/usuarioSlice";
 import { resetState } from "../../slices/rolMenuSlice";
-import { LISTAR_EMPLEADO } from "../../utils";
-import { SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS, SweetCrud } from "../../utils";
+import { LISTAR_EMPLEADO, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { LARGO, dni, nombrePersona, seleccion, textoObligatorio } from "../../utils/reglas";
 import {
   BotonGuardar,
@@ -88,7 +87,7 @@ export const EmpleadoForm = ({ empleado }) => {
   const isSuper = String(rol?.nombre || "").toUpperCase() === "SUPER";
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
   useEffect(() => {
     dispatch(resetState());
@@ -104,7 +103,7 @@ export const EmpleadoForm = ({ empleado }) => {
     }
   }, [dispatch, email]);
 
-  const handleSubmit = (values, resetForm) => {
+  const handleSubmit = (values) => {
     const idEmpresaToSend = isSuper
       ? Number(values.idEmpresa)
       : Number(user?.idEmpresa || values.idEmpresa);
@@ -112,40 +111,14 @@ export const EmpleadoForm = ({ empleado }) => {
       SweetCrud(VALIDATION_MESSAGES.ERROR.TITULO, VALIDATION_MESSAGES.ERROR.EMPRESA_NO_DETERMINADA);
       return;
     }
-    const payload = {
-      ...values,
-      idEmpresa: idEmpresaToSend,
-    };
-
-    if (!values.idEmpleado) {
-      dispatch(registrarEmpleado(payload))
-        .unwrap()
-        .then(() => {
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          dispatch(resetState());
-          navigate(LISTAR_EMPLEADO);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_GUARDAR,
-          );
-        });
-    } else {
-      dispatch(modificarEmpleado(payload))
-        .unwrap()
-        .then(() => {
-          dispatch(resetState());
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          navigate(LISTAR_EMPLEADO);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_MODIFICAR,
-          );
-        });
-    }
+    return guardar({
+      editando: Boolean(values.idEmpleado),
+      registrar: registrarEmpleado,
+      modificar: modificarEmpleado,
+      payload: { ...values, idEmpresa: idEmpresaToSend },
+      ruta: LISTAR_EMPLEADO,
+      despues: () => dispatch(resetState()),
+    });
   };
 
   return (
@@ -162,9 +135,7 @@ export const EmpleadoForm = ({ empleado }) => {
           idEmpresa: empleado?.idEmpresa || empleado?.empresa?.idEmpresa || user?.idEmpresa || "",
         }}
         enableReinitialize={true}
-        onSubmit={(values, { resetForm }) => {
-          handleSubmit(values, resetForm);
-        }}
+        onSubmit={handleSubmit}
         validationSchema={buildEmpleadoSchema(isSuper)}
       >
         {(formikProps) => (

@@ -139,10 +139,15 @@ public class ProgramacionServiceImpl implements IProgramacionService {
         currentUserService.assertCanAccessEmpresa(existente.getIdEmpresa());
         Integer idEmpresa = currentUserService.resolveEmpresaIdForWrite(
                 request.getIdEmpresa() != null ? request.getIdEmpresa() : existente.getIdEmpresa());
-        var programacion = new Programacion();
-        BeanUtils.copyProperties(request, programacion);
-        programacion.setIdEmpresa(idEmpresa);
-        var obj = modificarEntity(programacion);
+        String strFechaInicial = Utils.getFecha2String(request.getFechaInicial());
+        String strFechaFinal = Utils.getFecha2String(request.getFechaFinal());
+        existente.setFechaInicial(request.getFechaInicial());
+        existente.setFechaFinal(request.getFechaFinal());
+        existente.setStrFechaInicial(strFechaInicial);
+        existente.setStrFechaFinal(strFechaFinal);
+        existente.setRango(strFechaInicial + " - " + strFechaFinal);
+        existente.setIdEmpresa(idEmpresa);
+        var obj = modificarEntity(existente);
         return entityToResponse(obj);
     }
 

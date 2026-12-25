@@ -1,12 +1,12 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { modificarHorario, registrarHorario, resetState } from "../../slices/horarioSlice";
 import { getEmpresas } from "../../slices/empresaSlice";
-import { LISTAR_HORARIO, SweetCrud, SWEET_GUARDO, SWEET_MODIFICO, SWEET_SUCESS } from "../../utils";
+import { LISTAR_HORARIO, SweetCrud } from "../../utils";
 import { VALIDATION_MESSAGES } from "../../utils/ValidationMessages";
+import { useGuardar } from "../../hooks/useGuardar";
 import { rangoHorario, seleccion } from "../../utils/reglas";
 import { BotonGuardar, CLASE_FORMULARIO, Campo, CampoEmpresa } from "../form/Campo";
 
@@ -17,7 +17,7 @@ export const HorarioForm = ({ horario }) => {
   const isSuper = String(rol?.nombre || "").toUpperCase() === "SUPER";
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const guardar = useGuardar();
 
   useEffect(() => {
     if (isSuper) {
@@ -25,7 +25,7 @@ export const HorarioForm = ({ horario }) => {
     }
   }, [dispatch, isSuper]);
 
-  const handleSubmit = (values, resetForm) => {
+  const handleSubmit = (values) => {
     const idEmpresaToSend = isSuper
       ? Number(values.idEmpresa)
       : Number(user?.idEmpresa || horario?.idEmpresa || values.idEmpresa);
@@ -35,37 +35,14 @@ export const HorarioForm = ({ horario }) => {
       return;
     }
 
-    const payload = { ...values, idEmpresa: idEmpresaToSend };
-
-    if (!values.idHorario) {
-      dispatch(registrarHorario(payload))
-        .unwrap()
-        .then(() => {
-          SweetCrud(SWEET_GUARDO, SWEET_SUCESS);
-          dispatch(resetState());
-          navigate(LISTAR_HORARIO);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR,
-          );
-        });
-    } else {
-      dispatch(modificarHorario(payload))
-        .unwrap()
-        .then(() => {
-          SweetCrud(SWEET_MODIFICO, SWEET_SUCESS);
-          dispatch(resetState());
-          navigate(LISTAR_HORARIO);
-        })
-        .catch((errores) => {
-          SweetCrud(
-            VALIDATION_MESSAGES.ERROR.TITULO,
-            errores.message || VALIDATION_MESSAGES.ERROR.NO_SE_PUDO_PROCESAR,
-          );
-        });
-    }
+    return guardar({
+      editando: Boolean(values.idHorario),
+      registrar: registrarHorario,
+      modificar: modificarHorario,
+      payload: { ...values, idEmpresa: idEmpresaToSend },
+      ruta: LISTAR_HORARIO,
+      despues: () => dispatch(resetState()),
+    });
   };
 
   return (
@@ -77,10 +54,7 @@ export const HorarioForm = ({ horario }) => {
           idEmpresa: String(horario?.idEmpresa ?? (isSuper ? "" : (user?.idEmpresa ?? ""))),
         }}
         enableReinitialize={true}
-        onSubmit={(values, { resetForm }) => {
-          handleSubmit(values, resetForm);
-          //resetForm();
-        }}
+        onSubmit={handleSubmit}
         validationSchema={Yup.object().shape({
           descripcion: rangoHorario(VALIDATION_MESSAGES.REQUIRED.DESCRIPCION_HORARIO),
           idEmpresa: isSuper
